@@ -7,21 +7,8 @@ import RoomTool from "./RoomTool";
 import { Copy } from "./Copy";
 import { SiteShell } from "../site/SiteChrome";
 
-export default function LegalPage({ config, content }: { config: SiteConfig; content: PageContent }) {
-  return (
-    <SiteShell config={config}>
-      <main className="rb-page rb-legal" id="main">
-        <div className="rb-container rb-page-head">
-          <h1>{content.h1}</h1>
-          {content.heroText ? <p className="rb-lede"><Copy text={content.heroText} /></p> : null}
-        </div>
-        <Sections content={content} narrow />
-      </main>
-    </SiteShell>
-  );
-}
-
-export function ContactPage({ config, content }: { config: SiteConfig; content: PageContent }) {
+// 联系页：可用的联系表单加常见问题，下面是工具本身。
+export default function ContactPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor(config.language);
   return (
     <SiteShell config={config}>
