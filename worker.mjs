@@ -110,9 +110,217 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// The site's own API (sign-in, the metered cloud read, payments, contact):
+// inlined here so the Worker itself names its /api routes.
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const sha256 = (s) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+const id = (p) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+const cookieOf = (request, name) => (request.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="))?.slice(name.length + 1) || null;
+
+async function hmac(secret, s) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(s)));
+}
+
+const authReady = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+const salesOn = () => false; // the owner paused sales (lib/site-config.json publicSalesAllowed=false): no checkout, no webhook, no products.
+
+/** Rate limit by a counter table in D1: `limit` hits per `windowMs`. */
+async function limited(db, key, limit, windowMs) {
+  const now = Date.now();
+  await db.prepare("DELETE FROM rate_limits WHERE seen_at < ?").bind(new Date(now - windowMs).toISOString()).run();
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE k = ?").bind(key).first();
+  await db.prepare("INSERT INTO rate_limits (k, seen_at) VALUES (?, ?)").bind(key, new Date(now).toISOString()).run();
+  return (row?.n || 0) >= limit;
+}
+
+const clientIp = (request) => request.headers.get("cf-connecting-ip") || "local";
+
+async function session(request, env) {
+  const token = cookieOf(request, "sb_session");
+  if (!token || !env.DB) return null;
+  const h = await sha256(token);
+  const row = await env.DB.prepare(
+    "SELECT s.account_id, s.expires_at, p.tier, p.renews_at FROM sessions s LEFT JOIN plans p ON p.account_id = s.account_id WHERE s.token_hash = ?"
+  ).bind(h).first();
+  if (!row || new Date(row.expires_at) < new Date()) return null;
+  return { accountId: row.account_id, tier: row.tier || "free", renewsAt: row.renews_at || null };
+}
+
+async function allowance(env, s) {
+  const pro = s && (s.tier === "pro" || s.tier === "pro-annual" || String(s.tier).startsWith("pro"));
+  const cap = pro ? 60 : 0;
+  const month = new Date().toISOString().slice(0, 7);
+  const used = pro ? ((await env.DB.prepare("SELECT used FROM usage_counters WHERE account_id = ? AND month = ?").bind(s.accountId, month).first())?.used || 0) : 0;
+  const next = new Date(); next.setMonth(next.getMonth() + 1, 1); next.setHours(0, 0, 0, 0);
+  return { pro, cap, used, remaining: Math.max(0, cap - used), renewsAt: next.toISOString() };
+}
+
+/** A JSON body capped at 9 MB (the photo is base64 inside). */
+async function readJson(request) {
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > 9 * 1024 * 1024) return null;
+  try { return JSON.parse(new TextDecoder().decode(buf)); } catch { return null; }
+}
+
+async function readPhoto(request) {
+  const type = request.headers.get("content-type") || "";
+  let b64 = "", goal = "space", constraint = "none", consent = false, extra = "";
+  if (type.includes("application/json")) {
+    const body = await readJson(request);
+    if (!body || typeof body !== "object") return { error: ["photo_invalid", 400] };
+    b64 = String(body.photo_base64 || "");
+    goal = String(body.goal || "space"); constraint = String(body.constraint || "none"); consent = body.consent === true;
+  } else {
+    const form = await request.formData();
+    const file = form.get("photo");
+    if (!file || typeof file === "string") return { error: ["photo_invalid", 400] };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.byteLength > 8 * 1024 * 1024) return { error: ["photo_invalid", 400] };
+    b64 = btoa(String.fromCharCode(...Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, (i + 1) * 8192))).join("")));
+    consent = form.get("consent") === "true"; extra = String(form.get("prompt") || "").slice(0, 300);
+  }
+  if (!/^[A-Za-z0-9+/=\r\n]+$/.test(b64) || b64.length < 200) return { error: ["photo_invalid", 400] };
+  const mime = b64.startsWith("/9j/") ? "image/jpeg" : b64.startsWith("iVBOR") ? "image/png" : "image/webp";
+  return { b64, mime, goal, constraint, consent, extra };
+}
+
+async function handleApi(request, env, url) {
+  const { pathname } = url;
+  const db = env.DB;
+  if (!db) return json({ error: "database_missing" }, 503);
+  const ip = clientIp(request);
+  const isScript = (request.headers.get("accept") || "").includes("application/json") || request.headers.get("sec-fetch-mode") === "cors" || request.method === "POST";
+  const page = (path, status) => new Response(null, { status: 302, headers: { Location: path + (status ? `?notice=${status}` : "") } });
+
+  if (pathname === "/api/_site/events" && request.method === "POST") {
+    await request.arrayBuffer(); return json({ ok: true });
+  }
+
+  if (pathname === "/api/auth/config" && request.method === "GET") {
+    return json({ sign_in_ready: authReady(env) });
+  }
+
+  if (pathname === "/api/auth/google/start" && request.method === "GET") {
+    if (await limited(db, "ip:google:start:" + ip, 10, 60_000)) return json({ error: "rate_limited" }, 429);
+    if (!authReady(env)) return isScript ? json({ error: "google_auth_not_configured" }, 409, { "Retry-After": "3600" }) : page("/contact/", "signin_not_ready");
+    const back = url.searchParams.get("back") || "/pricing/";
+    const state = (await id("st")) + "." + (await hmac(env.GOOGLE_CLIENT_SECRET, back)).slice(0, 16);
+    await db.prepare("INSERT OR REPLACE INTO oauth_states (state, back, created_at) VALUES (?, ?, ?)").bind(state, back, new Date().toISOString()).run();
+    const redirect = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    redirect.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + "/api/auth/google/callback", response_type: "code", scope: "openid email", state, prompt: "select_account" }).toString();
+    return isScript ? json({ redirect: redirect.toString() }) : new Response(null, { status: 302, headers: { Location: redirect.toString() } });
+  }
+
+  if (pathname === "/api/auth/google/callback" && request.method === "GET") {
+    const code = url.searchParams.get("code"), state = url.searchParams.get("state") || "";
+    if (!authReady(env)) return json({ error: "auth_not_connected" }, 503);
+    if (!code || !state) return page("/", "signin_cancelled");
+    const row = await db.prepare("SELECT back FROM oauth_states WHERE state = ?").bind(state).first();
+    await db.prepare("DELETE FROM oauth_states WHERE state = ? OR created_at < ?").bind(state, new Date(Date.now() - 600_000).toISOString()).run();
+    if (!row) return page("/", "signin_state_expired");
+    const token = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: url.origin + "/api/auth/google/callback", grant_type: "authorization_code" }) }).then((r) => r.json()).catch(() => ({}));
+    if (!token.id_token) return page(row.back, "signin_failed");
+    const claims = JSON.parse(atob(token.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const email = String(claims.email || "").toLowerCase();
+    if (!email) return page(row.back, "signin_failed");
+    const accountId = "acc_" + (await sha256(email)).slice(0, 24);
+    await db.prepare("INSERT OR IGNORE INTO accounts (account_id, email, created_at) VALUES (?, ?, ?)").bind(accountId, email, new Date().toISOString()).run();
+    await db.prepare("INSERT OR IGNORE INTO plans (account_id, tier, renews_at) VALUES (?, 'free', NULL)").bind(accountId).run();
+    const sessionToken = id("ses") + id("ses");
+    const expires = new Date(Date.now() + 30 * 86400_000).toISOString();
+    await db.batch([
+      db.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(new Date().toISOString()),
+      db.prepare("INSERT INTO sessions (token_hash, account_id, expires_at) VALUES (?, ?, ?)").bind(await sha256(sessionToken), accountId, expires),
+    ]);
+    return new Response(null, { status: 302, headers: { Location: row.back, "Set-Cookie": `sb_session=${sessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000` } });
+  }
+
+  if (pathname === "/api/auth/me" && request.method === "GET") {
+    const s = await session(request, env);
+    if (!s) return json({ signed_in: false, email: null, plan: "free" });
+    const acc = await db.prepare("SELECT email FROM accounts WHERE account_id = ?").bind(s.accountId).first().catch(() => null);
+    const a = await allowance(env, s);
+    return json({ signed_in: true, email: acc?.email || null, plan: a.pro ? "pro_monthly" : "free", remaining: a.remaining });
+  }
+
+  if (pathname === "/api/auth/logout" && request.method === "POST") {
+    const token = cookieOf(request, "sb_session");
+    if (token) await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json", "Set-Cookie": "sb_session=; Path=/; Max-Age=0; Secure; SameSite=Lax" } });
+  }
+
+  if (pathname === "/api/analyze" && request.method === "POST") {
+    const s = await session(request, env);
+    if (!s) return json({ error: "unauthorized" }, 401);
+    if (await limited(db, "ip:analyze:" + ip, 6, 60_000) || await limited(db, "acc:analyze:" + s.accountId, 6, 60_000)) return json({ error: "rate_limited" }, 429);
+    const photo = await readPhoto(request);
+    if (photo.error) return json({ error: photo.error[0] }, photo.error[1]);
+    if (!photo.consent) return json({ error: "consent_required" }, 400);
+    if (!env.LLM_API_KEY) return json({ error: "vision_not_connected" }, 503);
+    const a = await allowance(env, s);
+    if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
+    const key = request.headers.get("Idempotency-Key");
+    if (key) {
+      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
+      if (hit) return json({ ...JSON.parse(hit.answer), remaining: a.remaining });
+    }
+    const prompt = `这是一张房间照片。目标：${photo.goal}；限制：${photo.constraint}。${photo.extra ? "访客的问题：" + photo.extra + "。" : ""}只输出 JSON 对象，键为 keep、move、measure、buy，值是中文文字，各一到三句、具体可照着做；不要品牌和链接。`;
+    const base = (env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
+    const upstream = await fetch(base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + env.LLM_API_KEY }, body: JSON.stringify({ model: env.LLM_MODEL || "gemini-2.0-flash", messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:${photo.mime};base64,${photo.b64}` } }] }], max_tokens: 900 }) });
+    if (!upstream.ok) { console.error("vision_error", upstream.status); return json({ error: "vision_error" }, 502); }
+    const out = await upstream.json().catch(() => ({}));
+    const text = out?.choices?.[0]?.message?.content || "";
+    const m = text.match(/\{[\s\S]*\}/);
+    const answer = m ? JSON.parse(m[0]) : {};
+    if (!answer || typeof answer !== "object" || !answer.keep) { console.error("vision_error shape"); return json({ error: "vision_error" }, 502); }
+    for (const k of ["keep", "move", "measure", "buy"]) answer[k] = String(answer[k] ?? "").slice(0, 1200);
+    const month = new Date().toISOString().slice(0, 7);
+    await db.batch([
+      db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(s.accountId, month),
+      db.prepare("DELETE FROM usage_counters WHERE month < ?").bind(new Date(Date.now() - 370 * 86400_000).toISOString().slice(0, 7)),
+      ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
+    ]);
+    const after = await allowance(env, s);
+    const lines = [`保留：${answer.keep}`, `挪动：${answer.move}`, `量尺：${answer.measure}`, `添置：${answer.buy}`];
+    return json({ ...answer, text: lines.join("\n"), remaining: after.remaining });
+  }
+
+  if (pathname === "/api/pay/plan" && request.method === "GET") {
+    const s = await session(request, env);
+    if (!s) return json({ tier: "free", monthly_allowance: 0, used: 0, remaining: 0, renews_at: null });
+    const a = await allowance(env, s);
+    return json({ tier: a.pro ? (s.tier === "pro-annual" ? "pro_annual" : "pro_monthly") : "free", monthly_allowance: a.cap, used: a.used, remaining: a.remaining, renews_at: s.renewsAt });
+  }
+
+  if (pathname === "/api/pay/checkout" && request.method === "GET") {
+    if (salesOn() === false || !env.PAYMENT_MERCHANT_ID) return json({ error: "sales_paused" }, 503);
+    return json({ error: "sales_paused" }, 503);
+  }
+  if (pathname === "/api/pay/webhook" && request.method === "POST") return json({ error: "sales_paused" }, 503);
+  if (pathname === "/api/pay/return" || pathname === "/api/pay/portal") return page("/pricing/", "sales_paused");
+
+  if (pathname === "/api/_site/contact" && request.method === "POST") {
+    if (await limited(db, "ip:contact:" + ip, 5, 3_600_000)) return json({ error: "rate_limited" }, 429);
+    const body = await readJson(request);
+    const email = String(body?.email || "").trim(), message = String(body?.message || "").trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || message.length < 2 || message.length > 5000) return json({ error: "invalid" }, 400);
+    await db.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)").bind(id("msg"), String(body.page || "/contact/").slice(0, 200), JSON.stringify({ name: String(body.name || "").slice(0, 200), email, message }), new Date().toISOString()).run();
+    return json({ ok: true });
+  }
+
+  return json({ error: "not_found" }, 404);
+}
+
+const isApiPath = (p) => p.startsWith("/api/");
+
+export { handleApi };
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
+    const apiUrl = new URL(request.url);
+    if (isApiPath(apiUrl.pathname)) return handleApi(request, env, apiUrl);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
