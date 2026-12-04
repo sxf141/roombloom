@@ -1,0 +1,32 @@
+import type { SiteConfig } from "../../lib/site-config";
+import type { PageContent } from "../../lib/content";
+import { uiStringsFor } from "../../lib/ui-strings";
+import RoomTool from "./RoomTool";
+import { Sections } from "./PageSections";
+import { Copy } from "./Copy";
+import { SiteShell } from "../site/SiteChrome";
+
+export default function HomePage({ config, content }: { config: SiteConfig; content: PageContent }) {
+  const t = uiStringsFor(config.language);
+  return (
+    <SiteShell config={config}>
+      <section className="rb-first" id="tool">
+        <div className="rb-container rb-first-grid">
+          <div className="rb-intro">
+            <h1>{content.h1}</h1>
+            <p className="rb-lede"><Copy text={content.heroText} /></p>
+          </div>
+          <RoomTool strings={t} />
+        </div>
+      </section>
+      <Sections content={content} />
+      <section className="rb-section rb-closing">
+        <div className="rb-container">
+          <h2>{t.closingTitle}</h2>
+          <p>{t.closingBody}</p>
+          <a className="rb-btn rb-btn-primary" href="#tool">{t.closingBtn}</a>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

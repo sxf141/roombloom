@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-01T18:03:02.864Z",
+  "assets": {
+    "/images/empty-room-floor.png": {
+      "path": "/images/empty-room-floor.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "An empty room with white walls, electrical outlets, wood plank flooring, and a window showing green trees outside; parts of the walls extend beyond the frame edges.",
+      "subjectTags": [
+        "empty room",
+        "floor",
+        "window",
+        "walls",
+        "interior",
+        "real estate"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T18:03:02.864Z",
+      "sourceEtag": "5a4b06c03d5dc8c115f1fdc88dd812bf"
+    },
+    "/images/example-rental-living-room.png": {
+      "path": "/images/example-rental-living-room.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A rental living room with a brown leather sofa and ottoman, blue cushions, a wall-mounted flatscreen TV, speakers, a white media stand with an orchid, and track ceiling lights.",
+      "subjectTags": [
+        "living room",
+        "rental",
+        "tv",
+        "sofa",
+        "interior",
+        "speakers"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T18:03:02.864Z",
+      "sourceEtag": "5e018ba02effc68d4b546b3c6e6c165b"
+    },
+    "/images/living-room-sofa-window.png": {
+      "path": "/images/living-room-sofa-window.png",
+      "width": 1880,
+      "height": 1255,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A small room with grey fitted wardrobes, a grey fabric sofa against the wall, light wood flooring, and a horizontal window near the ceiling letting in daylight.",
+      "subjectTags": [
+        "living room",
+        "sofa",
+        "wardrobe",
+        "window",
+        "interior"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T18:03:02.864Z",
+      "sourceEtag": "fe890137d452b923509eb66ad2e3a050"
+    },
+    "/images/phone-photo-living-room.png": {
+      "path": "/images/phone-photo-living-room.png",
+      "width": 1880,
+      "height": 1254,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Two hands hold a smartphone horizontally, its camera app framing a blurred living room with a yellow sofa, wooden table, TV, and garden-facing windows; camera UI text (ISO 400, AUTO, FOTO) visible on",
+      "subjectTags": [
+        "hands",
+        "smartphone",
+        "living room",
+        "camera app",
+        "interior",
+        "photo-taking"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T18:03:02.864Z",
+      "sourceEtag": "3f2107fcf744858455c1da333f2e0d0b"
+    },
+    "/images/tape-measure-sofa.png": {
+      "path": "/images/tape-measure-sofa.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Hands in orange work gloves extend a yellow tape measure across dark wood planks, with one hand holding a red pencil; screws and wood shavings lie nearby. No sofa is visible.",
+      "subjectTags": [
+        "tape measure",
+        "measuring",
+        "hands",
+        "wood",
+        "tools",
+        "carpentry"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T18:03:02.864Z",
+      "sourceEtag": "acf58425f8067a2510eca7e7605b345d"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-01T18:03:02.864Z"
+  }
+}

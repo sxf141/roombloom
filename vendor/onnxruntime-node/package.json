@@ -1,0 +1,8 @@
+{
+  "name": "onnxruntime-node",
+  "version": "1.22.0",
+  "description": "Local stub: this site runs inference in the browser (onnxruntime-web), so the Node binding and its broken CUDA/NuGet postinstall are never needed.",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true
+}

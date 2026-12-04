@@ -1,0 +1,19 @@
+{
+  "available": [
+    "/images/empty-room-floor.png",
+    "/images/example-rental-living-room.png",
+    "/images/living-room-sofa-window.png",
+    "/images/phone-photo-living-room.png",
+    "/images/tape-measure-sofa.png",
+    "/images/vision-manifest.json",
+    "/images/entities/where-it-runs.svg",
+    "/images/entities/reading-detail.svg",
+    "/images/entities/list-count.svg",
+    "/images/entities/after-measure.svg",
+    "/images/entities/size-range.svg",
+    "/images/entities/photo-destination.svg",
+    "/images/entities/quota.svg",
+    "/images/entities/account.svg"
+  ],
+  "missing": []
+}
