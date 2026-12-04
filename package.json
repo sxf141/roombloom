@@ -23,6 +23,7 @@
     "@opennextjs/cloudflare": "1.20.16",
     "fflate": "0.8.3",
     "next": "16.4.5",
+    "onnxruntime-common": "1.22.0-dev.20250409-89f8206ba4",
     "pdfjs-dist": "6.3.289",
     "react": "19.2.7",
     "react-dom": "19.2.7"
