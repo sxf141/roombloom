@@ -46,7 +46,7 @@ const primary = {
 
   uploadChoose: "选择房间照片",
   uploadDrop: "把房间照片拖到这里，或",
-  uploadHint: "JPG、PNG、WebP。照片只在这台设备上识别，不上传。",
+  uploadHint: "JPG、PNG、WebP。免费识别只在这台设备上完成，照片不上传。",
   uploadReplace: "换一张照片",
   modelLoading: "正在加载识别模型（约 10 MB，第一次稍慢）",
   detecting: "正在认家具",

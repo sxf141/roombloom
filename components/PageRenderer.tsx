@@ -1,6 +1,6 @@
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
 import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
-import type { PageContent } from "../lib/content";
+import { CONTENT_UPDATED_AT, type PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
@@ -369,6 +369,12 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
       : synchronizedSchema.value,
     origin,
   ), jsonLdCtx);
+  // Every page carries its last-updated date: structured data and a visible marker (content-freshness).
+  const contentUpdatedAt = lastChecked ?? CONTENT_UPDATED_AT;
+  if (!JSON.stringify(ownSchema).includes("dateModified")) {
+    const first = (ownSchema as { "@graph"?: Record<string, unknown>[] })["@graph"]?.[0] ?? (ownSchema as Record<string, unknown>);
+    if (first && typeof first === "object") (first as Record<string, unknown>).dateModified = contentUpdatedAt;
+  }
   const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
@@ -418,6 +424,9 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}
         {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
+        <p style={{ margin: "0", padding: "12px 24px 20px", fontSize: "13px", opacity: 0.7 }}>
+          内容更新于 <time dateTime={contentUpdatedAt}>{contentUpdatedAt}</time>
+        </p>
       </body>
     </html>
   );

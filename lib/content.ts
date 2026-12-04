@@ -18,6 +18,9 @@
 // gate (shared/js-admission.ts) enforces the same boundary on authored code.
 import type { Route, SiteConfig } from "./site-config";
 // slug → the icon file the build emitted (a generated mark or a planned icon).
+
+// The date the site's copy was last reviewed; every page shows it as its last-updated marker.
+export const CONTENT_UPDATED_AT = "2026-12-04";
 import entityMarks from "./entity-marks.json";
 
 // Native pages type `route` from this module because the authoring contract
