@@ -25,7 +25,8 @@
     "next": "16.4.5",
     "pdfjs-dist": "6.3.289",
     "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "react-dom": "19.2.7",
+    "onnxruntime-common": "1.22.0-dev.20250409-89f8206ba4"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261006.1",
