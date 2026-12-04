@@ -1,0 +1,1652 @@
+{
+  "title": "房间布局 - 上传照片，先用手上家具再决定怎么调",
+  "description": "上传一张房间照片，说出目标和约束，得到保留、挪动、量尺、添置四张清单。免费开始，不用画图，不用登录。",
+  "brandName": "房间布局",
+  "domain": "roombloom.shipsite-preview.dev",
+  "language": "zh",
+  "locales": [],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "房间布局：上传房间照片，先用现有家具再决定怎么调",
+      "description": "上传一张房间照片，确认家具，说出目标，得到保留、挪动、量尺、添置四张清单。设备识别免费、不用登录、不计次数，照片留在你的设备上。",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "房间布局",
+      "role": "tool",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "fb42d8dc575e8fbec7686c42cbd813daf4d176bbc2d12cea2153ee208e7e0550",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:c495e4517ada755416b8ff3bc8e6db96cc64da994ee3bb31f096d45f6f5b0d64",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "房间布局 工具 价格：免费版与专业版",
+      "description": "房间布局的定价很简单：免费版在你自己的设备上认家具并给出保留、挪动、量尺、添置建议，不计次数；专业版用云端模型读图，清单更细，可按月或按年付。",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "价格",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "bbc5c9362638fa8d87329b4b653eb9112ce6771119d14fda5a5210023e1a8160",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:7e08d24d9317513dbe8870476462cb29a49f992a4ec72c2a4d33b0af064c40ca",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "隐私政策 - 房间布局",
+      "description": "房间布局的隐私政策：免费识别在您自己的设备上完成，房间照片不上传；云端分析会把照片和尺寸发给本站服务器。说明收集什么、为什么、您有哪些权利。",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "隐私政策",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:4d46060b085f45d74d5c2df9b654c6307c6e45c32785af1e3b62d8b117b2f601",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "服务条款 - 房间布局",
+      "description": "房间布局的服务条款：本站提供什么（用现有家具的保留、挪动、量尺与添置建议），建议的用途与局限，付费方案如何续订与取消，以及责任范围。",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "服务条款",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:65a6ead97ddf7b83a48a556e0aaacca318c97377a938fa2f15fecb4be83e217e",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "退款政策 - 房间布局",
+      "description": "房间布局的退款与取消政策：专业版如何取消、何时停止续订、哪些情况可以退款、如何通过联系页提出申请。",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "退款政策",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:735f87c85b09f74ee5d11e26e13f17257dc6b0a13403be2883a2b06e4a7ad74e",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "联系我们 - 房间布局",
+      "description": "通过房间布局的留言表单告诉我们：哪条保留或量尺建议看起来不对、缺了什么功能、付费方案或账单问题、隐私或删除请求。写明照片情况和建议内容，方便我们处理。",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "联系我们",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "79cc010f04d4c225d26e28f06b37161b5f1075669883397d6b41438da447a1bb",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:ed9837e8cfd764a435a7c1170dac246b6598c8cff2d682f13f6ab0c22433797e",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    }
+  ],
+  "nav": [
+    {
+      "label": "房间布局",
+      "href": "/"
+    },
+    {
+      "label": "价格",
+      "href": "/pricing/"
+    }
+  ],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+    "background": "#f5c518",
+    "surface": "#ffffff",
+    "text": "#1f1d18",
+    "accent": "#1f5a46",
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "首屏是一块卷尺黄的工作台面：左边标题与房间照片，右边一张白色工具卡；工具以下的区块回到白面，以白、浅黄两级交替分段",
+    "navigationModel": "页眉三项按访客任务排序，法务页只住在页脚",
+    "heroComposition": "黄场上左五行标题加一句说明加一张小照片，右七行是整张工具卡；没有徽章行、没有第二面板",
+    "radiusFamily": "一个 8px 圆角家族，标签上圆下方，内层比外层小一级",
+    "buttonGeometry": "矩形微圆角 8px，高 44px，实心深绿主按钮只此一种",
+    "surfaceTreatment": "白卡坐在黄场上，靠明度分级，静止无阴影",
+    "backgroundTexture": "无纹理；干净的饱和卷尺黄",
+    "dataDisplay": "清单是文件夹标签式的叠放列表，量尺行带尺寸输入框",
+    "iconLanguage": "墨色 2px 线条小图标，只有上传、错误、勾选三个",
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "照片上的框从中心画出",
+      "清单到达时淡入上移 8px",
+      "按钮按下下移 2px"
+    ],
+    "typeScale": 1.5,
+    "headingWeight": 500,
+    "headingCase": "none",
+    "contentMeasure": 48,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#f5c518",
+      "surface": "#ffffff",
+      "text": "#1f1d18",
+      "accent": "#1f5a46",
+      "secondary": "#9b2c2c",
+      "gradient": {
+        "angle": 180,
+        "from": "#dbb81e",
+        "to": "#b5a526"
+      },
+      "font": "'Noto Sans SC', system-ui, sans-serif",
+      "headingFont": "'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif"
+    },
+    "variantDefaults": {},
+    "aestheticDirection": "现场量尺台：饱和卷尺黄场色、墨色字、深绿只给动作",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1.1,
+        "section": 1.3
+      },
+      "displayFloorBoost": 1.05,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 0.6,
+        "ease": "ease-out"
+      }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "房间布局：先用手上的家具，再决定怎么调",
+      "lede": "上传一张房间照片，确认家具，选一个目标，得到保留、挪动、量尺、添置四张清单。"
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "hero",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "media",
+                  "variant": "访客自己房间的样子：小图放在浅黄块上，一行小字"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "tool",
+                  "variant": "白色工具卡：上为照片区（画框与可勾选清单），下为主按钮",
+                  "capability": "detect-furniture"
+                },
+                {
+                  "type": "tool",
+                  "variant": "文件夹标签式清单，默认展开「保留」",
+                  "capability": "keep-move-advice"
+                },
+                {
+                  "type": "tool",
+                  "variant": "文件夹标签式清单「先量」",
+                  "capability": "measure-list"
+                },
+                {
+                  "type": "tool",
+                  "variant": "文件夹标签式清单「不花钱」与「添置」",
+                  "capability": "zero-cost-and-buy"
+                },
+                {
+                  "type": "tool",
+                  "variant": "清单卡底部的两个次按钮：复制成文字、保存为图片",
+                  "capability": "export-list"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "variant": "一行，专业版只占一行说明",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "tool",
+                  "variant": "一行安静说明加一个次要入口：云端读图属于专业版",
+                  "capability": "cloud-read"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "steps",
+                  "source": "how-it-works"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "量尺照片，与五步并排",
+                  "source": "how-it-works"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "source": "example"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "cards",
+                  "variant": "四张文件夹标签：保留、挪动、先量、不花钱先做",
+                  "source": "example"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "cards",
+                  "variant": "两列无图标短卡",
+                  "source": "limits"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "卷尺与地面照片，与边界说明并排",
+                  "source": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "faq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "hero",
+                  "source": "start",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "actions",
+                  "variant": "一个主按钮，页内锚点回工具",
+                  "source": "start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "三张套餐卡并排：免费版、专业版（推荐，黄标签）、专业版年付；每张卡内一个大字价格、三到六条内容与自己的结账按钮",
+                    "source": "plans"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "table",
+                    "variant": "两档对比表，免费版与专业版两列并排，手机上变成带标签的行卡",
+                    "source": "comparison"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "faq",
+                    "source": "faq"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "statusStrip",
+            "variant": "信任一句：结账安全、随时可取消、退款规则见退款政策"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "tool",
+                    "variant": "占位：联系页的留言表单由平台 data-shipsite-contact 渲染在此位置，样式与工具卡同族",
+                    "capability": "export-list"
+                  },
+                  {
+                    "type": "statusStrip",
+                    "variant": "表单状态行：是否已发送、何时回复"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "按问题类型分组的「请附上」短卡，无图标",
+                    "source": "wrong-result"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "feature"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "billing"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "privacy"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "cannot-help"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "举着手机拍客厅的小照片",
+                    "source": "wrong-result"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "hero",
+                    "emphasis": "lead"
+                  },
+                  {
+                    "type": "media",
+                    "variant": "访客自己房间的样子：小图放在浅黄块上，一行小字"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "tool",
+                    "variant": "白色工具卡：上为照片区（画框与可勾选清单），下为主按钮",
+                    "capability": "detect-furniture"
+                  },
+                  {
+                    "type": "tool",
+                    "variant": "文件夹标签式清单，默认展开「保留」",
+                    "capability": "keep-move-advice"
+                  },
+                  {
+                    "type": "tool",
+                    "variant": "文件夹标签式清单「先量」",
+                    "capability": "measure-list"
+                  },
+                  {
+                    "type": "tool",
+                    "variant": "文件夹标签式清单「不花钱」与「添置」",
+                    "capability": "zero-cost-and-buy"
+                  },
+                  {
+                    "type": "tool",
+                    "variant": "清单卡底部的两个次按钮：复制成文字、保存为图片",
+                    "capability": "export-list"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "variant": "一行，专业版只占一行说明",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "tool",
+                    "variant": "一行安静说明加一个次要入口：云端读图属于专业版",
+                    "capability": "cloud-read"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "steps",
+                    "source": "how-it-works"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "量尺照片，与五步并排",
+                    "source": "how-it-works"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "source": "example"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "四张文件夹标签：保留、挪动、先量、不花钱先做",
+                    "source": "example"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "两列无图标短卡",
+                    "source": "limits"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "卷尺与地面照片，与边界说明并排",
+                    "source": "limits"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "faq"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero",
+                    "source": "start",
+                    "emphasis": "lead"
+                  },
+                  {
+                    "type": "actions",
+                    "variant": "一个主按钮，页内锚点回工具",
+                    "source": "start"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
+  "capabilities": [],
+  "toolSpecs": [
+    {
+      "id": "detect-furniture",
+      "title": "认出家具",
+      "jtbd": "从访客上传的一张房间照片中认出主要家具（沙发、床、桌、椅、柜、电视等），在照片上框出位置并列成可勾选的清单，访客可勾掉认错的、补上漏掉的。",
+      "inputs": [
+        {
+          "id": "photo",
+          "kind": "file",
+          "label": "房间照片",
+          "required": true,
+          "typical": {
+            "kind": "photo",
+            "profile": "手机竖拍或横拍的客厅、卧室照片，JPEG 2-6 MB"
+          }
+        },
+        {
+          "id": "rttext",
+          "kind": "text",
+          "label": "补一件漏掉的家具，如：书架",
+          "placeholder": "如：书架"
+        },
+        {
+          "id": "rtroom",
+          "kind": "select",
+          "label": "房间类型",
+          "required": true,
+          "options": [
+            {
+              "value": "living",
+              "label": "客厅"
+            },
+            {
+              "value": "bedroom",
+              "label": "卧室"
+            },
+            {
+              "value": "study",
+              "label": "书房"
+            },
+            {
+              "value": "studio",
+              "label": "一居室"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "画框的照片与家具清单",
+        "description": "照片上每个识别到的家具画一个绿框，下方是可勾选的家具清单 [data-furniture-item]，补上的条目带 data-added=\"true\"；主按钮「生成建议」确认清单并交给下方四张清单"
+      },
+      "acceptance": [
+        {
+          "id": "reject-non-image",
+          "given": {
+            "rtroom": "living"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "只支持 JPG、PNG、WebP 图片"
+            }
+          ],
+          "files": {
+            "photo": {
+              "name": "room.csv",
+              "mimeType": "text/csv",
+              "base64": "YSxiCjEsMgo="
+            }
+          },
+          "expectedState": "error"
+        },
+        {
+          "id": "detect-and-add",
+          "given": {
+            "rtroom": "living"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "家具清单"
+            },
+            {
+              "kind": "contains",
+              "value": "书架"
+            }
+          ],
+          "actions": [
+            {
+              "do": "type",
+              "target": "rtText",
+              "text": "书架"
+            },
+            {
+              "do": "click",
+              "target": "补上"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-furniture-item][data-added=true]",
+              "min": 1
+            }
+          ],
+          "files": {
+            "photo": {
+              "name": "room.png",
+              "mimeType": "image/png",
+              "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+            }
+          },
+          "steps": [
+            "s1",
+            "s3"
+          ]
+        },
+        {
+          "id": "confirm-bedroom",
+          "given": {
+            "rtroom": "bedroom"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "卧室"
+            }
+          ],
+          "actions": [
+            {
+              "do": "type",
+              "target": "rtText",
+              "text": "床"
+            },
+            {
+              "do": "click",
+              "target": "补上"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            }
+          ],
+          "files": {
+            "photo": {
+              "name": "room.png",
+              "mimeType": "image/png",
+              "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+            }
+          },
+          "steps": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "识别用 transformers.js 在访客浏览器里跑本地量化模型 yolos-tiny（约 9.7 MB，开始操作后才下载），照片不离开设备。"
+    },
+    {
+      "id": "keep-move-advice",
+      "title": "保留与挪动",
+      "jtbd": "根据确认后的家具清单、访客选的目标和约束（更宽敞、采光、办公角、租房不打孔、不买新家具），生成保留与挪动两类建议，每条带理由。",
+      "inputs": [
+        {
+          "id": "furniture",
+          "kind": "text",
+          "label": "家具清单",
+          "placeholder": "每行一件，如：三人沙发",
+          "required": true,
+          "multiline": true
+        },
+        {
+          "id": "goal",
+          "kind": "select",
+          "label": "目标",
+          "required": true,
+          "options": [
+            {
+              "value": "space",
+              "label": "更宽敞"
+            },
+            {
+              "value": "light",
+              "label": "采光"
+            },
+            {
+              "value": "desk",
+              "label": "办公角"
+            }
+          ]
+        },
+        {
+          "id": "constraint",
+          "kind": "select",
+          "label": "约束",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": "没有"
+            },
+            {
+              "value": "rental",
+              "label": "租房不打孔"
+            },
+            {
+              "value": "buynothing",
+              "label": "不买新家具"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "保留与挪动两张清单",
+        "description": "每件家具归到「保留」或「挪动」下，每条一句理由"
+      },
+      "acceptance": [
+        {
+          "id": "keep-sofa",
+          "given": {
+            "furniture": "三人沙发\n茶几\n电视柜",
+            "goal": "space",
+            "constraint": "none"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "保留"
+            },
+            {
+              "kind": "contains",
+              "value": "挪动"
+            },
+            {
+              "kind": "contains",
+              "value": "三人沙发"
+            }
+          ]
+        },
+        {
+          "id": "rental-no-drill",
+          "given": {
+            "furniture": "三人沙发\n书桌",
+            "goal": "desk",
+            "constraint": "rental"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "不打孔"
+            },
+            {
+              "kind": "contains",
+              "value": "书桌"
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "规则引擎按房间类型、目标与约束在浏览器里生成文字，不发送任何数据。"
+    },
+    {
+      "id": "measure-list",
+      "title": "先量哪几处",
+      "jtbd": "按房间类型和家具常见尺寸生成按优先级排列的量尺清单，访客填回尺寸后重算保留、挪动与添置建议。",
+      "inputs": [
+        {
+          "id": "furniture",
+          "kind": "text",
+          "label": "家具清单",
+          "placeholder": "每行一件",
+          "required": true,
+          "multiline": true
+        },
+        {
+          "id": "room",
+          "kind": "select",
+          "label": "房间类型",
+          "required": true,
+          "options": [
+            {
+              "value": "living",
+              "label": "客厅"
+            },
+            {
+              "value": "bedroom",
+              "label": "卧室"
+            },
+            {
+              "value": "study",
+              "label": "书房"
+            },
+            {
+              "value": "studio",
+              "label": "一居室"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "按优先级排列的量尺清单",
+        "description": "每行一处要量的位置与常见尺寸范围，旁边有可填回的尺寸输入框，填回后重算"
+      },
+      "acceptance": [
+        {
+          "id": "living-first",
+          "given": {
+            "furniture": "三人沙发\n茶几\n电视柜",
+            "room": "living"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "沙发"
+            },
+            {
+              "kind": "contains",
+              "value": "厘米"
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "常见尺寸表随页面下发，在浏览器里查表排序。"
+    },
+    {
+      "id": "zero-cost-and-buy",
+      "title": "不花钱先做，要买买多大",
+      "jtbd": "给出至少三条用现有物品完成的零成本改善，以及按目标给出添置品类与尺寸范围，不给品牌与链接。",
+      "inputs": [
+        {
+          "id": "furniture",
+          "kind": "text",
+          "label": "家具清单",
+          "placeholder": "每行一件",
+          "required": true,
+          "multiline": true
+        },
+        {
+          "id": "goal",
+          "kind": "select",
+          "label": "目标",
+          "required": true,
+          "options": [
+            {
+              "value": "space",
+              "label": "更宽敞"
+            },
+            {
+              "value": "light",
+              "label": "采光"
+            },
+            {
+              "value": "desk",
+              "label": "办公角"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "零成本改善与添置尺寸范围",
+        "description": "至少三条零成本做法，加按目标列出的品类与尺寸范围"
+      },
+      "acceptance": [
+        {
+          "id": "space-with-table",
+          "given": {
+            "furniture": "三人沙发\n茶几\n电视柜",
+            "goal": "space"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "零成本"
+            },
+            {
+              "kind": "contains",
+              "value": "边几"
+            },
+            {
+              "kind": "contains",
+              "value": "厘米"
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "在浏览器里按清单与目标生成文字。"
+    },
+    {
+      "id": "export-list",
+      "title": "带走清单",
+      "jtbd": "清单可复制成文字或保存为图片，全程不经过服务端。",
+      "inputs": [
+        {
+          "id": "checklist",
+          "kind": "text",
+          "label": "要带走的清单",
+          "placeholder": "粘贴或自动填入清单",
+          "required": true,
+          "multiline": true
+        }
+      ],
+      "output": {
+        "label": "复制成文字、保存为图片",
+        "description": "「复制成文字」写入剪贴板并提示已复制；「保存为图片」在浏览器里把清单画成 PNG 下载"
+      },
+      "acceptance": [
+        {
+          "id": "export",
+          "given": {
+            "checklist": "保留：三人沙发\n先量：沙发前沿到电视柜"
+          },
+          "expect": [],
+          "actions": [
+            {
+              "do": "click",
+              "target": "复制成文字"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-output]",
+              "contains": "已复制"
+            },
+            {
+              "do": "download",
+              "target": "保存为图片",
+              "minBytes": 500,
+              "type": "png"
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "复制走剪贴板，图片用 canvas 在本地生成，不上传。"
+    },
+    {
+      "id": "cloud-read",
+      "title": "云端读图（专业版）",
+      "jtbd": "专业版：用云端多模态模型读照片后给出带逐件理由的保留、挪动、量尺、添置四张清单。",
+      "inputs": [
+        {
+          "id": "photo",
+          "kind": "file",
+          "label": "房间照片",
+          "required": true,
+          "typical": {
+            "kind": "photo",
+            "profile": "手机拍的客厅照片，JPEG 2-6 MB"
+          }
+        },
+        {
+          "id": "goal",
+          "kind": "select",
+          "label": "目标",
+          "required": true,
+          "options": [
+            {
+              "value": "space",
+              "label": "更宽敞"
+            },
+            {
+              "value": "light",
+              "label": "采光"
+            },
+            {
+              "value": "desk",
+              "label": "办公角"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "四张清单",
+        "description": "保留、挪动、量尺、添置四段文字"
+      },
+      "acceptance": [
+        {
+          "id": "cloud-basic",
+          "given": {
+            "goal": "space"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "photo": {
+              "name": "room.png",
+              "mimeType": "image/png",
+              "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+            }
+          }
+        }
+      ],
+      "execution": "server",
+      "privacy": "upload-ephemeral",
+      "privacyNote": "照片发送到本站服务器，再交给站点接口目录里的多模态模型读图，用后即删；未配置密钥时显示未接通状态。"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [
+      "vision-analyze"
+    ],
+    "toolPromises": [
+      "从访客上传的一张房间照片中认出主要家具（沙发、床、桌、椅、柜、电视等），在照片上框出位置并列成可勾选的清单，访客可勾掉认错的、补上漏掉的。",
+      "根据确认后的家具清单、访客选的目标和约束（更宽敞、采光、办公角、租房不打孔、不买新家具），生成保留与挪动两类建议，每条带理由。",
+      "按房间类型和家具常见尺寸生成按优先级排列的量尺清单，访客填回尺寸后重算保留、挪动与添置建议。",
+      "给出至少三条用现有物品完成的零成本改善，以及按目标给出添置品类与尺寸范围，不给品牌与链接。",
+      "清单可复制成文字或保存为图片，全程不经过服务端。"
+    ],
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
+  "publicSalesAllowed": false,
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
+  "demandSelectionHash": "b64b3be1f9da15a23f3e0a86e573ee013e8926a511b5bf0094e1c28b56ebc9d6",
+  "assetPlan": [
+    {
+      "path": "/images/living-room-sofa-window.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "hero subject",
+      "source": "https://images.pexels.com/photos/7546607/pexels-photo-7546607.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/empty-gray-room-with-sofa-and-wall-cupboard-7546607/",
+      "license": "pexels-license",
+      "attribution": "Max Vakhtbovych via Pexels",
+      "kind": "decorative",
+      "role": "hero-subject",
+      "route": "/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "小图放在浅黄色块上，不裁圆角，四边留白，不加滤镜，像访客刚拍下的一张"
+    },
+    {
+      "path": "/images/example-rental-living-room.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "section media",
+      "source": "https://images.pexels.com/photos/19966811/pexels-photo-19966811.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/spacious-interior-with-a-tv-screen-19966811/",
+      "license": "pexels-license",
+      "attribution": "Alex Tyson via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "example",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "四边直角，放在白面上，与右侧四张文件夹标签等高对齐"
+    },
+    {
+      "path": "/images/tape-measure-sofa.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "section media",
+      "source": "https://images.pexels.com/photos/17419794/pexels-photo-17419794.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/construction-tools-for-construction-upoven-rasp-knife-tape-measure-17419794/",
+      "license": "pexels-license",
+      "attribution": "Саша Алалыкин via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "与五步并排，小图，尺带的黄色与页面场色呼应"
+    },
+    {
+      "path": "/images/empty-room-floor.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "section media",
+      "source": "https://images.pexels.com/photos/4933250/pexels-photo-4933250.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/an-empty-room-4933250/",
+      "license": "pexels-license",
+      "attribution": "Curtis Adams via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "limits",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "与边界说明并排，小图，不加装饰"
+    },
+    {
+      "path": "/images/phone-photo-living-room.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "section media",
+      "source": "https://images.pexels.com/photos/28100043/pexels-photo-28100043.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/virtual-tour-hands-holding-smartphone-taking-pictures-for-selling-apartment-28100043/",
+      "license": "pexels-license",
+      "attribution": "Jakub Zerdzicki via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/contact/",
+      "sectionId": "wrong-result",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "小图放在表单说明旁的浅黄块上"
+    },
+    {
+      "path": "/images/entities/where-it-runs.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "where-it-runs",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/reading-detail.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "reading-detail",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/list-count.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "list-count",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/after-measure.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "after-measure",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/size-range.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "size-range",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/photo-destination.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "photo-destination",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/quota.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "quota",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/account.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "account",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
+  "recipeCss": ":root{--background:#F5C518;--surface:#FFFFFF;--surface-quiet:#FFF4CC;--text:#1F1D18;--text-quiet:#4A463D;--accent:#1F5A46;--accent-ink:#FFFFFF;--secondary:#9B2C2C;--border:#1F1D18;--headingFont:'ZCOOL QingKe HuangYou','Noto Sans SC',sans-serif;--font:'Noto Sans SC',system-ui,sans-serif;--space-related:8px;--space-group:16px;--space-section:40px;--radius:8px;--focus:2px solid #1F5A46;--wrap:1200px}\nhtml{background:var(--surface)}\nbody{margin:0;font:16px/1.8 var(--font);color:var(--text);text-wrap:pretty}\nh1,h2,h3,.lead{text-wrap:balance}\nh1,h2{font-family:var(--headingFont);font-weight:500;letter-spacing:0}\nh1{font-size:clamp(30px,4vw,48px);line-height:1.2}h2{font-size:32px;line-height:1.3}h3{font-size:20px;line-height:1.4}\n.small{font-size:14px}.micro{font-size:13px}\n.page{max-width:var(--wrap);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}\n.prose{max-width:48em;margin-inline:auto}\n.field,.up{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);min-height:44px}\n.field:hover{border-color:var(--accent)}\n.field:focus-visible{outline:var(--focus);outline-offset:1px}\n.field:disabled{background:#EDEAE0;color:#6B675C}\n.sel{position:relative}\nselect{appearance:none;width:100%;padding-right:36px}\n.sel::after{content:'';position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--border);border-bottom:2px solid var(--border);transform:translateY(-70%) rotate(45deg);pointer-events:none}\n.btn{min-height:44px;padding:0 20px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;transition:background-color 150ms ease,transform 100ms ease}\n.btn:hover{background:var(--surface-quiet)}.btn:active{transform:translateY(2px);background:#FBD84A}.btn:focus-visible{outline:var(--focus);outline-offset:2px}\n.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}\n.btn-primary:hover{background:#174A39}.btn-primary:active{background:#103A2D}\n.btn-primary[aria-disabled=true]{background:#A9C4B8;border-color:#A9C4B8;color:#FFFFFF;cursor:not-allowed}\n.btn:disabled{background:#EDEAE0;border-color:#B9B4A6;color:#6B675C;cursor:not-allowed}\n.up{border:2px dashed var(--border)}\n.up:hover{background:var(--surface-quiet)}\n.up.dragover{border-color:var(--accent);background:#E6F0EB}\n.check{appearance:none;width:20px;height:20px;border:2px solid var(--border);border-radius:4px;display:inline-grid;place-content:center}\n.check:checked{background:var(--accent);border-color:var(--accent)}\n.range{appearance:none;height:4px;background:#B9B4A6;border-radius:2px}\n.range::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}\n.err{color:var(--secondary)}\n.tab{border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;background:var(--surface)}\n.tab[aria-selected=true]{background:var(--background)}\n[data-furniture-item]{transition:opacity 240ms ease,transform 240ms ease}\n@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\n.arrive{animation:arrive 240ms ease-out both}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\nimg{max-width:100%;height:auto;display:block}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+    "executableCapabilityIds": [
+      "detect-furniture",
+      "keep-move-advice",
+      "measure-list",
+      "zero-cost-and-buy",
+      "export-list",
+      "cloud-read"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap"
+  ],
+  "ogImage": "/images/living-room-sofa-window.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+    {
+      "title": "产品",
+      "links": [
+        {
+          "label": "房间布局",
+          "href": "/"
+        },
+        {
+          "label": "价格",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "帮助",
+      "links": [
+        {
+          "label": "联系我们",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "法律",
+      "links": [
+        {
+          "label": "隐私政策",
+          "href": "/privacy/"
+        },
+        {
+          "label": "服务条款",
+          "href": "/terms/"
+        },
+        {
+          "label": "退款政策",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "房间布局由站长独立运营，与任何家具品牌、家居卖场或其他布局工具没有隶属、赞助或背书关系。给出的尺寸是常见范围，动手与购买前以你自己量到的为准。",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  }
+}

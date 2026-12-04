@@ -1,0 +1,197 @@
+{
+  "title": "房间布局 工具 价格：免费版与专业版",
+  "description": "房间布局的定价很简单：免费版在你自己的设备上认家具并给出保留、挪动、量尺、添置建议，不计次数；专业版用云端模型读图，清单更细，可按月或按年付。",
+  "h1": "房间布局的价格",
+  "heroText": "给有真实房间、要决定沙发能不能留的人。先在[首页的工具](/)里免费用一遍，觉得设备端的分析不够细，再买专业版。付费方案只有一个，按月或按年付。",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "三个选择",
+      "body": "免费版不花钱，专业版按月或按年付。",
+      "items": [
+        {
+          "title": "免费版",
+          "body": "$0。在你的设备上认出主要家具，自己补上漏掉的，写下目标和约束，设备生成保留与挪动两类建议（每条带理由）、按优先级排列的量尺清单和添置品类与尺寸范围，填回尺寸后重算。不计次数，不用登录。"
+        },
+        {
+          "title": "专业版（推荐）",
+          "body": "$6.99 一个月。每月 60 次云端读图分析，每个房间得到保留、挪动、量尺、添置四张清单；填回尺寸后再分析一次，清单随之更新；添置物品给出尺寸范围，另有零成本改善建议。适合最近要调一个房间、想多试几种摆法的人。"
+        },
+        {
+          "title": "专业版，年付",
+          "body": "合每月 $5.75，比按月付省 17%，每年付 $69。内容和按月付一样，每月 60 次云端分析。适合一年里会排几次房间、不想月月续费的人。"
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "两档差在哪",
+      "body": "同一张照片，两条路给出的结果不同。",
+      "table": {
+        "caption": "免费版与专业版",
+        "columns": [
+          "项目",
+          "免费版",
+          "专业版"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "在哪里运行",
+              "你的手机或电脑",
+              "本站服务器上的云端模型"
+            ],
+            "recordKey": "where-it-runs",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "读图有多细",
+              "认出主要家具，清单较粗",
+              "读得更准，建议带理由"
+            ],
+            "recordKey": "reading-detail",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "给几张清单",
+              "一张基础摆放清单",
+              "保留、挪动、量尺、添置四张"
+            ],
+            "recordKey": "list-count",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "填回尺寸后",
+              "设备上重算",
+              "云端再分析一次，清单更新"
+            ],
+            "recordKey": "after-measure",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "添置尺寸范围",
+              "不包含",
+              "包含"
+            ],
+            "recordKey": "size-range",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "照片去向",
+              "留在你的设备上处理",
+              "交给云端模型读图"
+            ],
+            "recordKey": "photo-destination",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "次数",
+              "不计",
+              "每月有次数上限，下月恢复"
+            ],
+            "recordKey": "quota",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          },
+          {
+            "cells": [
+              "账号",
+              "不需要",
+              "购买时用邮箱开通"
+            ],
+            "recordKey": "account",
+            "observedAt": "2026-12-01T14:48:14.288Z"
+          }
+        ],
+        "lastCheckedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "付款、取消和退款",
+      "body": "结账安全，随时可以取消。具体问题如下。"
+    }
+  ],
+  "faq": [
+    {
+      "question": "这个月的次数用完了怎么办？",
+      "answer": "云端分析会暂停，页面会显示下次恢复的日期，新一个月开始后恢复。设备上的免费使用不受影响，照常可以用。"
+    },
+    {
+      "question": "买了专业版，免费版还能用吗？",
+      "answer": "能。设备上认家具一直免费、不用登录，和专业版互不影响。"
+    },
+    {
+      "question": "可以随时取消吗？",
+      "answer": "可以。取消后不再续费，已经付过的这个月或这一年照常用到结束，具体见[退款与取消政策](/refund/)。"
+    },
+    {
+      "question": "买了没用能退吗？",
+      "answer": "首次扣款后，还没用过付费次数的，可以申请退款，款项退回原来的付款方式。通过[联系我们](/contact/)的表单写上付款时用的邮箱。"
+    },
+    {
+      "question": "专业版会把我的照片传到哪里？",
+      "answer": "云端分析会把照片发到本站服务器，再交给云端模型读图。处理方式和保存时间写在[隐私政策](/privacy/)里。"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "房间布局",
+        "url": "https://site.example/",
+        "applicationCategory": "HomeApplicationApplication",
+        "operatingSystem": "Web browser",
+        "inLanguage": "zh-CN",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "免费版",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "专业版",
+            "price": "6.99",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "专业版",
+            "price": "69",
+            "priceCurrency": "USD"
+          }
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "房间布局"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "房间布局",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "价格",
+            "item": "https://site.example/pricing/"
+          }
+        ]
+      }
+    ]
+  }
+}
