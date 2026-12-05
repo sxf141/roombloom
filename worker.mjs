@@ -115,6 +115,7 @@ export function cacheControlFor(pathname, status) {
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = (s) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
 const id = (p) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
 const cookieOf = (request, name) => (request.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="))?.slice(name.length + 1) || null;
 
 async function hmac(secret, s) {
@@ -187,6 +188,11 @@ async function readPhoto(request) {
 
 async function handleApi(request, env, url) {
   const { pathname } = url;
+
+  if (pathname === "/api/health" && request.method === "GET") {
+    return json({ ok: true });
+  }
+
   const db = env.DB;
   if (!db) return json({ error: "database_missing" }, 503);
   const ip = clientIp(request);
