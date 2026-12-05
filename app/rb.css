@@ -32,6 +32,9 @@ html{scroll-behavior:smooth}
 .rb-btn-secondary{background:#fff;color:#1D2A24;border-color:#C9C4B4}
 .rb-btn-secondary:hover{border-color:#1F5A46;color:#1F5A46;background:#F7F8F6}
 .rb-btn-secondary:active{background:#EEF1EE}
+@media (max-width:760px){
+  .rb-actions .rb-btn,.rb-example .rb-btn{width:100%}
+}
 .rb-btn-secondary[aria-disabled="true"]{border-color:#DDD9CC;color:#9A9A90;cursor:not-allowed}
 .rb-link{color:#1F5A46;text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:24px;padding:4px 0;font-size:15px}
 .rb-link:hover{color:#174838}
@@ -65,6 +68,9 @@ html{scroll-behavior:smooth}
 .rb-drop-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:#1D2A24;color:#fff;border-radius:8px;font-size:15px;font-weight:600}
 .rb-drop:hover .rb-drop-btn{background:#1F5A46}
 .rb-drop-hint{font-size:14px;color:#4A5550}
+.rb-example{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.rb-builtby{margin:10px 0 0;font-size:13px;color:#A9B3AD}
+.rb-builtby a{color:#A9B3AD}
 .rb-canvas{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px;background:#F3F1E8}
 .rb-photo-wrap{position:relative}
 .rb-photo-acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
@@ -155,7 +161,7 @@ html{scroll-behavior:smooth}
 .rb-end .rb-btn:focus-visible{outline-color:#F5C518}
 
 /* page header for inner pages */
-.rb-page-head{background:#F5C518;padding:40px 0 36px}
+.rb-page-head{background:#F5C518;padding:40px clamp(16px,4vw,32px) 36px}
 .rb-page-head h1{font-size:36px;line-height:1.2;margin:0 0 10px;color:#1D2A24;text-wrap:balance}
 .rb-page-head p{font-size:18px;line-height:1.6;color:#2E3831;margin:0;max-width:44em}
 .rb-legal{padding:48px 0}
@@ -234,7 +240,7 @@ html{scroll-behavior:smooth}
 }
 @media (max-width:760px){
   .rb-header-in{gap:12px;min-height:56px;flex-wrap:nowrap}
-  .rb-nav{order:3;width:100%;margin:0 0 2px;flex-wrap:nowrap;overflow-x:auto;gap:0}
+  .rb-nav{order:3;width:100%;margin:0 0 2px;flex-wrap:nowrap;overflow-x:auto;gap:4px}
   .rb-nav a{padding:4px 10px;font-size:14px;min-height:34px;white-space:nowrap}
   .rb-nav-spacer{display:none}
   .rb-header-cta{margin-left:auto;padding:0 14px;font-size:14px}

@@ -47,6 +47,10 @@ const primary = {
 
   uploadChoose: "选择房间照片",
   uploadDrop: "把房间照片拖到这里，或",
+  uploadDropBtn: "选择文件",
+  exampleLabel: "用示例照片试一次",
+  exampleCredit: "示例照片：Alex Tyson via Pexels",
+  exampleAdviceLabel: "用示例清单试一次",
   uploadHint: "JPG、PNG、WebP。免费识别照片不离开设备；专业版的云端分析把照片发送到本站服务器，用后即删。",
   uploadReplace: "换一张照片",
   modelLoading: "正在加载识别模型（约 10 MB，第一次稍慢）",
@@ -69,6 +73,9 @@ const primary = {
   constraintLabel: "约束",
   roomLabel: "房间类型",
   rearrange: "按这个目标重排",
+  keepIdleLabel: "保留",
+  moveIdleLabel: "挪动",
+  listIdleNote: "确认家具清单后，这里给出建议。",
   keepTab: "保留",
   moveTab: "挪动",
   adviceEmpty: "确认家具清单后，这里给出保留与挪动两类建议。",
@@ -130,6 +137,7 @@ const primary = {
   pricingPaused: "暂未开放购买",
   pricingPausedYear: "年付购买开放前，免费版与四张清单都照常可用，不受影响。",
   pricingFree: "免费",
+  builtBy: "由 ShipSite 构建",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;

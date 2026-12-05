@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor, type UiStrings } from "../../lib/ui-strings";
+import { PageViewEvent } from "./PageViewEvent";
 
 type LinkItem = { label: string; href: string };
 type FooterGroup = { title?: string; links: LinkItem[] };
@@ -92,6 +93,7 @@ export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUp
           <time dateTime={lastUpdated}>{lastUpdated}</time>
         </p>
       ) : null}
+      <p className="rb-builtby"><a href="https://shipsite.ai" target="_blank" rel="noopener noreferrer">{s.builtBy}</a></p>
     </footer>
   );
 }
@@ -109,6 +111,7 @@ export function SiteShell({
   const s = uiStringsFor(config.language);
   return (
     <>
+      <PageViewEvent />
       <a className="rb-skip" href="#rb-main">
         {s.skipToContent}
       </a>

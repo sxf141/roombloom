@@ -19,7 +19,7 @@ type Room = "living" | "bedroom" | "study" | "studio";
 type Goal = "space" | "light" | "desk";
 type Constraint = "none" | "rental" | "buynothing";
 type Phase = "idle" | "model" | "image" | "infer" | "done" | "none" | "error";
-type ListState = "idle" | "ready" | "working" | "success";
+type ListState = "empty" | "processing" | "success";
 
 type Detection = { name: string; score: number; box: number[]; count?: number };
 type Det = Detection;
@@ -57,7 +57,46 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const working = phase === "model" || phase === "image" || phase === "infer";
 
   function event(name: string, props: Record<string, string | number | boolean>) {
-    fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, ...props }) }).catch(() => {});
+    const body = JSON.stringify({ name, ...props });
+    try {
+      if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
+    } catch { /* sendBeacon unavailable: fall through to fetch */ }
+    fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+  }
+
+  // one job at a time: reported as tool_job at the visitor's first action after the result or the failure
+  const jobRef = useRef<{ start: number; lane: string; outcome: string; reason: string } | null>(null);
+  function beginJob(lane: string) { jobRef.current = { start: Date.now(), lane, outcome: "done", reason: "" }; }
+  function failJob(reason: string) { if (jobRef.current) { jobRef.current.outcome = "error"; jobRef.current.reason = reason; } }
+  function flushJob(outcome: string) {
+    const j = jobRef.current;
+    if (!j) return;
+    jobRef.current = null;
+    const ms = Date.now() - j.start;
+    event("tool_job", { outcome, reason: j.reason, ms, lane: j.lane, dur_s: Math.round(ms / 1000), fmt: "", kbps: 0 });
+  }
+
+  useEffect(() => {
+    const leave = () => flushJob("leave");
+    window.addEventListener("pagehide", leave);
+    return () => { window.removeEventListener("pagehide", leave); leave(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // the example photo: a real rental living room shipped with the site, run through the same onFile path
+  async function loadExample() {
+    try {
+      const res = await fetch("/images/example-rental-living-room.png");
+      const blob = await res.blob();
+      await onFile(new File([blob], "示例-出租屋客厅.png", { type: "image/png" }));
+    } catch { /* the example image failed to load; the visitor can still choose their own photo */ }
+  }
+
+  function loadExampleAdvice() {
+    setFurnitureText("三人布艺沙发、实木餐桌、双人床");
+    setRoom("living");
+    setGoal("space");
+    setConstraint("none");
   }
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
@@ -96,9 +135,11 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     setCloud({ state: "idle", text: "" });
     if (!file.type.startsWith("image/")) {
       setPhoto(null); setPhase("error"); setPhaseMsg(t.photoNotImage);
-      event("photo_rejected", {});
+      failJob("not_image");
+      event("photo_rejected", { reason: "not_image" });
       return;
     }
+    beginJob("browser");
     const url = URL.createObjectURL(file);
     setPhoto({ file, url });
     setPhase("model"); setPhaseMsg(t.modelLoading);
@@ -121,7 +162,9 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     } catch (e) {
       console.error("detect failed", e);
       setPhase("error"); setPhaseMsg(t.detectFail);
+      failJob("detect_failed");
       event("detect_error", {});
+      event("task_error", { reason: "detect_failed" });
     }
   }
 
@@ -153,7 +196,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
 
   function copy() {
     if (!exportValue) return;
-    const done = () => { setExportStatus(t.copied); event("export_copy", {}); };
+    const done = () => { setExportStatus(t.copied); flushJob("download"); event("export_copy", {}); };
     const legacy = () => {
       // browsers without the Clipboard API (plain http, older Safari): select the text and copy it the old way
       const el = exportRef.current;
@@ -200,12 +243,15 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       setExportStatus(t.saved);
+      flushJob("download");
       event("export_png", {});
     }, "image/png");
   }
 
   async function askCloud() {
     if (!photo) return;
+    flushJob("another");
+    beginJob("cloud");
     setCloud({ state: "working", text: t.cloudWorking });
     event("cloud_read_start", {});
     try {
@@ -225,14 +271,16 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     } catch (e) {
       console.error("cloud read failed", e);
       setCloud({ state: "error", text: t.cloudErr });
+      failJob("cloud_read_failed");
       event("cloud_read_error", {});
+      event("task_error", { reason: "cloud_read_failed" });
     }
   }
 
   useEffect(() => { if (dets.length) drawBoxes(dets); }, [dets]);
 
-  const detectState = working ? "working" : dets.length ? "success" : phase === "error" ? "error" : dets.length === 0 && phase === "done" ? "none" : "idle";
-  const resultState: ListState = working ? "working" : lists ? "success" : "idle";
+  const detectState = working ? "processing" : dets.length ? "success" : phase === "error" ? "validation_error" : "empty";
+  const resultState: ListState = working ? "processing" : lists ? "success" : "empty";
   const primaryLabel = !photo ? t.needPhoto : !itemNames.length ? (working ? t.detecting : t.needItems) : t.generate;
 
   return (
@@ -253,9 +301,14 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files?.[0]); }}>
                 <svg className="rb-drop-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v12m0-12 4 4m-4-4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                 <span>{t.uploadChoose}</span>
+                <span className="rb-drop-btn">{t.uploadDropBtn}</span>
                 <span className="rb-small">{t.uploadHint}</span>
               </label>
             )}
+            <div className="rb-example">
+              <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="detect-furniture" onClick={loadExample}>{t.exampleLabel}</button>
+              <span className="rb-small" data-shipsite-example-credit>{t.exampleCredit}</span>
+            </div>
             {working ? (
               <div className="rb-progress" role="status" aria-live="polite">
                 <div className="rb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase === "model" ? 30 : phase === "image" ? 60 : 85}><span style={{ width: (phase === "model" ? 30 : phase === "image" ? 60 : 85) + "%" }} /></div>
@@ -290,6 +343,9 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
           <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
           <p className="rb-status rb-advice-sum" role="status" data-tool-output>{fm(t.adviceReady, { room: ROOM_NAMES[room], goal: GOAL_NAMES[goal] })}</p>
+          <div className="rb-example">
+            <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
+          </div>
           <div className="rb-selects">
             <label className="rb-field"><span className="rb-label">{t.roomLabel}</span>
               <select value={room} data-tool-input="rtroom" onChange={(e) => setRoom(e.target.value as Room)}>
@@ -335,19 +391,18 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             </div>
           </div>
 
-          {lists ? (
-            <div className="rb-folder" data-state={lists ? "success" : "idle"}>
+          <div className="rb-folder" data-state={lists ? "success" : "empty"}>
               <div className="rb-two-lists rb-lists-km">
                 <div data-tool-output className="rb-tile rb-tile-keep">
-                  <h3 className="rb-tab">{fm(t.keepCount, { n: lists.keep.length })}</h3>
-                  <ul className="rb-items">{lists.keep.map((k) => <li key={k.name} data-kind="keep"><strong>{k.name}</strong>{k.reason}</li>)}</ul>
+                  <h3 className="rb-tab">{lists ? fm(t.keepCount, { n: lists.keep.length }) : t.keepIdleLabel}</h3>
+                  {lists ? <ul className="rb-items">{lists.keep.map((k) => <li key={k.name} data-kind="keep"><strong>{k.name}</strong>{k.reason}</li>)}</ul> : <p className="rb-status">{t.listIdleNote}</p>}
                 </div>
                 <div data-tool-output className="rb-tile rb-tile-move">
-                  <h3 className="rb-tab">{fm(t.moveCount, { n: lists.move.length })}</h3>
-                  <ul className="rb-items">{lists.move.map((m) => <li key={m.name} data-kind="move"><strong>{m.name}</strong>{m.reason}</li>)}</ul>
+                  <h3 className="rb-tab">{lists ? fm(t.moveCount, { n: lists.move.length }) : t.moveIdleLabel}</h3>
+                  {lists ? <ul className="rb-items">{lists.move.map((m) => <li key={m.name} data-kind="move"><strong>{m.name}</strong>{m.reason}</li>)}</ul> : <p className="rb-status">{t.listIdleNote}</p>}
                 </div>
               </div>
-          <section data-capability="measure-list" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-measure" aria-labelledby="rb-measure-h">
+          <section data-capability="measure-list" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-measure" role="region" aria-labelledby="rb-measure-h">
             {lists ? (<>
               <h3 id="rb-measure-h" className="rb-tab">{t.measureTitle}</h3>
               <div data-tool-output className="rb-measure">
@@ -356,7 +411,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                     <span className={"rb-measure-what" + (r.priority === 1 ? " rb-first-measure" : "")}>{r.what}<span className="rb-small">{r.priority === 1 ? t.measurePriority + " · " : ""}{r.where}</span></span>
                     <label className="rb-measure-in">
                       <input type="text" inputMode="decimal" min={0} aria-label={fm(t.measureInput, { what: r.what })} placeholder="" value={measures[r.id] ?? ""}
-                        onChange={(e) => { setMeasures({ ...measures, [r.id]: e.target.value }); setExportBox(null); event("measure_update", {}); }} />{t.cmUnit}
+                        onChange={(e) => { setMeasures({ ...measures, [r.id]: e.target.value }); setExportBox(null); flushJob("adjust"); event("measure_update", {}); }} />{t.cmUnit}
                     </label>
                   </div>
                 ))}
@@ -364,7 +419,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
               {notes.length ? <ul className="rb-notes">{notes.slice(0,2).map((n) => <li key={n}>{n}</li>)}</ul> : null}
             </>) : null}
           </section>
-        <section data-capability="zero-cost-and-buy" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-buy" aria-labelledby="rb-zero-h">
+        <section data-capability="zero-cost-and-buy" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-buy" role="region" aria-labelledby="rb-zero-h">
             {lists ? (<>
               <h3 id="rb-zero-h" className="rb-tab">{t.zeroTitle}</h3>
               <ul className="rb-items">{lists.zero.slice(0, 3).map((z) => <li key={z}><span>{z}</span></li>)}</ul>
@@ -375,12 +430,11 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
               </div>
             </>) : null}
           </section>
-            </div>
-          ) : null}
-        </section>
+        </div>
+      </section>
 
         <div className="rb-col rb-col-right">
-          <section data-capability="export-list" data-operation="tool-spec" data-state={lists ? "success" : "idle"} className="rb-spec rb-export" aria-labelledby="rb-export-h">
+          <section data-capability="export-list" data-operation="tool-spec" data-state={lists ? "success" : "empty"} className="rb-spec rb-export" aria-labelledby="rb-export-h">
             <h2 id="rb-export-h" className="rb-sr">{t.exportTitle}</h2>
             <div className="rb-field">
               <label htmlFor="rb-export-text" className="rb-label">{t.exportLabel}</label>
@@ -396,13 +450,13 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         </div>
 
         {/* 3. Pro: a second read of the photo by the cloud model */}
-        <details className="rb-cloud" data-capability="cloud-read" data-operation="tool-spec" data-state={cloud.state === "working" ? "working" : cloud.state === "done" ? "success" : cloud.state === "error" ? "error" : "idle"}>
+        <details className="rb-cloud" data-capability="cloud-read" data-operation="tool-spec" data-state={cloud.state === "working" ? "processing" : cloud.state === "done" ? "success" : cloud.state === "error" ? "validation_error" : "empty"}>
           <summary>{t.cloudTitle}</summary>
           <p className="rb-small">{t.cloudNote}</p>
           <label className="rb-field"><span className="rb-label">{t.cloudPromptLabel}</span>
             <textarea rows={2} value={cloudPrompt} data-tool-input="prompt" placeholder={t.cloudPromptPlaceholder} onChange={(e) => setCloudPrompt(e.target.value)} />
           </label>
-          <div className="rb-actions"><button type="button" className="rb-btn rb-btn-secondary" onClick={askCloud} aria-disabled={!photo}>{t.cloudBtn}</button></div>
+          <div className="rb-actions"><button type="button" className="rb-btn rb-btn-secondary" data-jtbd-action="analyze" onClick={askCloud} aria-disabled={!photo}>{t.cloudBtn}</button></div>
           <p className={cloud.state === "done" ? "rb-cloud-answer" : "rb-error"} data-tool-output role="status">{cloud.text}</p>
             </details>
       </div>
