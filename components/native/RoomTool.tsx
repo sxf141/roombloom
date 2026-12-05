@@ -403,6 +403,10 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 </div>
               </div>
           <section data-capability="measure-list" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-measure" role="region" aria-labelledby="rb-measure-h">
+            <label className="rb-field rb-measure-room"><span className="rb-label">{t.roomLabel}</span>
+              <select value={room} data-tool-input="room" onChange={(e) => setRoom(e.target.value as Room)}>
+                <option value="living">{ROOM_NAMES.living}</option><option value="bedroom">{ROOM_NAMES.bedroom}</option><option value="study">{ROOM_NAMES.study}</option><option value="studio">{ROOM_NAMES.studio}</option>
+              </select></label>
             {lists ? (<>
               <h3 id="rb-measure-h" className="rb-tab">{t.measureTitle}</h3>
               <div data-tool-output className="rb-measure">

@@ -1295,6 +1295,7 @@
       "acceptance": [
         {
           "id": "cloud-basic",
+          "expectedState": "error",
           "given": {
             "goal": "space"
           },

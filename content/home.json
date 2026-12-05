@@ -19,7 +19,8 @@
     {
       "id": "how-it-works",
       "title": "怎么用",
-      "body": "从一张照片走到可以动手的清单，一共五步。",
+      "body": "从一张照片走到可以动手的清单，一共五步。房间布局工具不给你换风格的图，只帮你决定留什么、挪什么、量什么、添什么。",
+      "image": { "src": "/images/tape-measure-sofa.png", "alt": "卷尺和工具放在沙发上：按优先级量尺" },
       "steps": [
         {
           "title": "认出家具",
@@ -47,6 +48,7 @@
       "id": "example",
       "title": "一个示例房间",
       "body": "下面是一个带三人沙发和电视柜的出租客厅会得到的清单，内容为示意，不是任何一间真实的房间。",
+      "image": { "src": "/images/example-rental-living-room.png", "alt": "带三人沙发和电视柜的出租客厅示例照片" },
       "items": [
         {
           "title": "保留",
@@ -70,6 +72,7 @@
       "id": "limits",
       "title": "它给不了什么",
       "body": "下面几条请在动手前知道。",
+      "image": { "src": "/images/living-room-sofa-window.png", "alt": "对着窗边的客厅照片：镜头外的部分不在清单里" },
       "items": [
         {
           "title": "尺寸是估算",
@@ -100,7 +103,8 @@
     {
       "id": "start",
       "title": "房间已经在你手里",
-      "body": "先用手上的家具试一遍，再决定要不要添置。"
+      "body": "先在房间布局工具里用手上的家具试一遍，再决定要不要添置。一间还没摆家具的空房间，也可以先按房型量好再搬进去。",
+      "image": { "src": "/images/empty-room-floor.png", "alt": "空房间的木地板" }
     }
   ],
   "faq": [
