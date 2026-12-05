@@ -5,11 +5,12 @@ import RoomTool from "./RoomTool";
 import { Sections } from "./PageSections";
 import { Copy } from "./Copy";
 import { SiteShell } from "../site/SiteChrome";
+import { latestCheckedAt } from "../../lib/last-checked";
 
 export default function HomePage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor(config.language);
   return (
-    <SiteShell config={config}>
+    <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <section className="rb-first" id="tool">
         <div className="rb-container rb-first-grid">
           <div className="rb-intro">

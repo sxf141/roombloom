@@ -9,6 +9,7 @@ const primary = {
   rentalNote: "租房，不打孔：每一条改动都只靠墙放、落地放，墙上的孔一个都不用打。",
   closingBtn: "放入房间照片",
   closingBody: "上传一张房间照片，认出家具，几秒后拿到保留、挪动、先量和零成本四张清单。",
+  freshnessLabel: "信息核对日期：",
   closingTitle: "先看看手上的家具能怎么排",
   constraintNote: "租房，不打孔：改动只用靠墙、落地和能拧回来的办法",
   brandHome: "房间布局首页",
@@ -46,7 +47,7 @@ const primary = {
 
   uploadChoose: "选择房间照片",
   uploadDrop: "把房间照片拖到这里，或",
-  uploadHint: "JPG、PNG、WebP。照片只在这台设备上识别，不上传。",
+  uploadHint: "JPG、PNG、WebP。免费识别只在这台设备上进行，不上传；专业版的云端分析才把照片发到本站服务器。",
   uploadReplace: "换一张照片",
   modelLoading: "正在加载识别模型（约 10 MB，第一次稍慢）",
   detecting: "正在认家具",

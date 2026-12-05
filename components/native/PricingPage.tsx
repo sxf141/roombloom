@@ -4,6 +4,7 @@ import { uiStringsFor } from "../../lib/ui-strings";
 import { Sections } from "./PageSections";
 import { Copy } from "./Copy";
 import { SiteShell } from "../site/SiteChrome";
+import { latestCheckedAt } from "../../lib/last-checked";
 
 // The pricing contract (.shipsite/plan/pricing.md), as the page shows it.
 type Tier = {
@@ -48,11 +49,10 @@ const TIERS: Tier[] = [
     period: "year",
     price: 69,
     items: [
-      "每月 60 次云端读图分析",
-      "每个房间得到保留、挪动、量尺、添置四张清单",
-      "填回尺寸后再分析一次，清单随之更新",
-      "每件建议添置的物品给出尺寸范围",
-      "零成本就能做的改善建议",
+      "包含按月付的全部专业版权益",
+      "每月 60 次额度按月刷新，不预扣",
+      "价格一次锁定 12 个月，不随调价上涨",
+      "取消后照常用到已付年份结束",
       "一次付一年，相当于两个月免费",
     ],
   },
@@ -61,7 +61,7 @@ const TIERS: Tier[] = [
 const COMPARE: { feature: string; free: string; pro: string }[] = [
   { feature: "价格", free: "$0", pro: "$6.99/月，或 $69/年（每月 $5.75）" },
   { feature: "认出家具", free: "你的设备，主要家具", pro: "云端读图，整间房" },
-  { feature: "清单", free: "基础摆放清单", pro: "保留、挪动、量尺、添置四张" },
+  { feature: "清单", free: "基础摆放清单", pro: "保留、挪动、量尺、添置，四张" },
   { feature: "每月次数", free: "不限", pro: "60 次分析" },
   { feature: "填回尺寸后重算", free: "可以", pro: "可以，再分析一次" },
   { feature: "添置物品尺寸范围", free: "品类与尺寸范围", pro: "每件给出尺寸范围" },
@@ -80,7 +80,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
   const yearlyMonthly = usd(69 / 12).replace("$5.75", "$5.75");
   const rest = content.sections.filter((s) => s.id !== content.sections[0]?.id);
   return (
-    <SiteShell config={config}>
+    <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <main className="rb-page rb-pricing" id="main">
         <div className="rb-container rb-page-head">
           <h1>{content.h1}</h1>

@@ -57,7 +57,7 @@ export function SiteHeader({ config, strings, currentPath }: HeaderProps) {
   );
 }
 
-export function SiteFooter({ config }: { config: SiteConfig }) {
+export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUpdated?: string | null }) {
   const s = uiStringsFor(config.language);
   return (
     <footer className="rb-footer">
@@ -86,6 +86,12 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           ))}
         </nav>
       </div>
+      {lastUpdated ? (
+        <p className="rb-freshness">
+          {s.freshnessLabel ?? "信息核对日期："}
+          <time dateTime={lastUpdated}>{lastUpdated}</time>
+        </p>
+      ) : null}
     </footer>
   );
 }
@@ -94,9 +100,11 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
 export function SiteShell({
   config,
   children,
+  lastUpdated,
 }: {
   config: SiteConfig;
   children: ReactNode;
+  lastUpdated?: string | null;
 }) {
   const s = uiStringsFor(config.language);
   return (
@@ -106,7 +114,7 @@ export function SiteShell({
       </a>
       <SiteHeader config={config} strings={s} />
       <main id="rb-main">{children}</main>
-      <SiteFooter config={config} />
+      <SiteFooter config={config} lastUpdated={lastUpdated} />
     </>
   );
 }
