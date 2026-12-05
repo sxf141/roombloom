@@ -151,7 +151,7 @@ function TierCard({ tier, t, selling, monthly }: { tier: Tier; t: ReturnType<typ
       {tier.id === "free" ? (
         <a className="rb-btn rb-btn-secondary rb-tier-cta" href="/#rb-tool">{t.startFree}</a>
       ) : (
-        <p className="rb-tier-cta rb-tier-paused">{t.pricingPaused}</p>
+        <p className="rb-tier-cta rb-tier-paused">{annual ? t.pricingPausedYear : t.pricingPaused}</p>
       )}
       {tier.period === "month" ? <p className="rb-tier-renew">{t.renewsMonthly}</p> : null}
     </article>

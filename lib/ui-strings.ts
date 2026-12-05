@@ -47,7 +47,7 @@ const primary = {
 
   uploadChoose: "选择房间照片",
   uploadDrop: "把房间照片拖到这里，或",
-  uploadHint: "JPG、PNG、WebP。免费识别只在这台设备上进行，不上传；专业版的云端分析才把照片发到本站服务器。",
+  uploadHint: "JPG、PNG、WebP。免费识别照片不离开设备；专业版的云端分析把照片发送到本站服务器，用后即删。",
   uploadReplace: "换一张照片",
   modelLoading: "正在加载识别模型（约 10 MB，第一次稍慢）",
   detecting: "正在认家具",
@@ -128,6 +128,7 @@ const primary = {
   contactError: "没发出去，请稍后再试。",
   contactNeed: "请填好邮箱和想说的话。",
   pricingPaused: "暂未开放购买",
+  pricingPausedYear: "年付购买开放前，免费版与四张清单都照常可用，不受影响。",
   pricingFree: "免费",
 } satisfies Record<string, string>;
 
