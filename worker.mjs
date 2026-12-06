@@ -178,7 +178,9 @@ async function readPhoto(request) {
     if (!file || typeof file === "string") return { error: ["photo_invalid", 400] };
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (bytes.byteLength > 8 * 1024 * 1024) return { error: ["photo_invalid", 400] };
-    b64 = btoa(String.fromCharCode(...Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, (i + 1) * 8192))).join("")));
+    b64 = btoa(Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, (i + 1) * 8192))).join(""));
+    goal = String(form.get("goal") || "space").slice(0, 64);
+    constraint = String(form.get("constraint") || "none").slice(0, 64);
     consent = form.get("consent") === "true"; extra = String(form.get("prompt") || "").slice(0, 300);
   }
   if (!/^[A-Za-z0-9+/=\r\n]+$/.test(b64) || b64.length < 200) return { error: ["photo_invalid", 400] };
@@ -263,7 +265,7 @@ async function handleApi(request, env, url) {
     const photo = await readPhoto(request);
     if (photo.error) return json({ error: photo.error[0] }, photo.error[1]);
     if (!photo.consent) return json({ error: "consent_required" }, 400);
-    if (!env.LLM_API_KEY) return json({ error: "vision_not_connected" }, 503);
+    if (!env.LLM_API_KEY) return json({ error: "api_key_missing" }, 503);
     const a = await allowance(env, s);
     if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
     const key = request.headers.get("Idempotency-Key");

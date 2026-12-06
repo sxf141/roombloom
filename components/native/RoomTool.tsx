@@ -258,15 +258,23 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       const fd = new FormData();
       fd.append("photo", photo.file);
       fd.append("consent", "true");
-      fd.append("prompt", cloudPrompt || t.cloudPromptPlaceholder);
-      fd.append("consent", "true");
-      const res = await fetch("/api/analyze", { method: "POST", body: fd });
+      fd.append("prompt", cloudPrompt);
+      fd.append("goal", goal);
+      fd.append("constraint", constraint);
+      const res = await fetch("/api/analyze", { method: "POST", body: fd, signal: AbortSignal.timeout(75000) });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) { setCloud({ state: "error", text: t.cloudNotConnected }); event("cloud_read_error", {}); return; }
       if (res.status === 429) { setCloud({ state: "limit", text: t.cloudNoAllowance }); event("cloud_read_error", {}); return; }
       if (res.status === 503 && data?.error === "api_key_missing") { setCloud({ state: "error", text: t.cloudNotConnected }); return; }
-      if (!res.ok || !data?.text) throw new Error(data?.error || "analyze failed");
-      setCloud({ state: "done", text: data.text });
+      if (!res.ok) throw new Error(data?.error || "analyze failed");
+      const sections = { keep: "保留", move: "挪动", measure: "量尺", buy: "添置" };
+      const lines = Object.entries(sections).map(([field, label]) => {
+        const value = data?.[field];
+        if (typeof value !== "string" || !value.trim()) throw new Error("Incomplete room analysis");
+        const body = value.trim().replace(new RegExp(`^${label}\\s*[：:]\\s*`), "");
+        return `${label}：${body}`;
+      });
+      setCloud({ state: "done", text: lines.join("\n") });
       event("cloud_read_done", {});
     } catch (e) {
       console.error("cloud read failed", e);
