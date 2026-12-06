@@ -1,6 +1,9 @@
 import type { PageContent } from "../../lib/content";
 import { Copy } from "./Copy";
 
+import room from "../../lib/example-room.json";
+import { ExampleCredit } from "./ExampleCredit";
+
 type S = PageContent["sections"][number];
 
 /** Renders content.<page>.sections in the array's order, each by its own shape. */
@@ -24,7 +27,7 @@ export function Sections({ content, narrow = false }: { content: PageContent; na
                   <h2>{s.title}</h2>
                   {s.body ? <p>{copy(s.body)}</p> : null}
                 </div>
-                <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" /></figure>
+                <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><ExampleCredit /></figcaption>}</figure>
               </div>
             ) : (
               <>

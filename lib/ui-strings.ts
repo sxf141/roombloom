@@ -49,7 +49,6 @@ const primary = {
   uploadDrop: "把房间照片拖到这里，或",
   uploadDropBtn: "选择文件",
   exampleLabel: "用示例照片试一次",
-  exampleCredit: "示例照片：Alex Tyson via Pexels",
   exampleAdviceLabel: "用示例清单试一次",
   uploadHint: "JPG、PNG、WebP。免费识别照片不离开设备；专业版的云端分析把照片发送到本站服务器，用后即删。",
   uploadReplace: "换一张照片",

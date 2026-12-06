@@ -2,6 +2,8 @@
 // 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ExampleCredit } from "./ExampleCredit";
+import exampleRoom from "../../lib/example-room.json";
 import { detectFurniture } from "../../lib/detect";
 import {
   adviceLists,
@@ -83,17 +85,18 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // the example photo: a real rental living room shipped with the site, run through the same onFile path
+  // the example photo: a real furnished living room shipped with the site, run through the same onFile path
   async function loadExample() {
     try {
-      const res = await fetch("/images/example-rental-living-room.png");
+      const res = await fetch(exampleRoom.src);
+      if (!res.ok) throw new Error("example unavailable");
       const blob = await res.blob();
-      await onFile(new File([blob], "示例-出租屋客厅.png", { type: "image/png" }));
-    } catch { /* the example image failed to load; the visitor can still choose their own photo */ }
+      await onFile(new File([blob], "boho-living-room.jpg", { type: "image/jpeg" }));
+    } catch { setPhase("error"); setPhaseMsg("示例照片未能打开，请重试或选择自己的照片。"); }
   }
 
   function loadExampleAdvice() {
-    setFurnitureText("三人布艺沙发、实木餐桌、双人床");
+    setFurnitureText(exampleRoom.furniture.join("\n"));
     setRoom("living");
     setGoal("space");
     setConstraint("none");
@@ -315,7 +318,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             )}
             <div className="rb-example">
               <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="detect-furniture" onClick={loadExample}>{t.exampleLabel}</button>
-              <span className="rb-small" data-shipsite-example-credit>{t.exampleCredit}</span>
+              <ExampleCredit />
             </div>
             {working ? (
               <div className="rb-progress" role="status" aria-live="polite">
@@ -353,6 +356,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
           <p className="rb-status rb-advice-sum" role="status" data-tool-output>{fm(t.adviceReady, { room: ROOM_NAMES[room], goal: GOAL_NAMES[goal] })}</p>
           <div className="rb-example">
             <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
+            <ExampleCredit checklist />
           </div>
           <div className="rb-selects">
             <label className="rb-field"><span className="rb-label">{t.roomLabel}</span>
