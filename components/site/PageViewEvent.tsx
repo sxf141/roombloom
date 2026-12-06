@@ -1,29 +1,27 @@
 "use client";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
-/** One page_view event per document load, with the first-use entrance flag. */
+// In memory only: remounts and query/hash changes aren't new page views.
+let lastPath: string | undefined;
+
 export function PageViewEvent() {
+  const path = usePathname();
   useEffect(() => {
-    let entrance = !sessionStorage.getItem("pv_seen");
-    try {
-      const ref = document.referrer ? new URL(document.referrer) : null;
-      if (ref && ref.origin !== location.origin) entrance = true;
-    } catch {
-      entrance = true;
-    }
-    const body = JSON.stringify({ name: "page_view", entrance, path: location.pathname });
-    sessionStorage.setItem("pv_seen", "1");
-    try {
-      if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
-    } catch {
-      /* fall through to fetch */
-    }
+    if (!path || path === lastPath) return;
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const entrance = !lastPath && (!navigation || navigation.type === "navigate") &&
+      (!document.referrer || new URL(document.referrer).origin !== location.origin);
+    lastPath = path;
+    const name = "page_view";
+    const siteWindow = window as Window & { __shipsiteEvents?: {name: string; path: string; at: string}[] };
+    (siteWindow.__shipsiteEvents ??= []).push({ name, path, at: new Date().toISOString() });
     void fetch("/api/_site/events", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body,
-      keepalive: true,
-    }).catch(() => {});
-  }, []);
+      body: JSON.stringify({ name, path, props: { entrance } }),
+      keepalive: true, referrerPolicy: "no-referrer", credentials: "omit", redirect: "error",
+    }).then(response => response.body?.cancel()).catch(() => {});
+  }, [path]);
   return null;
 }

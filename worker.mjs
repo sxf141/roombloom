@@ -202,7 +202,63 @@ async function handleApi(request, env, url) {
   const page = (path, status) => new Response(null, { status: 302, headers: { Location: path + (status ? `?notice=${status}` : "") } });
 
   if (pathname === "/api/_site/events" && request.method === "POST") {
-    await request.arrayBuffer(); return json({ ok: true });
+    // The deployment selects the environment and database, never the payload.
+    const mode = env.SHIPSITE_ENVIRONMENT;
+    // Local Workers also write to their own DB. Only an explicit preview
+    // deployment can select the preview rate-limit namespace below.
+    const origin = request.headers.get('origin'), site = request.headers.get('sec-fetch-site');
+    if ((site && site !== 'same-origin') || (origin && origin !== url.origin && !(origin === 'null' && site === 'same-origin'))) return json({ error: 'origin' }, 403);
+    if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return json({ error: 'media_type' }, 415);
+    if (Number(request.headers.get('content-length')) > 1024) return json({ error: 'event_too_large' }, 413);
+    const reader = request.body?.getReader();
+    if (!reader) return json({ error: 'missing_event' }, 400);
+    const decoder = new TextDecoder();
+    let text = '', bytes = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 1024) { await reader.cancel(); return json({ error: 'event_too_large' }, 413); }
+      text += decoder.decode(value, { stream: true });
+    }
+    let event;
+    try { event = JSON.parse(text + decoder.decode()); } catch { return json({ error: 'invalid_event' }, 400); }
+    const pages = ['/', '/pricing/', '/privacy/', '/terms/', '/refund/', '/contact/'];
+    if (event?.name !== 'page_view' || typeof event.path !== 'string' || typeof event.props?.entrance !== 'boolean') return json({ error: 'unsupported_event' }, 422);
+    const path = event.path.endsWith('/') ? event.path : event.path + '/';
+    if (!pages.includes(path)) return json({ error: 'unknown_page' }, 422);
+    const now = Date.now(), minute = Math.floor(now / 60000);
+    const source = (mode === 'preview' && request.headers.get('x-shipsite-qa-visit')) || ip;
+    const visitor = hex(await sha256(`${minute}:${source}`));
+    async function record() {
+      const [, counter] = await db.batch([
+        db.prepare('DELETE FROM page_view_limits WHERE minute < ?').bind(minute),
+        db.prepare('INSERT INTO page_view_limits VALUES (?, ?, 1) ON CONFLICT(minute, visitor) DO UPDATE SET hits = hits + 1 RETURNING hits').bind(minute, visitor),
+      ]);
+      if (counter.results[0].hits > 60) return json({ error: 'rate_limited' }, 429);
+      await db.batch([
+        db.prepare('DELETE FROM shipsite_events WHERE occurred_at < ?').bind(new Date(now - 90 * 86400000).toISOString()),
+        db.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?, 'page_view', ?, ?, ?, '')").bind(id('evt_'), path, JSON.stringify({ entrance: event.props.entrance }), new Date(now).toISOString()),
+      ]);
+      return json({ ok: true });
+    }
+    try {
+      return await record();
+    } catch (error) {
+      // A fresh local D1 may not have run migrations yet. Initialize the same
+      // schema there; a deployed DB must have been migrated before release.
+      if (!mode && /no such table/i.test(String(error))) {
+        try {
+          await db.batch([
+            db.prepare("CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, props TEXT NOT NULL, occurred_at TEXT NOT NULL, sid TEXT NOT NULL DEFAULT '')"),
+            db.prepare('CREATE INDEX IF NOT EXISTS shipsite_events_occurred_at ON shipsite_events(occurred_at)'),
+            db.prepare('CREATE TABLE IF NOT EXISTS page_view_limits (minute INTEGER NOT NULL, visitor TEXT NOT NULL, hits INTEGER NOT NULL, PRIMARY KEY (minute, visitor))'),
+          ]);
+          return await record();
+        } catch { /* A storage failure is never a successful event. */ }
+      }
+      return json({ error: 'event_store_unavailable' }, 503);
+    }
   }
 
   if (pathname === "/api/auth/config" && request.method === "GET") {
