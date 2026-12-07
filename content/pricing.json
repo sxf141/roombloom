@@ -1,109 +1,109 @@
 {
-  "title": "房间布局 工具 价格：免费版与专业版",
-  "description": "房间布局的定价很简单：免费版在你自己的设备上认家具并给出保留、挪动、量尺、添置建议，不计次数；专业版用云端模型读图，清单更细，可按月或按年付。",
-  "h1": "房间布局的价格",
-  "heroText": "给有真实房间、要决定沙发能不能留的人。先在[首页的工具](/)里免费用一遍，觉得设备端的分析不够细，再买专业版。付费方案只有一个，按月或按年付。",
+  "title": "Room Layout pricing: Free and Pro",
+  "description": "Compare free, unlimited furniture planning on your device with the planned Pro photo review. See monthly and annual pricing, analysis limits and cancellation terms.",
+  "h1": "Room Layout pricing",
+  "heroText": "Try the [free room planner](/) with your own furniture. No account or payment is needed. Pro is coming soon for people who want a more detailed photo review, with a choice of monthly or annual billing.",
   "ctas": [],
   "sections": [
     {
       "id": "plans",
-      "title": "三个选择",
-      "body": "免费版不花钱，专业版按月或按年付。",
+      "title": "Plan options",
+      "body": "Use Free now. Pro monthly and annual plans are coming soon.",
       "items": [
         {
-          "title": "免费版",
-          "body": "$0。在你的设备上认出主要家具，自己补上漏掉的，写下目标和约束，设备生成保留与挪动两类建议（每条带理由）、按优先级排列的量尺清单和添置品类与尺寸范围，填回尺寸后重算。不计次数，不用登录。"
+          "title": "Free",
+          "body": "$0. Identify major furniture on your device, correct the list and confirm your goal and constraints. Get reasons to keep or move pieces, prioritized measurements and optional purchases with size ranges. Enter your measurements to update the advice. No account or usage limit."
         },
         {
-          "title": "专业版（推荐）",
-          "body": "$6.99 一个月。每月 60 次云端读图分析，每个房间得到保留、挪动、量尺、添置四张清单；填回尺寸后再分析一次，清单随之更新；添置物品给出尺寸范围，另有零成本改善建议。适合最近要调一个房间、想多试几种摆法的人。"
+          "title": "Pro monthly",
+          "body": "$6.99 per month for 60 cloud photo analyses. Get keep, move, measure and add lists for each room, no-cost ideas and size ranges. Run another analysis after measuring to compare arrangements."
         },
         {
-          "title": "专业版，年付",
-          "body": "合每月 $5.75，比按月付省 17%，每年付 $69。内容和额度与按月付完全一样。适合一年里会排几次房间、不想月月续费的人。"
+          "title": "Pro annual",
+          "body": "$69 per year ($5.75 per month), about 17% less than paying monthly. Includes the same features and monthly allowance."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "两档差在哪",
-      "body": "同一张照片，两条路给出的结果不同。如果只是要判断现有家具是否挡路，不用选套餐：可以先照[客厅布局的走线清单](/living-room/#verify)试走，或按[小户型家具摆放的开门与拉椅测试](/small-apartment/#test)现场试摆。",
+      "title": "How the plans work",
+      "body": "To see if furniture blocks a route, try the [living room walk-through](/living-room/#verify) or the [small apartment door and chair tests](/small-apartment/#test) before choosing a plan.",
       "table": {
-        "caption": "免费版与专业版",
+        "caption": "Free and Pro planning",
         "columns": [
-          "项目",
-          "免费版",
-          "专业版"
+          "Feature",
+          "Free",
+          "Pro (coming soon)"
         ],
         "rows": [
           {
             "cells": [
-              "在哪里运行",
-              "你的手机或电脑",
-              "本站服务器上的云端模型"
+              "Where it runs",
+              "Your phone or computer",
+              "Cloud model via our server"
             ],
             "recordKey": "where-it-runs",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "读图有多细",
-              "认出主要家具，清单较粗",
-              "读得更准，建议带理由"
+              "Photo detail",
+              "Identifies major furniture for you to confirm",
+              "Reviews the whole room and explains suggestions"
             ],
             "recordKey": "reading-detail",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "给几张清单",
-              "保留、挪动、量尺、添置四张清单都给出：设备规则引擎按确认后的家具清单、目标和约束生成，不是云端模型读图",
-              "保留、挪动、量尺、添置四张"
+              "Checklists",
+              "On-device rules use your confirmed furniture, goal and constraints for keep, move, measure and add lists",
+              "Four lists: keep, move, measure and add"
             ],
             "recordKey": "list-count",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "填回尺寸后",
-              "设备上重算",
-              "云端再分析一次，清单更新"
+              "After measuring",
+              "Recalculate on your device",
+              "Run another cloud analysis to update the lists"
             ],
             "recordKey": "after-measure",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "添置尺寸范围",
-              "包含：按目标列出的添置品类与尺寸范围，浏览器内生成",
-              "包含"
+              "Suggested sizes",
+              "Categories and size ranges based on your goal, calculated in your browser",
+              "Size range for each suggested item"
             ],
             "recordKey": "size-range",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "照片去向",
-              "留在你的设备上处理",
-              "交给云端模型读图"
+              "Where your photo goes",
+              "Stays on your device",
+              "Sent to the cloud model for review"
             ],
             "recordKey": "photo-destination",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "次数",
-              "不计",
-              "每月有次数上限，下月恢复"
+              "Usage limit",
+              "Unlimited",
+              "Monthly allowance resets each month"
             ],
             "recordKey": "quota",
             "observedAt": "2026-12-01T14:48:14.288Z"
           },
           {
             "cells": [
-              "账号",
-              "不需要",
-              "购买时用邮箱开通"
+              "Account",
+              "Not needed",
+              "Uses the email associated with the purchase"
             ],
             "recordKey": "account",
             "observedAt": "2026-12-01T14:48:14.288Z"
@@ -114,39 +114,57 @@
     },
     {
       "id": "faq-list",
-      "title": "付款、取消和退款",
-      "body": "结账安全，随时可以取消。具体问题如下。",
+      "title": "Billing, cancellation and refunds",
+      "body": "These rules apply to paid plans when available. Free use does not involve checkout.",
       "table": {
-        "caption": "取消与退款速查",
-        "columns": ["情形", "会发生什么"],
+        "caption": "Cancellation and refund summary",
+        "columns": [
+          "Situation",
+          "What happens"
+        ],
         "rows": [
-          { "cells": ["随时取消", "不再续费，已付的当月或当年用到结束"] },
-          { "cells": ["没用过付费次数", "首次扣款后可申请退款，退回原付款方式"] },
-          { "cells": ["次数用完", "暂停云端分析，下个周期自动恢复，免费功能不受影响"] }
+          {
+            "cells": [
+              "Cancel at any time",
+              "Renewal stops. Access continues until the end of the paid month or year."
+            ]
+          },
+          {
+            "cells": [
+              "No paid analyses used",
+              "After the first charge you can request a refund to your original payment method."
+            ]
+          },
+          {
+            "cells": [
+              "Monthly allowance used up",
+              "Cloud analysis pauses until the next cycle. Free planning still works."
+            ]
+          }
         ]
       }
     }
   ],
   "faq": [
     {
-      "question": "这个月的次数用完了怎么办？",
-      "answer": "云端分析会暂停，页面会显示下次恢复的日期，新一个月开始后恢复。设备上的免费使用不受影响，照常可以用。"
+      "question": "What if I use my monthly allowance?",
+      "answer": "Cloud analysis pauses and the page shows the reset date. It resumes in the new month. On-device planning remains free."
     },
     {
-      "question": "买了专业版，免费版还能用吗？",
-      "answer": "能。设备上认家具一直免费、不用登录，和专业版互不影响。"
+      "question": "Would I still be able to use Free with Pro?",
+      "answer": "Yes. Identifying furniture on your device stays free and needs no account."
     },
     {
-      "question": "可以随时取消吗？",
-      "answer": "可以。取消后不再续费，已经付过的这个月或这一年照常用到结束，具体见[退款与取消政策](/refund/)。"
+      "question": "Could I cancel at any time?",
+      "answer": "Yes. Renewal stops, but access continues through the paid month or year. See the [refund and cancellation policy](/refund/)."
     },
     {
-      "question": "买了没用能退吗？",
-      "answer": "首次扣款后，还没用过付费次数的，可以申请退款，款项退回原来的付款方式。通过[联系我们](/contact/)的表单写上付款时用的邮箱。"
+      "question": "Could I get a refund if I haven’t used Pro?",
+      "answer": "After the first charge, you can request a refund if you have not used any paid analyses. Include your billing email in the [contact form](/contact/). Refunds go to the original payment method."
     },
     {
-      "question": "专业版会把我的照片传到哪里？",
-      "answer": "云端分析会把照片发到本站服务器，再交给云端模型读图。处理方式和保存时间写在[隐私政策](/privacy/)里。"
+      "question": "Where would my photo go for a Pro review?",
+      "answer": "Cloud review sends your photo to our server and then to the model. The [privacy policy](/privacy/) explains processing and retention."
     }
   ],
   "schema": {
@@ -154,34 +172,22 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "房间布局",
+        "name": "Room Layout",
         "url": "https://site.example/",
         "applicationCategory": "HomeApplicationApplication",
         "operatingSystem": "Web browser",
-        "inLanguage": "zh-CN",
+        "inLanguage": "en",
         "offers": [
           {
             "@type": "Offer",
-            "name": "免费版",
+            "name": "Free",
             "price": "0",
-            "priceCurrency": "USD"
-          },
-          {
-            "@type": "Offer",
-            "name": "专业版",
-            "price": "6.99",
-            "priceCurrency": "USD"
-          },
-          {
-            "@type": "Offer",
-            "name": "专业版",
-            "price": "69",
             "priceCurrency": "USD"
           }
         ],
         "publisher": {
           "@type": "Organization",
-          "name": "房间布局"
+          "name": "Room Layout"
         }
       },
       {
@@ -190,13 +196,13 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "房间布局",
+            "name": "Room Layout",
             "item": "https://site.example/"
           },
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "价格",
+            "name": "Pricing",
             "item": "https://site.example/pricing/"
           }
         ]

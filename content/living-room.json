@@ -1,13 +1,52 @@
 {
-  "title":"客厅布局：保留原沙发，比较门口到阳台的两条走线",
-  "description":"保留同一张沙发，试试靠墙和离墙：进门坐下要绕哪边，抱着洗衣篮去阳台会不会挡住座位？用胶带、卷尺和一次两人试走来选。",
-  "h1":"客厅布局：沙发不换，去阳台怎么走？",
-  "heroText":"先别搬沙发。在地上标两个终点：你进门后最常坐的位置，以及家人来回最多的地方。下面以阳台为例，看同一张沙发靠墙或离墙时，两条路分别怎么走。",
-  "ctas":[], "sections":[
-    {"id":"room","title":"先标出两扇门，再摆同一张沙发","body":"假设房间东西宽 3.4 米、南北长 4.6 米，入口在南墙西端，阳台推拉门的活动扇在北墙西端。沙发长 2.1 米、深 0.9 米，茶几长 1 米。图中实线通往阳台，虚线通往座位；它们表示走法，不代表净宽。试自己的客厅时，量扶手最宽处和沙发背到坐垫前沿的总深，再用胶带贴出外框。","image":{"src":"/images/sofa-paths.svg","alt":"靠墙时，入座和去阳台都经过南扶手；离墙后，去阳台走沙发背后，入座仍从南端绕到座前。"}},
-    {"id":"wall","title":"靠西墙：进门就坐，去阳台要借座前的路","body":"沙发背贴西墙，南端避开门扇。茶几长边与沙发平行。进门绕过南扶手就能在近端坐下，不必穿过整个会客区。去阳台却要从沙发与茶几之间经过，再绕回西侧。请家人坐下，把脚放在平时的位置；你抱洗衣篮走过去。如果只有对方收腿才能通过，把冲突点标在地上。"},
-    {"id":"away","title":"离西墙：晾衣直走，入座多绕一个角","body":"保持朝向，把沙发的胶带框向东移 0.9 米，西侧留给进门去阳台的人。要坐下的人则在入口处分开，沿南扶手绕到坐垫前。房宽减去背后通道和沙发深度，座前剩 1.6 米，还要容下茶几和人的腿。用椅子模拟近端座位，把茶几摆回对应位置，试一遍转弯、坐下和起身；若膝盖碰桌角，先把茶几挪到扶手旁再试。"},
-    {"id":"verify","title":"现场复核：两种摆法各记一行","body":"在纸上写“靠墙”和“离墙”。每行留两栏：门口到座位、门口到阳台。每栏记下最窄净距（厘米）和谁需要停下来让路。","steps":[{"title":"量窄处","body":"把门开到平时提东西进屋的角度。沿两条路找最近的两个障碍，例如门把和扶手，量外沿之间的空隙，不量墙到墙。"},{"title":"按平常顺序走","body":"一人从门口提包入座，另一人抱洗衣篮去阳台再返回。两种摆法用同一只篮子、同一把椅子模拟同一座位。"},{"title":"只搬通过的一种","body":"两条路都不必互让，就保留原位。只有座前被截断，才试离墙；两种都卡，先移开茶几重测，再决定是否搬沙发。搬好后用真沙发复走一次。"}]},
-    {"id":"next","title":"把复核结果带回自己的房间","body":"回[首页工具](/#tool)填入实测尺寸。如果建议与试走不符，可在[联系页](/contact/#wrong-result)说明哪处需要侧身、当时座位上有没有人。若同一块地还得用来拉餐椅、开抽屉，再按[小户型家具摆放清单](/small-apartment/)逐项核对。"}
+  "title": "Living room layout: two routes past the same sofa",
+  "description": "Compare a sofa against the wall with one pulled forward. Use tape, a measuring tape and a two-person walk-through to test the routes to your seat and the balcony.",
+  "h1": "Can you keep the sofa and still reach the balcony?",
+  "heroText": "Before moving the sofa, mark two destinations on the floor: your usual seat and the place your household walks to most. In this living room, that second stop is the balcony. Follow both routes with the sofa against the wall, then with it pulled forward.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "room",
+      "title": "Mark the doorways and tape out the sofa",
+      "body": "Picture a room 3.4 m wide from east to west and 4.6 m long. The entrance is at the west end of the south wall; the opening in the sliding balcony door is at the west end of the north wall. The sofa is 2.1 m long and 0.9 m deep, and the coffee table is 1 m long. The arrows show the route to the balcony, not its clear width. In your room, measure across the widest points of the arms and from the back of the sofa to the front edge of the seat. Tape that outline on the floor.",
+      "image": {
+        "src": "/images/sofa-paths.svg",
+        "alt": "With the sofa against the wall, both routes pass the south arm. Pull it forward and the balcony route goes behind it; to sit down, you still turn around the south arm."
+      }
+    },
+    {
+      "id": "wall",
+      "title": "Against the west wall: a short walk to your seat",
+      "body": "Set the sofa against the west wall, clear of the door swing, with the long side of the coffee table parallel to the seat. From the entrance you can turn around the south arm and sit down without crossing the seating area. To reach the balcony, though, you pass between the sofa and table before turning back toward the west wall. Ask someone to sit as usual while you carry a laundry basket past. If they have to pull their feet in, mark that spot."
+    },
+    {
+      "id": "away",
+      "title": "Away from the wall: a straight walk to the balcony",
+      "body": "Keep the sofa facing the same way and shift the taped outline 0.9 m east. The space behind it now leads straight to the balcony. To sit down, turn at the entrance and walk around the south arm. Subtract the rear passage and sofa depth from the room width: the 1.6 m left in front must fit both the coffee table and your legs. Put a chair at the near end to stand in for the seat. Set the table in position and try turning, sitting and standing. If your knee hits a corner, move the table beside the arm and try again."
+    },
+    {
+      "id": "verify",
+      "title": "Test both layouts with two people",
+      "body": "On paper, label two rows “against the wall” and “away from the wall.” Give each row two columns: entrance to seat and entrance to balcony. For each route, record the narrowest clear gap in centimeters and who has to stop to let someone through.",
+      "steps": [
+        {
+          "title": "Measure the pinch point",
+          "body": "Open the door as far as you normally would when carrying a bag. Find the two closest obstacles on each route, such as the handle and sofa arm. Measure the gap between their edges, not between the walls."
+        },
+        {
+          "title": "Walk the routes together",
+          "body": "Have one person carry a bag to the seat while the other carries the laundry basket to the balcony and back. Use the same basket and the same stand-in chair in both tests."
+        },
+        {
+          "title": "Move the sofa only if the test works",
+          "body": "If neither person has to give way, leave the sofa where it is. Try pulling it forward if the route in front is blocked. If both layouts are tight, remove the coffee table and test again before moving the sofa. Repeat the walk with the actual sofa in place."
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "title": "Use your measurements in your own plan",
+      "body": "Enter your measurements in the [room layout tool](/#tool). If a suggestion doesn't work on the walk-through, [tell us](/contact/#wrong-result) where you had to turn sideways and whether anyone was seated. If the same space also has to fit a pulled-out chair or open drawer, try the [small apartment furniture checklist](/small-apartment/)."
+    }
   ]
 }

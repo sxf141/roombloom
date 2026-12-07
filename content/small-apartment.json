@@ -1,12 +1,65 @@
 {
-  "title":"小户型家具摆放：用开门、拉椅和起夜筛选要留的家具",
-  "description":"从吃饭、取衣、晾晒和起夜列出每天要用的家具。用卷尺核对门扇、抽屉和临时展开的空间，再逐件决定留在原位、挪到别处还是暂时撤出。",
-  "h1":"小户型家具摆放：床、桌、柜怎么留？",
-  "heroText":"先写下昨天在房里做了什么，再给家具找位置。每天在桌边吃饭，就要留出拉椅起身的地方；一周只展开两晚的晾衣架，不必占着白天的空地，但也要有地方晾到衣服干。",
-  "ctas":[], "sections":[
-    {"id":"case","title":"一间房，桌边的空地该算给谁？","body":"以宽 3 米、长 3.6 米的单间为例：每天在这里睡觉、取衣、一人吃饭。西墙边的床架宽 1.4 米、长 2 米，东墙餐桌深 0.7 米，北墙衣柜紧靠桌端。床边到桌边剩 90 厘米。吃饭时椅背伸出桌边 55 厘米，就只剩 35 厘米。两者是不同状态的净距，不是通行标准。","image":{"src":"/images/chair-clearance.svg","alt":"床和餐桌之间的 90 厘米空地，被拉出的餐椅占去 55 厘米，椅背与床架之间只剩 35 厘米。"}},
-    {"id":"test","title":"现场清单：从开门取物试到夜间归位","body":"量家具最突出的外沿，在地上贴出床架、桌脚和柜体的位置。按下面的顺序试，每项记下卡在哪里，而不只写“放得下”。","steps":[{"title":"开门取衣","body":"推开入户门，确认桌角不挡门。再站到柜前，把柜门开到能拿出衣筐的位置，标出门扇扫过的范围和两脚站的位置。"},{"title":"拉开抽屉","body":"把最深的抽屉拉到限位，蹲下取最里面的东西。量抽屉外沿到床架的余量；手够得到、身体却退不开，也算没通过。"},{"title":"拉椅吃饭","body":"用平时的椅子坐下、起身，请家人从椅背后经过。若吃饭的人必须让座，先把椅子改放到桌端，再试一次。"},{"title":"展开再收回","body":"把晾衣架支起来挂一件湿衣，按衣服未干的状态试着从床边走到门口。再收起空架放回固定位置，确认不用挪桌子或把架子靠在门后。"}]},
-    {"id":"decision","title":"试完逐件标：留、挪，还是撤？","body":"在纸上为每件家具写一行：用途、使用时段、哪一步卡住、下一步动作。不要因为一件家具挡路，就同时移动床、桌和柜。","items":[{"title":"留","body":"每天都靠它完成的事，使用和归位又都顺畅，就留在原位。例如睡觉、下床都不受影响，先把床的位置定下来。"},{"title":"挪","body":"用途不能少，问题只出在位置，就只改一个变量。例如餐桌妨碍取衣，向南错开柜门，再把抽屉拉到底；原来的问题解了，还要确认桌角不挡入口。"},{"title":"撤","body":"若两把备用椅只用来堆包，把包挂回原处，先将多余的椅子移出房间。经历一次平常会用椅子的场合，再决定长期收起还是放回来，不急着丢弃。"}]},
-    {"id":"record","title":"把试摆结果记入清单","body":"回[首页整理现有家具](/#tool)，把使用时和收起时的尺寸分开记。若工具建议留柜而抽屉实际打不开，可在[联系页反馈量尺问题](/contact/#wrong-result)，注明挡住的是床架还是桌脚。如果要保留的是独立客厅里的沙发，再看[门口到座位和阳台的两种走法](/living-room/)。"}
+  "title": "Small apartment furniture layout: what to keep, move or store",
+  "description": "Test the space your furniture needs for meals, laundry, getting dressed and getting up at night. Measure open drawers and pulled-out chairs before deciding what stays.",
+  "h1": "Small apartment layout: which pieces can stay?",
+  "heroText": "Start with what you did in the room yesterday. If you eat at the table every day, leave space to pull out the chair and stand up. A drying rack used two evenings a week needn't take up floor space all day, but it still needs a spot where it can stay until the clothes are dry.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "case",
+      "title": "Who needs the gap beside the table?",
+      "body": "Take a studio 3 m wide and 3.6 m long, used every day for sleeping, dressing and meals for one. A bed frame 1.4 m wide and 2 m long sits against the west wall. A dining table 0.7 m deep stands against the east wall, with its end beside the wardrobe on the north wall. There are 90 cm between bed and table. At mealtime the chair back extends 55 cm beyond the table edge, leaving just 35 cm. Those are clearances in two different states, not recommended passage widths.",
+      "image": {
+        "src": "/images/chair-clearance.svg",
+        "alt": "The pulled-out dining chair takes up 55 cm of the 90 cm between the bed and table, leaving a 35 cm gap to the bed frame."
+      }
+    },
+    {
+      "id": "test",
+      "title": "Try the room as you use it, from morning to night",
+      "body": "Measure each piece at its widest point. Mark the bed frame, table legs and wardrobe on the floor with tape. Work through these tests and record exactly where you get stuck, not just whether the furniture fits.",
+      "steps": [
+        {
+          "title": "Open the doors",
+          "body": "Open the entrance door and check that it clears the table corner. Stand at the wardrobe and swing its door far enough to lift out a laundry basket. Mark the door swing and where your feet go."
+        },
+        {
+          "title": "Reach into a drawer",
+          "body": "Pull the deepest drawer all the way out and crouch to reach the back. Measure from the drawer front to the bed frame. If you can reach the item but can't step back with it, the layout hasn't passed."
+        },
+        {
+          "title": "Sit down for a meal",
+          "body": "Use your usual chair. Sit, stand and ask someone to walk behind you. If you have to leave your seat to let them pass, try the chair at the end of the table instead."
+        },
+        {
+          "title": "Unfold and put away the rack",
+          "body": "Hang a wet garment on the open drying rack, then walk from the bed to the door as you would at night. Fold the empty rack and return it to its storage spot. You shouldn't have to move the table or lean the rack behind the door."
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "Decide one piece at a time",
+      "body": "Give each piece a line on paper: what you use it for, when, which test caused trouble and what to change next. If one piece blocks the way, don't move the bed, table and wardrobe all at once.",
+      "items": [
+        {
+          "title": "Keep it",
+          "body": "If you use a piece every day and can use it and put it away easily, leave it in place. For example, if sleeping and getting out of bed both work, settle on the bed position first."
+        },
+        {
+          "title": "Move it",
+          "body": "If the function matters but the position doesn't work, change just one thing. Slide the table south of the wardrobe door, then pull the drawer all the way out. Check that the table corner hasn't started blocking the entrance instead."
+        },
+        {
+          "title": "Store it for now",
+          "body": "If two spare chairs just collect bags, hang the bags up and try the room without the chairs. Wait until the next occasion when you would normally use them before deciding whether to store them or bring them back. There's no need to discard them yet."
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "title": "Record the results",
+      "body": "Return to [your furniture list](/#tool) and note separate measurements for each piece in use and put away. If a suggestion says to keep a cabinet but you can't open its drawer, [report the measurement issue](/contact/#wrong-result) and say whether the bed frame or a table leg blocks it. For a sofa in a separate living room, compare [two routes from the entrance to the seat and balcony](/living-room/)."
+    }
   ]
 }

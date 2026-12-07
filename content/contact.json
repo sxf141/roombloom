@@ -1,11 +1,11 @@
 {
-  "title": "联系我们 - 房间布局",
-  "description": "通过房间布局的留言表单告诉我们：哪条保留或量尺建议看起来不对、缺了什么功能、付费方案或账单问题、隐私或删除请求。写明照片情况和建议内容，方便我们处理。",
-  "h1": "联系我们",
-  "heroText": "想报告一条看起来不对的建议、提一个功能，或问账单和隐私的事，请用本页的留言表单写下。我们只通过这个表单回复，所以请留下能联系到您的邮箱。",
+  "title": "Contact Room Layout",
+  "description": "Report a furniture suggestion that doesn't fit, request a feature or ask about billing, privacy or deleting your data. Tell us what you saw and how to reach you.",
+  "h1": "Contact us",
+  "heroText": "Use the form to tell us about a suggestion, request a feature or ask about billing or privacy. Include an email address where we can reply.",
   "ctas": [
     {
-      "label": "先回工具页试一次",
+      "label": "Try the room layout tool",
       "href": "/",
       "primary": true
     }
@@ -13,44 +13,44 @@
   "sections": [
     {
       "id": "wrong-result",
-      "title": "建议看起来不对",
-      "body": "如果某件家具认错了、保留或挪动的建议不合理，或量尺清单排得不对，请写明具体情况。若建议留沙发但去阳台还是不方便，可按[客厅布局复核清单](/living-room/#verify)指出是哪一个转角走不通。",
+      "title": "Report a suggestion that doesn't fit",
+      "body": "Tell us if a piece was identified incorrectly, a keep or move suggestion didn't work, or the measuring checklist put the wrong task first. If you kept the sofa but still can't reach the balcony, use the [living room walk-through](/living-room/#verify) to pinpoint the tight turn.",
       "items": [
         {
-          "title": "请附上",
-          "body": "房间类型、照片里能看清的家具、您选的目标和约束。"
+          "title": "Describe your room",
+          "body": "Include the room type, the furniture visible in the photo and the goal and constraint you selected."
         },
         {
-          "title": "请写明",
-          "body": "工具给的哪一条建议，以及您原本期望的结果，例如保留某件沙发。"
+          "title": "Quote the suggestion",
+          "body": "Tell us which suggestion you got and what you hoped to do instead, such as keeping a particular sofa."
         }
       ]
     },
     {
       "id": "feature",
-      "title": "想要的功能",
-      "body": "比如新的房间类型、针对小户型的建议，或不买新家具时更多的零成本做法。请说明您想完成什么，而不只是想加哪个按钮。比如按[小户型试摆步骤](/small-apartment/#test)试过后，是开柜门还是拉椅子时会碰床？"
+      "title": "Request a feature",
+      "body": "What would you like to do in your room? You might need another room type or more ways to rearrange a small apartment without buying furniture. If you tried the [apartment layout tests](/small-apartment/#test), did the wardrobe door hit the bed, or was it the dining chair?"
     },
     {
       "id": "billing",
-      "title": "付费方案与账单",
-      "body": "关于专业版、分析次数、续订或退款的问题，请写明账户邮箱和扣款日期。方案内容与价格见[价格页](/pricing/)。",
+      "title": "Plans and billing",
+      "body": "For questions about Pro, analysis limits, renewals or refunds, include your account email and the charge date, if applicable. See [pricing](/pricing/) for plan details.",
       "items": [
         {
-          "title": "退款",
-          "body": "先看[退款政策](/refund/)页的规则，再写明您属于哪种情况。"
+          "title": "Refund requests",
+          "body": "Check the [refund policy](/refund/) and describe which situation applies to you."
         }
       ]
     },
     {
       "id": "privacy",
-      "title": "隐私与删除",
-      "body": "要求查看或删除账户数据，请从购买时使用的邮箱发来，以便我们核对身份。具体处理方式见[隐私政策](/privacy/)。"
+      "title": "Privacy and deletion requests",
+      "body": "To request access to or deletion of account data, use the email associated with the purchase so we can verify your identity. See the [privacy policy](/privacy/) for details."
     },
     {
       "id": "cannot-help",
-      "title": "我们帮不上的事",
-      "body": "我们不能替您上门量尺、推荐具体品牌或商家，也不能给出结构、电路方面的专业意见。"
+      "title": "What we can't help with",
+      "body": "We can't measure your room in person, recommend specific brands or retailers, or provide professional structural or electrical advice."
     }
   ],
   "schema": {

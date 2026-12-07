@@ -1,11 +1,11 @@
 {
-  "title": "退款政策 - 房间布局",
-  "description": "房间布局的退款与取消政策：专业版如何取消、何时停止续订、哪些情况可以退款、如何通过联系页提出申请。",
-  "h1": "退款政策",
-  "heroText": "本页说明专业版的取消与退款规则。在设备上免费完成的识别不涉及付款；以下规则只适用于付费的云端分析方案。",
+  "title": "Refund and Cancellation Policy | Room Layout",
+  "description": "Learn how Pro cancellations work, when renewal stops, which charges may qualify for a refund and how to submit a request.",
+  "h1": "Refund and cancellation policy",
+  "heroText": "Free on-device recognition involves no payment. These rules apply only to a paid cloud analysis plan when available.",
   "ctas": [
     {
-      "label": "申请退款或取消，联系我们",
+      "label": "Contact us about a refund or cancellation",
       "href": "/contact/",
       "primary": true
     }
@@ -13,52 +13,52 @@
   "sections": [
     {
       "id": "cancel",
-      "title": "如何取消",
-      "body": "您可以随时取消续订，取消后方案仍可使用到已付周期结束，之后不再扣款。",
+      "title": "Canceling renewal",
+      "body": "You may cancel renewal at any time. You retain access until the end of the paid period and will not be charged for the next one.",
       "items": [
         {
-          "title": "月付方案",
-          "body": "取消后使用到当月结束。"
+          "title": "Monthly plan",
+          "body": "Access continues through the paid month."
         },
         {
-          "title": "年付方案",
-          "body": "取消后使用到当年结束。"
+          "title": "Annual plan",
+          "body": "Access continues through the paid year."
         }
       ]
     },
     {
       "id": "refunds",
-      "title": "哪些情况可以退款",
-      "body": "以下情况请通过联系页申请，我们核实后退回原支付方式。",
+      "title": "When you can request a refund",
+      "body": "Contact us in the following situations. Once we verify your request, we return the refund to the original payment method.",
       "items": [
         {
-          "title": "重复扣款",
-          "body": "同一周期被扣款两次，多出的一笔全额退还。"
+          "title": "Duplicate charge",
+          "body": "If you were charged twice for the same period, the extra charge is refunded in full."
         },
         {
-          "title": "购买后无法使用",
-          "body": "付款后因本站原因一次分析都未能完成，可全额退款。"
+          "title": "Unable to use the service",
+          "body": "If a problem on our side prevented you from completing any analysis after paying, you can receive a full refund."
         },
         {
-          "title": "误购后未使用",
-          "body": "购买后没有进行任何云端分析，并在短时间内提出，可申请退款。"
+          "title": "Unused accidental purchase",
+          "body": "If you bought a plan by mistake, have not run any cloud analyses and contact us promptly after purchase, you may request a refund."
         }
       ]
     },
     {
       "id": "not-refunded",
-      "title": "哪些情况不退款",
-      "body": "已经用过的分析次数不按次退费，也不折现。"
+      "title": "What is not refundable",
+      "body": "Completed analyses are not refunded individually and cannot be redeemed for cash."
     },
     {
       "id": "how-to-ask",
-      "title": "如何提出申请",
-      "body": "请通过[联系页的留言表单](/contact/)写明您的账户邮箱和扣款日期，我们核对记录后处理。"
+      "title": "How to request a refund",
+      "body": "Use the [contact form](/contact/) and include your account email and the date of the charge. We will check the payment record and process your request."
     },
     {
       "id": "law",
-      "title": "您的法定权利",
-      "body": "本政策不影响您所在地法律赋予的撤回与退款权利。方案内容见[价格页](/pricing/)。"
+      "title": "Your statutory rights",
+      "body": "This policy does not affect any withdrawal or refund rights provided by local law. See [pricing](/pricing/) for plan details."
     }
   ],
   "schema": {

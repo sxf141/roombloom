@@ -329,7 +329,7 @@ async function handleApi(request, env, url) {
       const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
       if (hit) return json({ ...JSON.parse(hit.answer), remaining: a.remaining });
     }
-    const prompt = `这是一张房间照片。目标：${photo.goal}；限制：${photo.constraint}。${photo.extra ? "访客的问题：" + photo.extra + "。" : ""}只输出 JSON 对象，键为 keep、move、measure、buy，值是中文文字，各一到三句、具体可照着做；不要品牌和链接。`;
+    const prompt = `Review this room photo. Goal: ${photo.goal}. Constraint: ${photo.constraint}. ${photo.extra ? "Visitor question: " + photo.extra : ""} Return only a JSON object with keys keep, move, measure and buy. Write each value in English, in one to three actionable sentences. Do not include brands or links.`;
     const base = (env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
     const upstream = await fetch(base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + env.LLM_API_KEY }, body: JSON.stringify({ model: env.LLM_MODEL || "gemini-2.0-flash", messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:${photo.mime};base64,${photo.b64}` } }] }], max_tokens: 900 }) });
     if (!upstream.ok) { console.error("vision_error", upstream.status); return json({ error: "vision_error" }, 502); }
@@ -346,7 +346,7 @@ async function handleApi(request, env, url) {
       ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
     ]);
     const after = await allowance(env, s);
-    const lines = [`保留：${answer.keep}`, `挪动：${answer.move}`, `量尺：${answer.measure}`, `添置：${answer.buy}`];
+    const lines = [`Keep: ${answer.keep}`, `Move: ${answer.move}`, `Measure: ${answer.measure}`, `Add: ${answer.buy}`];
     return json({ ...answer, text: lines.join("\n"), remaining: after.remaining });
   }
 

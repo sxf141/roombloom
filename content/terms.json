@@ -1,11 +1,11 @@
 {
-  "title": "服务条款 - 房间布局",
-  "description": "房间布局的服务条款：本站提供什么（用现有家具的保留、挪动、量尺与添置建议），建议的用途与局限，付费方案如何续订与取消，以及责任范围。",
-  "h1": "服务条款",
-  "heroText": "使用房间布局，即表示您同意以下条款。本站是一个独立运营的工具网站，围绕您真实的房间和一个具体目标，帮您先用手上的家具，再决定怎么调。",
+  "title": "Terms of Service | Room Layout",
+  "description": "Read the terms for furniture suggestions, measurement guidance, use of room photos, plan renewals, cancellations and liability.",
+  "h1": "Terms of service",
+  "heroText": "By using Room Layout, you agree to these terms. This independent tool starts with the furniture you own and the goal you have for your room.",
   "ctas": [
     {
-      "label": "对条款有疑问，联系我们",
+      "label": "Contact us about the terms",
       "href": "/contact/",
       "primary": true
     }
@@ -13,56 +13,56 @@
   "sections": [
     {
       "id": "service",
-      "title": "本站提供什么",
-      "body": "房间布局根据您上传的一张房间照片，认出主要家具并列成清单，再按您选的目标和约束给出建议。",
+      "title": "What the tool provides",
+      "body": "Room Layout identifies major pieces in a room photo. You confirm the furniture list, choose a goal and set constraints before receiving suggestions.",
       "items": [
         {
-          "title": "保留与挪动",
-          "body": "两类建议各带理由，说明哪件保留家具可以留下、哪件挪到哪里，例如让过道宽度更宽。"
+          "title": "Keep and move suggestions",
+          "body": "Each suggestion explains why a piece might stay or move, for example to open up a walkway."
         },
         {
-          "title": "量尺清单",
-          "body": "按房间类型和家具常见尺寸排出优先级，您量完填回后，建议会重新计算。"
+          "title": "Measurement checklist",
+          "body": "The checklist prioritizes measurements based on the room type and common furniture sizes. Enter your own dimensions to recalculate the suggestions."
         },
         {
-          "title": "零成本改善",
-          "body": "至少三条用现有物品完成的做法，例如租房不打孔的改法。"
+          "title": "No-cost improvements",
+          "body": "Get at least three ways to use existing items, including options for renters who can't drill into walls."
         },
         {
-          "title": "添置建议",
-          "body": "按目标给出品类与尺寸范围，不提供品牌与链接，也不要求您不买新家具时购买。"
+          "title": "Optional additions",
+          "body": "Suggestions describe categories and size ranges, not brands or shopping links. You don't need to buy new furniture."
         }
       ]
     },
     {
       "id": "use",
-      "title": "合理使用",
-      "body": "请只上传您有权使用的照片。建议仅供参考：本站给出的尺寸是常见范围，动工、打孔或购买前请以您自己量到的数字为准。"
+      "title": "Responsible use",
+      "body": "Choose only photos you have the right to use. Suggestions are for reference, and size ranges are estimates. Measure your room before doing any work, drilling or buying furniture."
     },
     {
       "id": "paid",
-      "title": "付费方案",
-      "body": "专业版按月或按年续订，取消后可使用到本期结束。退款规则见[退款政策](/refund/)，方案内容见[价格页](/pricing/)。",
+      "title": "Paid plan terms",
+      "body": "When available, Pro renews monthly or annually. After cancellation, access continues until the paid term ends. See the [refund policy](/refund/) and [plan details](/pricing/).",
       "items": [
         {
-          "title": "一次未使用的分析",
-          "body": "未使用的次数不结转、不折现，也不能转让。"
+          "title": "Unused analyses",
+          "body": "Unused analyses have no cash value and cannot be transferred."
         },
         {
-          "title": "次数不结转",
-          "body": "没用完的次数不结转到下一周期，也不折现、不能转让。"
+          "title": "Monthly allowance",
+          "body": "Unused analyses do not roll over into the next cycle."
         }
       ]
     },
     {
       "id": "liability",
-      "title": "责任范围",
-      "body": "本站按“现状”提供。请在搬运重物、改变线路或攀爬前自行判断安全，本站不对因照做建议造成的财物损失或人身伤害负责。数据如何处理见[隐私政策](/privacy/)。"
+      "title": "Limits of liability",
+      "body": "The site is provided as is. Assess safety before moving heavy furniture, changing wiring or climbing. We are not responsible for property damage or injury resulting from following a suggestion. See the [privacy policy](/privacy/) for how we handle data."
     },
     {
       "id": "independence",
-      "title": "独立声明",
-      "body": "房间布局由其所有者独立运营，与任何家具品牌、家居卖场或其他布局工具没有隶属、赞助或背书关系。"
+      "title": "Independence",
+      "body": "Room Layout is independently operated by its owner. It is not affiliated with, sponsored by or endorsed by any furniture brand, retailer or other layout tool."
     }
   ],
   "schema": {
