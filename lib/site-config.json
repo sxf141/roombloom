@@ -903,7 +903,7 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "只支持 JPG、PNG、WebP 图片"
+              "value": "Choose a JPG, PNG or WebP image."
             }
           ],
           "files": {
@@ -923,27 +923,50 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "家具清单"
-            },
-            {
-              "kind": "contains",
-              "value": "书架"
+              "value": "Using your manual furniture list."
             }
           ],
           "actions": [
             {
+              "do": "wait-for",
+              "target": "[data-capability=detect-furniture] p.rb-status[role=status]",
+              "state": "visible",
+              "timeoutMs": 30000
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-capability=detect-furniture] [data-tool-output]",
+              "contains": "No pieces detected."
+            },
+            {
               "do": "type",
-              "target": "rtText",
-              "text": "书架"
+              "target": "#rtText",
+              "text": "Bookshelf"
             },
             {
               "do": "click",
-              "target": "补上"
+              "target": "Add piece"
             },
             {
               "do": "assert-count",
               "target": "[data-furniture-item][data-added=true]",
               "min": 1
+            },
+            {
+              "do": "assert-count",
+              "target": "#rb-advice[data-state=success]",
+              "min": 0,
+              "max": 0
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-furniture-item][data-added=true]",
+              "contains": "Bookshelf"
+            },
+            {
+              "do": "assert-text",
+              "target": "label[for=rb-furniture]",
+              "contains": "Furniture list"
             }
           ],
           "files": {
@@ -966,22 +989,54 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "卧室"
+              "value": "Using your manual furniture list."
             }
           ],
           "actions": [
             {
+              "do": "wait-for",
+              "target": "[data-capability=detect-furniture] p.rb-status[role=status]",
+              "state": "visible",
+              "timeoutMs": 30000
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-capability=detect-furniture] [data-tool-output]",
+              "contains": "No pieces detected."
+            },
+            {
               "do": "type",
-              "target": "rtText",
-              "text": "床"
+              "target": "#rtText",
+              "text": "Bed"
             },
             {
               "do": "click",
-              "target": "补上"
+              "target": "Add piece"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-furniture-item][data-added=true]",
+              "min": 1
+            },
+            {
+              "do": "assert-count",
+              "target": "#rb-advice[data-state=success]",
+              "min": 0,
+              "max": 0
             },
             {
               "do": "click",
-              "target": "@primary"
+              "target": "Confirm furniture & plan layout"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-furniture-item][data-added=true]",
+              "contains": "Bed"
+            },
+            {
+              "do": "assert-text",
+              "target": "#rb-advice .rb-advice-sum",
+              "contains": "Furniture confirmed. Your Bedroom plan is ready"
             }
           ],
           "files": {
@@ -1064,40 +1119,64 @@
         {
           "id": "keep-sofa",
           "given": {
-            "furniture": "三人沙发\n茶几\n电视柜",
+            "furniture": "Three-seat sofa\nCoffee table\nTV stand",
             "goal": "space",
             "constraint": "none"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "保留"
+              "value": "Keep ("
             },
             {
               "kind": "contains",
-              "value": "挪动"
+              "value": "Move ("
             },
             {
               "kind": "contains",
-              "value": "三人沙发"
+              "value": "Three-seat sofa"
+            }
+          ],
+          "actions": [
+            {
+              "do": "assert-count",
+              "target": "#rb-advice[data-state=success]",
+              "min": 0,
+              "max": 0
+            },
+            {
+              "do": "click",
+              "target": "Confirm furniture & plan layout"
             }
           ]
         },
         {
           "id": "rental-no-drill",
           "given": {
-            "furniture": "三人沙发\n书桌",
+            "furniture": "Three-seat sofa\nDesk",
             "goal": "desk",
             "constraint": "rental"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "不打孔"
+              "value": "Use freestanding arrangements that do not need new holes."
             },
             {
               "kind": "contains",
-              "value": "书桌"
+              "value": "Desk"
+            }
+          ],
+          "actions": [
+            {
+              "do": "assert-count",
+              "target": "#rb-advice[data-state=success]",
+              "min": 0,
+              "max": 0
+            },
+            {
+              "do": "click",
+              "target": "Confirm furniture & plan layout"
             }
           ]
         }
@@ -1152,17 +1231,29 @@
         {
           "id": "living-first",
           "given": {
-            "furniture": "三人沙发\n茶几\n电视柜",
+            "furniture": "Three-seat sofa\nCoffee table\nTV stand",
             "room": "living"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "沙发"
+              "value": "sofa"
             },
             {
               "kind": "contains",
-              "value": "厘米"
+              "value": "cm"
+            }
+          ],
+          "actions": [
+            {
+              "do": "assert-count",
+              "target": "#rb-advice[data-state=success]",
+              "min": 0,
+              "max": 0
+            },
+            {
+              "do": "click",
+              "target": "Confirm furniture & plan layout"
             }
           ]
         }
@@ -1213,21 +1304,33 @@
         {
           "id": "space-with-table",
           "given": {
-            "furniture": "三人沙发\n茶几\n电视柜",
+            "furniture": "Three-seat sofa\nCoffee table\nTV stand",
             "goal": "space"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "零成本"
+              "value": "Try this before buying"
             },
             {
               "kind": "contains",
-              "value": "边几"
+              "value": "Try the table beside the seating instead of in the walkway."
             },
             {
               "kind": "contains",
-              "value": "厘米"
+              "value": "20–25 cm"
+            }
+          ],
+          "actions": [
+            {
+              "do": "assert-count",
+              "target": "#rb-advice[data-state=success]",
+              "min": 0,
+              "max": 0
+            },
+            {
+              "do": "click",
+              "target": "Confirm furniture & plan layout"
             }
           ]
         }
@@ -1258,22 +1361,22 @@
         {
           "id": "export",
           "given": {
-            "checklist": "保留：三人沙发\n先量：沙发前沿到电视柜"
+            "checklist": "Keep: Three-seat sofa\nMeasure first: sofa front to TV stand"
           },
           "expect": [],
           "actions": [
             {
               "do": "click",
-              "target": "复制成文字"
+              "target": "Copy text"
             },
             {
               "do": "assert-text",
               "target": "[data-tool-output]",
-              "contains": "已复制"
+              "contains": "Copied"
             },
             {
               "do": "download",
-              "target": "保存为图片",
+              "target": "Save as image",
               "minBytes": 500,
               "type": "png"
             }
@@ -1334,7 +1437,7 @@
           "expect": [
             {
               "kind": "equals",
-              "value": "读图暂时接不通，先用上面的四张清单。"
+              "value": "Cloud review isn’t connected. You can still plan on this device."
             }
           ],
           "files": {
@@ -1361,19 +1464,19 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "保留："
+              "value": "Keep: "
             },
             {
               "kind": "contains",
-              "value": "挪动："
+              "value": "Move: "
             },
             {
               "kind": "contains",
-              "value": "量尺："
+              "value": "Measure: "
             },
             {
               "kind": "contains",
-              "value": "添置："
+              "value": "Consider buying: "
             }
           ]
         }
