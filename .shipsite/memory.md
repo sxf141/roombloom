@@ -8,7 +8,8 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-07 · 本站海外访客改版完成前，不开工或恢复其他事项，包括例行增长、扩页和转化优化；保留本次改版本身的构建和质检。 — owner's words: "把其它任务都停掉，优先处理我说的这个" (from dijiang:turn_8c60748f8ad54c078e40)
+- 2026-12-07 · 本站面向海外用户；规划访客语言、搜索内容和房间工具时按海外受众判断，参考站主列举的六个竞品的功能和设计。 — owner's words: "我要面向的是国外的用户，另外请参考竞对：roomrefit.com\www.roomgpt.io\interiorai.com\homedesigns.ai\decor8.ai\www.reimaginehome.ai的功能和设计" (from dijiang:turn_608fd81cda4f465b9222)
 
 ## Never do
 _(none yet)_

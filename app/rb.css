@@ -367,3 +367,14 @@ html{scroll-behavior:smooth}
   .rb-header .rb-nav[data-open="true"]{display:flex;position:absolute;inset:100% 0 auto;z-index:5;flex-direction:column;align-items:stretch;gap:0;background:white;border-bottom:2px solid #1f5a46;padding:8px 16px}
   .rb-header .rb-nav a{min-height:44px;display:flex;align-items:center}
 }
+/* Photo intake and a hand-drawn plan of the same room. */
+.rb-layout-example{margin:0;background:#fffdf6;border:1px solid #797d6d;padding:clamp(16px,2vw,28px);color:#212b23;align-self:start}
+.rb-layout-example h2{margin:0;font-size:clamp(1.3rem,2vw,2rem);line-height:1.13}
+.rb-layout-example p{margin:.55em 0;line-height:1.5}.rb-layout-example svg{width:100%;height:auto;display:block;margin:12px 0}
+.rb-layout-switch{display:flex;gap:4px;margin-top:12px}.rb-layout-switch button{font:inherit;padding:8px 18px;min-height:44px;cursor:pointer;border:1px solid #414b41;background:white;color:#202c22}.rb-layout-switch button[aria-pressed=true]{background:#2d362f;color:white}
+.rb-file:focus-visible ~ .rb-drop{outline:3px solid #173f34;outline-offset:4px}.rb-drop .rb-drop-btn{background:#1f5a46;color:white;padding:10px 24px;border-radius:4px;font-weight:700}
+.rb-first .rb-intro h1{font-size:clamp(32px,4vw,60px);line-height:1.05;text-wrap:balance;max-width:22ch}.rb-first .rb-intro{max-width:100%}
+@media(min-width:901px){.rb-awaiting-photo .rb-tool-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:24px}.rb-awaiting-photo .rb-tool-grid > .rb-layout-example{grid-column:2;grid-row:1}.rb-awaiting-photo .rb-tool-grid > .rb-advice{grid-column:1/-1}.rb-awaiting-photo .rb-drop{min-height:220px}}
+@media(max-width:900px){.rb-layout-example{margin:16px 0}}
+
+button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-drop:focus-visible{outline:3px solid #1f5a46;outline-offset:4px}

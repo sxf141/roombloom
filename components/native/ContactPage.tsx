@@ -9,7 +9,7 @@ import { SiteShell } from "../site/SiteChrome";
 
 // 联系页：可用的联系表单加常见问题，下面是工具本身。
 export default function ContactPage({ config, content }: { config: SiteConfig; content: PageContent }) {
-  const t = uiStringsFor(config.language);
+  const t = uiStringsFor("en");
   return (
     <SiteShell config={config}>
       <main className="rb-page rb-legal" id="main">
@@ -21,7 +21,7 @@ export default function ContactPage({ config, content }: { config: SiteConfig; c
           <div className="rb-contact-form"><ContactForm language={config.language} /></div>
           <div className="rb-contact-side"><Sections content={content} narrow /></div>
         </div>
-        <section className="rb-tone" aria-labelledby="rb-contact-tool">
+        <section lang="en" className="rb-tone" aria-labelledby="rb-contact-tool">
           <div className="rb-container">
             <h2 id="rb-contact-tool">{t.contactToolTitle}</h2>
             <RoomTool strings={t} />

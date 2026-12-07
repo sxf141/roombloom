@@ -8,7 +8,7 @@ import { SiteShell } from "../site/SiteChrome";
 import { latestCheckedAt } from "../../lib/last-checked";
 
 export default function HomePage({ config, content }: { config: SiteConfig; content: PageContent }) {
-  const t = uiStringsFor(config.language);
+  const t = uiStringsFor("en");
   return (
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <section className="rb-first" id="tool">
@@ -20,7 +20,7 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
           <RoomTool strings={t} />
         </div>
       </section>
-      <Sections content={content} />
+      <Sections english content={content} />
       <section className="rb-section rb-closing">
         <div className="rb-container">
           <h2>{t.closingTitle}</h2>

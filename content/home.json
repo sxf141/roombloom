@@ -1,16 +1,16 @@
 {
-  "title": "房间布局：上传房间照片，先用现有家具再决定怎么调",
-  "description": "上传一张房间照片，确认家具，说出目标，得到保留、挪动、量尺、添置四张清单。设备识别免费、不用登录、不计次数，照片留在你的设备上。",
-  "h1": "房间布局：先用手上的家具，再决定怎么调",
-  "heroText": "上传一张房间照片，确认里面的家具，选一个目标，比如「沙发要留着」或「更宽敞」。认家具免费、不用登录、不计次数，在你的手机或电脑上完成，照片留在你的设备上。想得到带理由的保留与挪动建议，可以看看[专业版](/pricing/)。",
+  "title": "Room Layout Planner: Arrange Your Existing Furniture From a Photo",
+  "description": "Choose a room photo, confirm your furniture and plan what to keep, move and measure before buying. Free on-device furniture detection, with no account required.",
+  "h1": "Plan your room around what you own.",
+  "heroText": "Start with a photo and one goal. Confirm your furniture to see what to move and where to measure before you buy.",
   "ctas": [
     {
-      "label": "开始排我的房间",
+      "label": "Plan my room",
       "href": "/",
       "primary": true
     },
     {
-      "label": "看看专业版多了什么",
+      "label": "Explore plans",
       "href": "/pricing/",
       "primary": false
     }
@@ -18,111 +18,123 @@
   "sections": [
     {
       "id": "how-it-works",
-      "title": "怎么用",
-      "body": "从一张照片走到可以动手的清单，一共五步。房间布局工具不给你换风格的图，只帮你决定留什么、挪什么、量什么、添什么。",
-      "image": { "src": "/images/tape-measure-sofa.png", "alt": "卷尺和工具放在沙发上：按优先级量尺" },
+      "title": "How to plan a room from a photo",
+      "body": "Use the photo to start an inventory, not to guess distances. These five steps take you from a view of the room to a checklist you can test at home.",
+      "image": {
+        "src": "/images/tape-measure-sofa.png",
+        "alt": "Tape measure on a sofa, ready to measure its footprint"
+      },
       "steps": [
         {
-          "title": "认出家具",
-          "body": "照片里的沙发、床、桌、椅、柜、电视会被框出位置，列成一张清单。认错的勾掉，漏掉的自己补上。"
+          "title": "Check the furniture",
+          "body": "Review the pieces found in the picture. Remove anything that isn't there and add furniture outside the frame."
         },
         {
-          "title": "说出目标和约束",
-          "body": "选你最在意的一件事：更宽敞、采光、办公角、租房不打孔，或者不买新家具。之后每条建议都围着它来。"
+          "title": "Choose one goal",
+          "body": "Focus on more floor space, better daylight or a place to work. Add a constraint if you rent or want to avoid buying anything."
         },
         {
-          "title": "决定留什么、挪什么",
-          "body": "用云端模型读图后，每件家具会归到保留或挪动两类，并写明理由，比如给门口到窗边留出动线。"
+          "title": "Decide what stays",
+          "body": "Use the heaviest piece as a starting point. Read the reason for each move and check that it suits the way you use the room."
         },
         {
-          "title": "按优先级量尺",
-          "body": "清单会按房间类型和家具常见尺寸，排出最该先量的几个位置，比如沙发和茶几之间的家具间距。填回尺寸后，保留、挪动和添置建议会重算。"
+          "title": "Measure the tightest spots",
+          "body": "Start with the first measurements on the list. For example, check the gap between your coffee table and sofa. Enter the distance to update the advice."
         },
         {
-          "title": "拿到零成本改善和添置范围",
-          "body": "至少三条用现有物品就能做的零成本改造，加上按目标给出的添置品类与尺寸范围。整份清单可以复制成文字或保存成图片。"
+          "title": "Try a change before you shop",
+          "body": "Test a no-cost move with what you own. If a gap remains, use the suggested size range as a starting point. Copy your checklist or save it as an image."
         }
       ]
     },
     {
       "id": "example",
-      "title": "一个示例房间",
-      "body": "这间客厅里，沙发、茶几、边几和椅子都有用。如果想腾出一条路，不必先换家具，可以按下面的顺序试。若最常走的是门口到阳台，参照[保留沙发的客厅布局](/living-room/)对比靠墙和离墙的走法。",
-      "image": { "src": "/images/boho-living-room.jpg", "alt": "沙发和座椅围着玻璃茶几，沙发旁放着圆边几" },
+      "title": "Walk through a living room example",
+      "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/).",
+      "image": {
+        "src": "/images/boho-living-room.jpg",
+        "alt": "Living room with a glass coffee table, sofa and round side table"
+      },
       "items": [
         {
-          "title": "保留",
-          "body": "先留沙发：把它当作固定的座位，先试较轻的椅子和边几。"
+          "title": "Keep the sofa",
+          "body": "Treat the sofa as the fixed seat. Experiment with the lighter chairs and side table first."
         },
         {
-          "title": "挪动",
-          "body": "试着把靠近茶几的椅子转一点角度，看进出沙发是否更方便。"
+          "title": "Turn the chair",
+          "body": "Angle the chair beside the coffee table and try walking to the sofa again."
         },
         {
-          "title": "先量",
-          "body": "量茶几边缘到椅子前沿最窄的一段；挪动椅子后再量一次，比较留给双脚的空间。"
+          "title": "Measure the gap",
+          "body": "Check the narrowest distance from the table edge to the front of the chair, then compare it after turning the chair."
         },
         {
-          "title": "不花钱先做",
-          "body": "先把茶几上常用的小物放到圆边几上，坐回沙发试试伸手能否拿到，再决定是否需要添置。"
+          "title": "Test within reach",
+          "body": "Move the things you use most to the side table. Sit down and check whether you can reach them before deciding you need another table."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "它给不了什么",
-      "body": "下面几条请在动手前知道。",
-      "image": { "src": "/images/living-room-sofa-window.png", "alt": "对着窗边的客厅照片：镜头外的部分不在清单里" },
+      "title": "What a room photo can't tell you",
+      "body": "Use the checklist to decide what to test in person.",
+      "image": {
+        "src": "/images/living-room-sofa-window.png",
+        "alt": "Sofa beside a living room window; the photo shows only part of the room"
+      },
       "items": [
         {
-          "title": "尺寸是估算",
-          "body": "照片推不出真实尺寸，清单里的数字按房间类型和家具常见尺寸估出。放不放得下，以你自己量的为准。"
+          "title": "A photo is not a tape measure",
+          "body": "Size ranges are typical dimensions, not measurements extracted from the picture. Use your own measurements to check the fit."
         },
         {
-          "title": "只看得到拍到的部分",
-          "body": "镜头外的墙面和家具不在清单里，拍不全的房间照片，建议也不全。"
+          "title": "The frame is only part of the room",
+          "body": "Add pieces the camera missed and account for doors and windows outside the picture."
         },
         {
-          "title": "不给品牌和购买链接",
-          "body": "添置建议只写品类和尺寸范围，比如「宽 40 到 60 厘米的边几」，由你自己去挑。"
+          "title": "No brand recommendations",
+          "body": "Shopping suggestions describe a category and size range, such as a side table 40 to 60 cm wide. You choose the piece."
         },
         {
-          "title": "不给换风格的图",
-          "body": "RoomsGPT 的付费档卖的是更多设计张数（[RoomsGPT 定价页](https://roomsgpt.io/pricing)，2026-12-01 读取），Decoratly 第一张设计免费、之后一次付 14.99 美元解锁 30 天（[Decoratly 定价页](https://decoratly.com/pricing/)，2026-12-01 读取）。这里给的是文字判断。"
+          "title": "Advice, not a restyled image",
+          "body": "The planner gives you practical decisions rather than a rendering of your room. Test each idea in the actual space."
         },
         {
-          "title": "云端分析会上传照片",
-          "body": "每次云端分析会把你的照片发到本站服务器，怎么处理写在[隐私政策](/privacy/)里。"
+          "title": "Cloud review is separate",
+          "body": "Free furniture detection runs on your device. Only the optional cloud review sends your photo to the server, with your permission. See the [privacy policy](/privacy/)."
         },
         {
-          "title": "结果看着不对",
-          "body": "把照片里的输入和你期望的结果写到[联系我们](/contact/)的表单里，我们逐条看。"
+          "title": "If the advice doesn't fit",
+          "body": "Tell us what you entered and which move didn't work using the [contact form](/contact/)."
         }
       ]
     },
     {
       "id": "start",
-      "title": "房间已经在你手里",
-      "body": "先在房间布局工具里用手上的家具试一遍，再决定要不要添置。一间还没摆家具的空房间，也可以先按房型量好再搬进去。床、桌、柜要共用一间房时，照[小户型家具摆放指南](/small-apartment/)贴出柜门和椅背的活动范围。",
-      "image": { "src": "/images/empty-room-floor.png", "alt": "空房间的木地板" }
+      "title": "Make room before you buy",
+      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, use the [small apartment guide](/small-apartment/) to allow for chair backs and open doors.",
+      "image": {
+        "src": "/images/empty-room-floor.png",
+        "alt": "Bare wood floor in an empty room"
+      }
     }
   ],
   "faq": [
     {
-      "question": "用之前要先量房间吗？",
-      "answer": "不用。先上传房间照片认出家具，清单会按优先级告诉你先量哪几个位置。量完填回去，建议才按你的真实尺寸更新。"
+      "question": "Do I need to measure first?",
+      "answer": "No. Start with your photo and furniture list. The planner prioritizes what to measure; add your numbers to refine the advice."
     },
     {
-      "question": "小户型应该先动哪一件？",
-      "answer": "通常先动中间那件最占地方的，比如茶几，把它挪到沙发侧边。大件沙发先留着，空出来的地面用来放动线。"
+      "question": "What should I move first in a small room?",
+      "answer": "Try the piece in the middle before the heaviest one. Sliding the coffee table beside the sofa lets you test the walking route without moving the sofa."
     },
     {
-      "question": "租房、不能打孔也能用吗？",
-      "answer": "可以。把「租房不打孔」选作约束，建议就只包括搬动和调换位置的家具摆放，不会让你在墙上或地上固定任何东西。"
+      "question": "Can I use this in a rental?",
+      "answer": "Yes. Select the no-drilling constraint to focus on changes you can make without fixing furniture to walls or floors."
     },
     {
-      "question": "手机上能用吗？",
-      "answer": "认家具在你的手机或电脑浏览器里完成，需要较新的浏览器。照片在你的设备上处理。"
+      "question": "Does it work on a phone?",
+      "answer": "Use a recent browser on your phone or computer. Free furniture detection processes your photo on the device."
     }
   ],
   "schema": {
@@ -131,24 +143,24 @@
       {
         "@type": "WebSite",
         "@id": "https://site.example/#website",
-        "name": "房间布局",
+        "name": "Room Layout Planner",
         "url": "https://site.example/",
-        "inLanguage": "zh-CN"
+        "inLanguage": "en"
       },
       {
         "@type": "Organization",
         "@id": "https://site.example/#organization",
-        "name": "房间布局",
+        "name": "Room Layout Planner",
         "url": "https://site.example/"
       },
       {
         "@type": "SoftwareApplication",
-        "name": "房间布局",
+        "name": "Room Layout Planner",
         "url": "https://site.example/",
         "applicationCategory": "HomeApplicationApplication",
         "operatingSystem": "Web browser",
-        "inLanguage": "zh-CN",
-        "description": "上传一张房间照片，确认家具，说出目标，得到保留、挪动、量尺、添置四张清单。",
+        "inLanguage": "en",
+        "description": "Choose a photo, confirm your furniture and get a checklist of what to keep, move and measure before buying.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -163,34 +175,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "用之前要先量房间吗？",
+            "name": "Do I need to measure first?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "不用。先上传房间照片认出家具，清单会按优先级告诉你先量哪几个位置。量完填回去，建议才按你的真实尺寸更新。"
+              "text": "No. Start with your photo and furniture list. The planner prioritizes what to measure; add your numbers to refine the advice."
             }
           },
           {
             "@type": "Question",
-            "name": "小户型应该先动哪一件？",
+            "name": "What should I move first in a small room?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "通常先动中间那件最占地方的，比如茶几，把它挪到沙发侧边。大件沙发先留着，空出来的地面用来放动线。"
+              "text": "Try the piece in the middle before the heaviest one. Sliding the coffee table beside the sofa lets you test the walking route without moving the sofa."
             }
           },
           {
             "@type": "Question",
-            "name": "租房、不能打孔也能用吗？",
+            "name": "Can I use this in a rental?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "可以。把「租房不打孔」选作约束，建议就只包括搬动和调换位置的家具摆放，不会让你在墙上或地上固定任何东西。"
+              "text": "Yes. Select the no-drilling constraint to focus on changes you can make without fixing furniture to walls or floors."
             }
           },
           {
             "@type": "Question",
-            "name": "手机上能用吗？",
+            "name": "Does it work on a phone?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "认家具在你的手机或电脑浏览器里完成，需要较新的浏览器。照片在你的设备上处理。"
+              "text": "Use a recent browser on your phone or computer. Free furniture detection processes your photo on the device."
             }
           }
         ]

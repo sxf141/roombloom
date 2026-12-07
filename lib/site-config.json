@@ -1,7 +1,7 @@
 {
   "title": "房间布局 - 上传照片，先用手上家具再决定怎么调",
   "description": "上传一张房间照片，确认家具，说出目标，得到保留、挪动、量尺、添置四张清单。设备识别免费、不用登录、不计次数，照片留在你的设备上。",
-  "brandName": "房间布局",
+  "brandName": "Room Layout",
   "domain": "roombloom.shipsite-preview.dev",
   "language": "zh",
   "locales": [],
@@ -9,11 +9,11 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "房间布局：上传房间照片，先用现有家具再决定怎么调",
-      "description": "上传一张房间照片，确认家具，说出目标，得到保留、挪动、量尺、添置四张清单。设备识别免费、不用登录、不计次数，照片留在你的设备上。",
+      "title": "Room Layout Planner: Arrange Your Existing Furniture From a Photo",
+      "description": "Choose a room photo, confirm your furniture and plan what to keep, move and measure before buying. Free on-device furniture detection, with no account required.",
       "index": true,
       "canonical": "/",
-      "navLabel": "房间布局",
+      "navLabel": "Room planner",
       "role": "tool",
       "routeArchetype": "home_tool",
       "indexPolicy": "index",
@@ -212,19 +212,19 @@
   ],
   "nav": [
     {
-      "label": "房间布局",
+      "label": "Planner",
       "href": "/"
     },
     {
-      "label": "客厅布局",
+      "label": "Living rooms",
       "href": "/living-room/"
     },
     {
-      "label": "小户型家具摆放",
+      "label": "Small apartments",
       "href": "/small-apartment/"
     },
     {
-      "label": "价格",
+      "label": "Pricing",
       "href": "/pricing/"
     }
   ],
@@ -1668,46 +1668,46 @@
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "产品",
+      "title": "Product",
       "links": [
         {
-          "label": "房间布局",
+          "label": "Planner",
           "href": "/"
         },
         {
-          "label": "价格",
+          "label": "Pricing",
           "href": "/pricing/"
         }
       ]
     },
     {
-      "title": "帮助",
+      "title": "Help",
       "links": [
         {
-          "label": "联系我们",
+          "label": "Contact",
           "href": "/contact/"
         }
       ]
     },
     {
-      "title": "法律",
+      "title": "Policies",
       "links": [
         {
-          "label": "隐私政策",
+          "label": "Privacy",
           "href": "/privacy/"
         },
         {
-          "label": "服务条款",
+          "label": "Terms",
           "href": "/terms/"
         },
         {
-          "label": "退款政策",
+          "label": "Refund policy",
           "href": "/refund/"
         }
       ]
     }
   ],
-  "footerNote": "房间布局由站长独立运营，与任何家具品牌、家居卖场或其他布局工具没有隶属、赞助或背书关系。给出的尺寸是常见范围，动手与购买前以你自己量到的为准。",
+  "footerNote": "Practical room plans, starting with the furniture you own.",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [

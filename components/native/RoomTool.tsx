@@ -1,5 +1,6 @@
 "use client";
 // 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
+import LayoutExample from "./LayoutExample";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ExampleCredit } from "./ExampleCredit";
@@ -53,7 +54,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const [cloudPrompt, setCloudPrompt] = useState("");
 
   const itemNames = parseFurniture(furnitureText);
-  const itemSummary = itemNames.length ? fm(t.itemsSummary, { items: itemNames.join("、"), room: ROOM_NAMES[room] }) : "";
+  const itemSummary = itemNames.length ? fm(t.itemsSummary, { items: itemNames.join(", "), room: ROOM_NAMES[room] }) : "";
   const furnitureTextRef = useRef(furnitureText);
   furnitureTextRef.current = furnitureText;
   const working = phase === "model" || phase === "image" || phase === "infer";
@@ -92,7 +93,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       if (!res.ok) throw new Error("example unavailable");
       const blob = await res.blob();
       await onFile(new File([blob], "boho-living-room.jpg", { type: "image/jpeg" }));
-    } catch { setPhase("error"); setPhaseMsg("示例照片未能打开，请重试或选择自己的照片。"); }
+    } catch { setPhase("error"); setPhaseMsg("The example photo could not be opened. Try again or choose your own photo."); }
   }
 
   function loadExampleAdvice() {
@@ -242,7 +243,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       if (!blob) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "房间布局-清单.png";
+      a.download = "room-layout-checklist.png";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       setExportStatus(t.saved);
@@ -270,7 +271,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       if (res.status === 429) { setCloud({ state: "limit", text: t.cloudNoAllowance }); event("cloud_read_error", {}); return; }
       if (res.status === 503 && data?.error === "api_key_missing") { setCloud({ state: "error", text: t.cloudNotConnected }); return; }
       if (!res.ok) throw new Error(data?.error || "analyze failed");
-      const sections = { keep: "保留", move: "挪动", measure: "量尺", buy: "添置" };
+      const sections = { keep: "Keep", move: "Move", measure: "Measure", buy: "Consider buying" };
       const lines = Object.entries(sections).map(([field, label]) => {
         const value = data?.[field];
         if (typeof value !== "string" || !value.trim()) throw new Error("Incomplete room analysis");
@@ -295,18 +296,18 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const primaryLabel = !photo ? t.needPhoto : !itemNames.length ? (working ? t.detecting : t.needItems) : t.generate;
 
   return (
-    <div className="rb-tool" id="rb-tool" data-instrument ref={rootRef}>
+    <div className={"rb-tool" + (!photo ? " rb-awaiting-photo" : "")} id="rb-tool" data-instrument ref={rootRef}>
       <div className="rb-tool-grid">
         <div className="rb-col rb-col-left">
           <section data-capability="detect-furniture" data-operation="tool-spec" data-state={detectState} className="rb-spec" aria-label={t.detectTitle}>
-            <input ref={fileRef} id="rb-photo" type="file" accept="image/jpeg,image/png,image/webp" className="rb-file" data-tool-input="photo"
+            <input ref={fileRef} tabIndex={-1} id="rb-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label={t.uploadChoose} className="rb-file" data-tool-input="photo"
               onChange={(e) => onFile(e.target.files?.[0])} />
             {photo ? (
               <div className="rb-photo-wrap">
                 <canvas ref={canvasRef} className="rb-canvas" role="img" aria-label={t.detectTitle} />
               </div>
             ) : (
-              <label htmlFor="rb-photo" className={"rb-drop" + (drag ? " is-drag" : "")}
+              <button type="button" onClick={() => fileRef.current?.click()} className={"rb-drop" + (drag ? " is-drag" : "")}
                 onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
                 onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files?.[0]); }}>
@@ -314,7 +315,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 <span>{t.uploadChoose}</span>
                 <span className="rb-drop-btn">{t.uploadDropBtn}</span>
                 <span className="rb-small">{t.uploadHint}</span>
-              </label>
+              </button>
             )}
             <div className="rb-example">
               <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="detect-furniture" onClick={loadExample}>{t.exampleLabel}</button>
@@ -350,6 +351,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             ) : null}
           </section>
         </div>
+        {!photo && <LayoutExample />}
         {/* 2. The goal, the start, and the lists that answer it */}
         <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
           <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
