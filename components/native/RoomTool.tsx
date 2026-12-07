@@ -234,6 +234,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     if (!exportValue) return;
     const pad = 28, lineH = 26, width = 860;
     const cv = document.createElement("canvas");
+    cv.width = width;
     const cx = cv.getContext("2d");
     if (!cx) return;
     cx.font = "16px sans-serif";
@@ -283,14 +284,14 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) { setCloud({ state: "error", text: t.cloudNotConnected }); event("cloud_read_error", {}); return; }
       if (res.status === 429) { setCloud({ state: "limit", text: t.cloudNoAllowance }); event("cloud_read_error", {}); return; }
-      if (res.status === 503 && data?.error === "api_key_missing") { setCloud({ state: "error", text: t.cloudNotConnected }); return; }
+      if (res.status === 503 && ["api_key_missing", "vision_not_connected"].includes(data?.error)) { setCloud({ state: "error", text: t.cloudNotConnected }); return; }
       if (!res.ok) throw new Error(data?.error || "analyze failed");
       const sections = { keep: "Keep", move: "Move", measure: "Measure", buy: "Consider buying" };
       const lines = Object.entries(sections).map(([field, label]) => {
         const value = data?.[field];
         if (typeof value !== "string" || !value.trim()) throw new Error("Incomplete room analysis");
         const body = value.trim().replace(new RegExp(`^${label}\\s*[：:]\\s*`), "");
-        return `${label}：${body}`;
+        return `${label}: ${body}`;
       });
       setCloud({ state: "done", text: lines.join("\n") });
       event("cloud_read_done", {});
