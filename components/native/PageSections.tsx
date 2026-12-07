@@ -1,5 +1,5 @@
 import type { PageContent } from "../../lib/content";
-import { Copy } from "./Copy.tsx";
+import { Copy } from "./Copy";
 
 import room from "../../lib/example-room.json";
 

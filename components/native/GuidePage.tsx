@@ -1,6 +1,6 @@
-import type { NativePageProps } from './registry.tsx';
-import { SiteShell } from '../site/SiteChrome.tsx';
-import { Copy } from './Copy.tsx';
+import type { NativePageProps } from './registry';
+import { SiteShell } from '../site/SiteChrome';
+import { Copy } from './Copy';
 
 export default function GuidePage({ config, content, route }: NativePageProps) {
   return <SiteShell config={config}><article className="rb-guide">

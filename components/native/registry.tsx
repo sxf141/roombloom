@@ -3,13 +3,13 @@ import type { ComponentType } from "react";
 import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
-import GuidePage from "./GuidePage.tsx";
-import HomePage from "./HomePage.tsx";
-import PricingPage from "./PricingPage.tsx";
-import PrivacyPage from "./PrivacyPage.tsx";
-import TermsPage from "./TermsPage.tsx";
-import RefundPage from "./RefundPage.tsx";
-import ContactPage from "./ContactPage.tsx";
+import GuidePage from "./GuidePage";
+import HomePage from "./HomePage";
+import PricingPage from "./PricingPage";
+import PrivacyPage from "./PrivacyPage";
+import TermsPage from "./TermsPage";
+import RefundPage from "./RefundPage";
+import ContactPage from "./ContactPage";
 
 export type NativePageProps = { config: SiteConfig; content: PageContent; route: Route };
 
