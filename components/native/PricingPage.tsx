@@ -26,7 +26,7 @@ const TIERS: Tier[] = [
       "Add pieces the detector missed",
       "Choose a goal and constraints, such as keeping your sofa",
       "Get a basic layout checklist on your device",
-      "Unlimited use at no charge",
+      "Update your checklist after measuring",
     ],
   },
   {
@@ -62,7 +62,7 @@ const COMPARE: { feature: string; free: string; pro: string }[] = [
   { feature: "Price", free: "$0", pro: "$6.99/month or $69/year ($5.75/month)" },
   { feature: "Furniture recognition", free: "Major pieces, on your device", pro: "Whole-room cloud review" },
   { feature: "Checklists", free: "Basic layout advice", pro: "Keep, move, measure and add" },
-  { feature: "Monthly allowance", free: "Unlimited", pro: "60 analyses" },
+  { feature: "Monthly cloud analyses", free: "Not included", pro: "60 analyses" },
   { feature: "Update after measuring", free: "Yes", pro: "Yes, with another analysis" },
   { feature: "Suggested sizes", free: "Categories and size ranges", pro: "Range for each item" },
   { feature: "No-cost improvements", free: "—", pro: "Yes" },
