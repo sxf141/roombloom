@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
+import GuidePage from "./GuidePage";
 import HomePage from "./HomePage";
 import PricingPage from "./PricingPage";
 import PrivacyPage from "./PrivacyPage";
@@ -18,6 +19,8 @@ export type NativeRouteEntry = {
 };
 
 export const nativeRouteEntries: NativeRouteEntry[] = [
+  { path: "/living-room/", component: GuidePage },
+  { path: "/small-apartment/", component: GuidePage },
   { path: "/", component: HomePage },
   { path: "/pricing/", component: PricingPage },
   { path: "/privacy/", component: PrivacyPage },
@@ -29,6 +32,8 @@ export const nativeRouteEntries: NativeRouteEntry[] = [
 // Written as a literal on purpose: one line per page, keyed by the route's normalized path.
 export const nativeRoutes: Record<string, ComponentType<NativePageProps>> = {
   "/": HomePage,
+  "/living-room/": GuidePage,
+  "/small-apartment/": GuidePage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/terms/": TermsPage,

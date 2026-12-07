@@ -347,3 +347,23 @@ html{scroll-behavior:smooth}
 .rb-signin{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin-top:6px;border-radius:8px;background:#1F5A46;color:#fff;font-weight:600;text-decoration:none}
 .rb-signin:hover{background:#174838}
 .rb-signin:focus-visible{outline:3px solid #1D2A24;outline-offset:2px}
+
+/* Room guides: one reading column, measured on site rather than from a photo. */
+.rb-guide-inner{width:min(44rem,calc(100% - 40px));margin-inline:auto}
+.rb-guide-head{background:#f5c518;padding:clamp(30px,5vw,66px) 0;border-bottom:2px solid #29352d}
+.rb-guide h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.18;text-wrap:balance;margin:0}
+.rb-guide-head small{font-variant-numeric:tabular-nums}
+.rb-guide section{padding-block:clamp(28px,4vw,48px);border-bottom:1px solid #d6d4c7;scroll-margin-top:80px}
+.rb-guide h2{font-size:clamp(1.4rem,2.5vw,2rem);line-height:1.35;text-wrap:balance;margin:0}
+.rb-guide p,.rb-guide li{font-size:1.0625rem;line-height:1.8;text-wrap:pretty}
+.rb-guide section p:last-child{margin-bottom:0}
+.rb-guide ol,.rb-guide ul{padding-inline-start:1.5em}.rb-guide li+li{margin-top:.7em}
+.rb-guide-diagram{width:100%;height:auto;border:1px solid #d6d4c7;border-radius:10px;display:block}
+
+@media (max-width: 760px){
+  .rb-header .rb-header-row{position:relative;justify-content:space-between}
+  .rb-header .rb-menu{display:inline-flex}
+  .rb-header .rb-nav{display:none}
+  .rb-header .rb-nav[data-open="true"]{display:flex;position:absolute;inset:100% 0 auto;z-index:5;flex-direction:column;align-items:stretch;gap:0;background:white;border-bottom:2px solid #1f5a46;padding:8px 16px}
+  .rb-header .rb-nav a{min-height:44px;display:flex;align-items:center}
+}

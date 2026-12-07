@@ -42,7 +42,7 @@
       "copyContractRef": "copy:c495e4517ada755416b8ff3bc8e6db96cc64da994ee3bb31f096d45f6f5b0d64",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/pricing/",
@@ -71,7 +71,7 @@
       "copyContractRef": "copy:7e08d24d9317513dbe8870476462cb29a49f992a4ec72c2a4d33b0af064c40ca",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/privacy/",
@@ -183,13 +183,45 @@
       "copyContractRef": "copy:ed9837e8cfd764a435a7c1170dac246b6598c8cff2d682f13f6ab0c22433797e",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/living-room/",
+      "contentKey": "living-room",
+      "title": "客厅布局：保留原沙发，比较门口到阳台的两条走线",
+      "description": "用同一间长方形客厅比较沙发靠墙和离墙两种摆法。看清谁会穿过会客区、哪里要给门扇留位，再用洗衣篮和卷尺复核最窄处。",
+      "canonical": "/living-room/",
+      "index": true,
+      "navLabel": "客厅布局",
+      "role": "guide",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/small-apartment/",
+      "contentKey": "small-apartment",
+      "title": "小户型家具摆放：用开门、拉椅和起夜筛选要留的家具",
+      "description": "床、餐桌和收纳柜争用同一块地时，用胶带标出门扇、柜门与椅背的活动范围。分别试吃饭、取物和夜间下床，按实测结果决定保留、移位还是撤出。",
+      "canonical": "/small-apartment/",
+      "index": true,
+      "navLabel": "小户型家具摆放",
+      "role": "guide",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-07"
     }
   ],
   "nav": [
     {
       "label": "房间布局",
       "href": "/"
+    },
+    {
+      "label": "客厅布局",
+      "href": "/living-room/"
+    },
+    {
+      "label": "小户型家具摆放",
+      "href": "/small-apartment/"
     },
     {
       "label": "价格",
@@ -1682,5 +1714,8 @@
       "own_domain",
       "google_sign_in"
     ]
+  },
+  "analyticsTags": {
+    "ga4": "G-ZPPXN6YYKM"
   }
 }

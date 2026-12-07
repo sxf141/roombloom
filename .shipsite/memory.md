@@ -24,4 +24,4 @@ _(none yet)_
 - 2026-12-03 · onnxruntime-node 1.22.0 pin (override in package.json + lockfile entries for onnxruntime-node, onnxruntime-common, adm-zip) is already applied in the working copy; do not redo it. — why: onnxruntime-node 1.21.x postinstall downloads a removed CUDA v1.21.0 tarball (HTTP 404) and kills npm ci; 1.22.0 uses install-metadata instead. (from run_84b919d3-074)
 
 ## Lessons
-_(none yet)_
+- 2026-12-06 · 本站访问统计复用同源 /api/_site/events，Worker 写入当前部署绑定的 D1 表 shipsite_events；以预览库新增记录核实接收。 — why: 旧处理器也返回成功却丢弃正文；浏览器网络成功或内存事件列表都不能证明入库。 (from run_2c2c871b-58d)
