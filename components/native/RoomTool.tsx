@@ -53,8 +53,11 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const [cloud, setCloud] = useState<{ state: "idle" | "working" | "done" | "error" | "limit"; text: string }>({ state: "idle", text: "" });
   const [cloudPrompt, setCloudPrompt] = useState("");
 
+  const displayNames = parseFurniture(furnitureText, true);
   const itemNames = parseFurniture(furnitureText);
-  const itemSummary = itemNames.length ? fm(t.itemsSummary, { items: itemNames.join(", "), room: ROOM_NAMES[room] }) : "";
+  const hasHanText = (s: string) => /[\u3400-\u9fff]/u.test(s);
+  const listCaption = hasHanText(furnitureText) ? "家具清单 · " : "";
+  const itemSummary = itemNames.length ? listCaption + fm(t.itemsSummary, { items: displayNames.join(", "), room: ROOM_NAMES[room] }) : "";
   const furnitureTextRef = useRef(furnitureText);
   furnitureTextRef.current = furnitureText;
   const working = phase === "model" || phase === "image" || phase === "infer";
@@ -158,7 +161,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       setDets([...byName.values()]);
       const names = [...new Set(found.map((d) => d.name))];
       // what the visitor typed while the model ran stays: detected names join the list, never replace it
-      setFurnitureText((prev) => [...new Set([...names, ...parseFurniture(prev)])].join("\n"));
+      setFurnitureText((prev) => [...new Set([...names, ...parseFurniture(prev, true)])].join("\n"));
       setPhase("done");
       const typed = parseFurniture(furnitureTextRef.current).length;
       setPhaseMsg(names.length || typed ? fm(t.detectFound, { n: new Set([...names, ...parseFurniture(furnitureTextRef.current)]).size }) : t.detectNone);
@@ -173,10 +176,10 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }
 
   function add() {
-    const fresh = parseFurniture(addText).filter((n) => !itemNames.includes(n));
+    const fresh = parseFurniture(addText, true).filter((n) => !displayNames.includes(n));
     if (!fresh.length) return;
     setAdded([...added, ...fresh]);
-    setFurnitureText([...itemNames, ...fresh].join("\n"));
+    setFurnitureText([...displayNames, ...fresh].join("\n"));
     setAddText(""); setPhaseMsg("");
     if (!working) setPhase("idle");
   }
@@ -389,7 +392,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 {added.map((n) => (
                   <li key={n} data-furniture-item data-added="true" className="rb-chip">
                     {n}
-                    <button type="button" className="rb-chip-x" aria-label={fm(t.removeAdded, { n })} onClick={() => { setAdded(added.filter((a) => a !== n)); setFurnitureText(itemNames.filter((x) => x !== n).join("\n")); }}>×</button>
+                    <button type="button" className="rb-chip-x" aria-label={fm(t.removeAdded, { n })} onClick={() => { setAdded(added.filter((a) => a !== n)); setFurnitureText(displayNames.filter((x) => x !== n).join("\n")); }}>×</button>
                   </li>
                 ))}
               </ul>
@@ -401,7 +404,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
                   onChange={(e) => setAddText(e.target.value)} />
               </label>
-              <button type="button" className="rb-btn rb-btn-secondary" onClick={add}>{t.addBtn}</button>
+              <button type="button" className="rb-btn rb-btn-secondary" onClick={add}>{t.addBtn}{hasHanText(addText) && <> · <span lang="zh">补上</span></>}</button>
             </div>
           </div>
 

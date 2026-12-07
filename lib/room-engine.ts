@@ -67,7 +67,7 @@ export const COCO_TO_FURNITURE: Record<string, string> = {
 };
 
 /** One line, comma or 、 of the visitor's list → names, in order, without repeats. */
-export function parseFurniture(text: string): string[] {
+export function parseFurniture(text: string, preserveNames = false): string[] {
   const out: string[] = [];
   const names = Object.keys(CATALOGUE);
   names.sort((a, b) => b.length - a.length);
@@ -76,7 +76,7 @@ export function parseFurniture(text: string): string[] {
     if (!token) continue;
     let name = token;
     const hit = names.find((n) => token.toLowerCase().includes(n.toLowerCase())) ?? Object.keys(ALIASES).find((a) => token.toLowerCase().includes(a.toLowerCase()));
-    if (hit) name = CATALOGUE[hit] ? hit : ALIASES[hit];
+    if (hit && !preserveNames) name = CATALOGUE[hit] ? hit : ALIASES[hit];
     if (!out.includes(name)) out.push(name);
   }
   return out;
