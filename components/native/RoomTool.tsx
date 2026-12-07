@@ -21,7 +21,7 @@ import { formatMessage, uiStringsFor, type UiStrings } from "../../lib/ui-string
 type Room = "living" | "bedroom" | "study" | "studio";
 type Goal = "space" | "light" | "desk";
 type Constraint = "none" | "rental" | "buynothing";
-type Phase = "idle" | "model" | "image" | "infer" | "done" | "none" | "error";
+type Phase = "manual" | "idle" | "model" | "image" | "infer" | "done" | "none" | "error";
 type ListState = "empty" | "processing" | "success";
 
 type Detection = { name: string; score: number; box: number[]; count?: number };
@@ -55,11 +55,6 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
 
   const displayNames = parseFurniture(furnitureText, true);
   const itemNames = parseFurniture(furnitureText);
-  const hasHanText = (s: string) => /[\u3400-\u9fff]/u.test(s);
-  const listCaption = hasHanText(furnitureText) ? "家具清单 · " : "";
-  const itemSummary = itemNames.length ? listCaption + fm(t.itemsSummary, { items: displayNames.join(", "), room: ROOM_NAMES[room] }) : "";
-  const furnitureTextRef = useRef(furnitureText);
-  furnitureTextRef.current = furnitureText;
   const working = phase === "model" || phase === "image" || phase === "infer";
 
   function event(name: string, props: Record<string, string | number | boolean>) {
@@ -100,7 +95,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }
 
   function loadExampleAdvice() {
-    setFurnitureText(exampleRoom.furniture.join("\n"));
+    editList(exampleRoom.furniture.join("\n"));
     setRoom("living");
     setGoal("space");
     setConstraint("none");
@@ -113,7 +108,9 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     const img = new Image();
     const c = canvasRef.current;
     if (!c || !photo) return;
+    let active = true;
     img.onload = () => {
+      if (!active) return;
       const ratio = Math.min(1, 640 / img.width);
       c.width = Math.round(img.width * ratio);
       c.height = Math.round(img.height * ratio);
@@ -134,14 +131,28 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       }
     };
     img.src = photo.url;
+    return () => { active = false; };
+  }
+
+  const request = useRef(0);
+  const detection = useRef<AbortController | null>(null);
+  useEffect(() => () => { ++request.current; detection.current?.abort(); }, []);
+  const [confirmed, setConfirmed] = useState(false);
+  function editList(value: string) {
+    request.current++; detection.current?.abort();
+    setConfirmed(false); setExportBox(null); setExportStatus(""); setMeasures({});
+    setFurnitureText(value); setPhase("manual"); setPhaseMsg("Using your manual furniture list.");
   }
 
   async function onFile(file: File | undefined | null) {
     if (!file) return;
+    const id = ++request.current;
+    detection.current?.abort();
+    setConfirmed(false); setFurnitureText(""); setAddText(""); setMeasures({});
     setDets([]); setAdded([]); setExportBox(null); setExportStatus("");
     setCloud({ state: "idle", text: "" });
-    if (!file.type.startsWith("image/")) {
-      setPhoto(null); setPhase("error"); setPhaseMsg(t.photoNotImage);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setPhoto(null); setPhase("error"); setPhaseMsg(t.detectBadType);
       failJob("not_image");
       event("photo_rejected", { reason: "not_image" });
       return;
@@ -151,22 +162,24 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     setPhoto({ file, url });
     setPhase("model"); setPhaseMsg(t.modelLoading);
     try {
+      const controller = new AbortController();
+      detection.current = controller;
       const raw = await detectFurniture(file, (m) => {
-        setPhase(m as Phase);
-        setPhaseMsg(m === "model" ? t.modelLoading : t.detecting);
-      });
+        if (id !== request.current) return;
+        setPhase(m); setPhaseMsg(t.detecting);
+      }, controller.signal);
+      if (id !== request.current) return;
       const found = detectionsFromCoco(raw, 0.4);
       const byName = new Map<string, typeof found[number]>();
       for (const d of found) { const k = d.name; const o = byName.get(k); if (!o) byName.set(k, { ...d, count: 1 }); else (o as { count?: number }).count = ((o as { count?: number }).count ?? 1) + 1; }
       setDets([...byName.values()]);
       const names = [...new Set(found.map((d) => d.name))];
-      // what the visitor typed while the model ran stays: detected names join the list, never replace it
-      setFurnitureText((prev) => [...new Set([...names, ...parseFurniture(prev, true)])].join("\n"));
+      setFurnitureText(names.join("\n"));
       setPhase("done");
-      const typed = parseFurniture(furnitureTextRef.current).length;
-      setPhaseMsg(names.length || typed ? fm(t.detectFound, { n: new Set([...names, ...parseFurniture(furnitureTextRef.current)]).size }) : t.detectNone);
+      setPhaseMsg(names.length ? fm(t.detectFound, { n: names.length }) : t.detectNone);
       event("detect_done", { n: names.length });
     } catch (e) {
+      if (id !== request.current) return;
       console.error("detect failed", e);
       setPhase("error"); setPhaseMsg(t.detectFail);
       failJob("detect_failed");
@@ -179,24 +192,22 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     const fresh = parseFurniture(addText, true).filter((n) => !displayNames.includes(n));
     if (!fresh.length) return;
     setAdded([...added, ...fresh]);
-    setFurnitureText([...displayNames, ...fresh].join("\n"));
-    setAddText(""); setPhaseMsg("");
-    if (!working) setPhase("idle");
+    editList([...displayNames, ...fresh].join("\n"));
+    setAddText("");
   }
 
   function pressGenerate() {
-    if (working && !itemNames.length) return;
-    if (!photo) { fileRef.current?.click(); return; }
+    if (!photo && !itemNames.length) { fileRef.current?.click(); return; }
     if (!itemNames.length) { document.getElementById("rb-furniture")?.focus(); return; }
-    setMeasures({}); setExportBox(null);
+    setConfirmed(true); setMeasures({}); setExportBox(null);
     document.getElementById("rb-advice")?.scrollIntoView({ behavior: "smooth", block: "start" });
     event("generate", { room, goal, constraint, n: itemNames.length });
   }
 
   // the four lists follow the confirmed checklist live: edit a name, a goal or a constraint and they update
-  const lists = useMemo(() => (itemNames.length ? adviceLists(itemNames, room, goal, constraint) : null),
+  const lists = useMemo(() => (confirmed && itemNames.length ? adviceLists(itemNames, room, goal, constraint) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [furnitureText, room, goal, constraint]);
+    [confirmed, furnitureText, room, goal, constraint]);
   const numeric = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
   const notes = lists ? measureNotes(lists.measure, numeric) : [];
   const exportValue = exportBox ?? (lists ? exportText(itemNames, room, goal, constraint, numeric) : "");
@@ -292,11 +303,11 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     }
   }
 
-  useEffect(() => { if (dets.length) drawBoxes(dets); }, [dets]);
+  useEffect(() => drawBoxes(dets), [photo, dets]);
 
   const detectState = working ? "processing" : dets.length ? "success" : phase === "error" ? "validation_error" : "empty";
   const resultState: ListState = working ? "processing" : lists ? "success" : "empty";
-  const primaryLabel = !photo ? t.needPhoto : !itemNames.length ? (working ? t.detecting : t.needItems) : t.generate;
+  const primaryLabel = itemNames.length ? t.generate : !photo ? t.needPhoto : t.needItems;
 
   return (
     <div className={"rb-tool" + (!photo ? " rb-awaiting-photo" : "")} id="rb-tool" data-instrument ref={rootRef}>
@@ -304,7 +315,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         <div className="rb-col rb-col-left">
           <section data-capability="detect-furniture" data-operation="tool-spec" data-state={detectState} className="rb-spec" aria-label={t.detectTitle}>
             <input ref={fileRef} tabIndex={-1} id="rb-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label={t.uploadChoose} className="rb-file" data-tool-input="photo"
-              onChange={(e) => onFile(e.target.files?.[0])} />
+              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void onFile(file); }} />
             {photo ? (
               <div className="rb-photo-wrap">
                 <canvas ref={canvasRef} className="rb-canvas" role="img" aria-label={t.detectTitle} />
@@ -327,10 +338,10 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             {working ? (
               <div className="rb-progress" role="status" aria-live="polite">
                 <div className="rb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase === "model" ? 30 : phase === "image" ? 60 : 85}><span style={{ width: (phase === "model" ? 30 : phase === "image" ? 60 : 85) + "%" }} /></div>
-                <p data-tool-output>{itemNames.length ? itemSummary : phaseMsg}</p>
+                <p data-tool-output>{phaseMsg}</p>
               </div>
-            ) : itemNames.length ? <p className="rb-status" role="status" data-tool-output>{itemSummary}</p> : phaseMsg ? <p className={phase === "error" ? "rb-error" : "rb-status"} role="status" data-tool-output>{phaseMsg}</p> : null}
-            {photo ? <span className="rb-links"><button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
+            ) : phaseMsg ? <p className={phase === "error" ? "rb-error" : "rb-status"} role="status" data-tool-output>{phaseMsg}</p> : null}
+            {photo ? <span className="rb-links">{phase === "error" && <button type="button" className="rb-link" onClick={() => onFile(photo.file)}>{t.detectRetry}</button>}<button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
 
             {dets.length ? (
               <ul className="rb-detected" aria-label={t.furnitureLabel}>
@@ -342,7 +353,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                         <input type="checkbox" data-furniture-item checked={on} onChange={(e) => {
                           const lines = furnitureText.split("\n").map((x) => x.trim()).filter(Boolean);
                           const next = e.target.checked ? [...lines, d.name] : lines.filter((x) => x !== d.name);
-                          setFurnitureText(next.join("\n"));
+                          editList(next.join("\n"));
                         }} />
                         <span>{d.name}{d.count && d.count > 1 ? ` ×${d.count}` : ""}</span>
                         <small>{fm(t.confidence, { p: Math.round(d.score * 100) })}</small>
@@ -358,7 +369,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         {/* 2. The goal, the start, and the lists that answer it */}
         <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
           <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
-          <p className="rb-status rb-advice-sum" role="status" data-tool-output>{fm(t.adviceReady, { room: ROOM_NAMES[room], goal: GOAL_NAMES[goal] })}</p>
+          <p className="rb-status rb-advice-sum" role="status" data-tool-output>{lists ? fm(t.adviceReady, { room: ROOM_NAMES[room], goal: GOAL_NAMES[goal] }) : itemNames.length ? "Review your furniture, then confirm to create your plan." : !photo ? "Choose a room photo to start your checklist." : "Enter your furniture below or review the pieces found in your photo."}</p>
           <div className="rb-example">
             <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
             <ExampleCredit checklist />
@@ -385,14 +396,14 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             <div className="rb-field">
               <label htmlFor="rb-furniture" className="rb-label">{t.furnitureLabel}</label>
               <textarea id="rb-furniture" className="rb-list-text" rows={5} value={furnitureText} data-tool-input="furniture" placeholder={t.furniturePlaceholder}
-                onChange={(e) => setFurnitureText(e.target.value)} />
+                onChange={(e) => editList(e.target.value)} />
             </div>
             {added.length ? (
               <ul className="rb-chips" aria-label={t.addedList}>
                 {added.map((n) => (
                   <li key={n} data-furniture-item data-added="true" className="rb-chip">
                     {n}
-                    <button type="button" className="rb-chip-x" aria-label={fm(t.removeAdded, { n })} onClick={() => { setAdded(added.filter((a) => a !== n)); setFurnitureText(displayNames.filter((x) => x !== n).join("\n")); }}>×</button>
+                    <button type="button" className="rb-chip-x" aria-label={fm(t.removeAdded, { n })} onClick={() => { setAdded(added.filter((a) => a !== n)); editList(displayNames.filter((x) => x !== n).join("\n")); }}>×</button>
                   </li>
                 ))}
               </ul>
@@ -404,7 +415,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
                   onChange={(e) => setAddText(e.target.value)} />
               </label>
-              <button type="button" className="rb-btn rb-btn-secondary" onClick={add}>{t.addBtn}{hasHanText(addText) && <> · <span lang="zh">补上</span></>}</button>
+              <button type="button" className="rb-btn rb-btn-secondary" onClick={add}>{t.addBtn}</button>
             </div>
           </div>
 

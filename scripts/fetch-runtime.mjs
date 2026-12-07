@@ -49,7 +49,7 @@ export async function fetchRuntime(distDir = "dist") {
   // The ONNX runtime's wasm engine comes from the npm package the lockfile
   // pins; the package's own dist folder is the exact bytes the JS expects.
   const pkg = path.join(process.cwd(), "node_modules", "@huggingface", "transformers", "dist");
-  for (const file of ["ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]) {
+  for (const file of ["transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]) {
     const from = path.join(pkg, file);
     const to = path.join(ortDir, file);
     try {
