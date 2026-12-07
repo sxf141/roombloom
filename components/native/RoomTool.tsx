@@ -1,0 +1,481 @@
+"use client";
+// 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { ExampleCredit } from "./ExampleCredit";
+import exampleRoom from "../../lib/example-room.json";
+import { detectFurniture } from "../../lib/detect";
+import {
+  adviceLists,
+  exportText,
+  measureNotes,
+  parseFurniture,
+  detectionsFromCoco,
+  ROOM_NAMES,
+  GOAL_NAMES,
+  CONSTRAINT_NAMES,
+} from "../../lib/room-engine";
+import { formatMessage, uiStringsFor, type UiStrings } from "../../lib/ui-strings";
+
+type Room = "living" | "bedroom" | "study" | "studio";
+type Goal = "space" | "light" | "desk";
+type Constraint = "none" | "rental" | "buynothing";
+type Phase = "idle" | "model" | "image" | "infer" | "done" | "none" | "error";
+type ListState = "empty" | "processing" | "success";
+
+type Detection = { name: string; score: number; box: number[]; count?: number };
+type Det = Detection;
+
+
+export default function RoomTool({ strings }: { strings: UiStrings }) {
+  const t = strings;
+  const fm = (s: string, v: Record<string, string | number>) => formatMessage(s, v);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const exportRef = useRef<HTMLTextAreaElement>(null);
+
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [drag, setDrag] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [phaseMsg, setPhaseMsg] = useState("");
+  const [dets, setDets] = useState<Det[]>([]);
+  const [furnitureText, setFurnitureText] = useState("");
+  const [added, setAdded] = useState<string[]>([]);
+  const [addText, setAddText] = useState("");
+  const [room, setRoom] = useState<Room>("living");
+  const [goal, setGoal] = useState<Goal>("space");
+  const [constraint, setConstraint] = useState<Constraint>("none");
+  const [measures, setMeasures] = useState<Record<string, string>>({});
+  const [exportBox, setExportBox] = useState<string | null>(null);
+  const [exportStatus, setExportStatus] = useState("");
+  const [cloud, setCloud] = useState<{ state: "idle" | "working" | "done" | "error" | "limit"; text: string }>({ state: "idle", text: "" });
+  const [cloudPrompt, setCloudPrompt] = useState("");
+
+  const itemNames = parseFurniture(furnitureText);
+  const itemSummary = itemNames.length ? fm(t.itemsSummary, { items: itemNames.join("、"), room: ROOM_NAMES[room] }) : "";
+  const furnitureTextRef = useRef(furnitureText);
+  furnitureTextRef.current = furnitureText;
+  const working = phase === "model" || phase === "image" || phase === "infer";
+
+  function event(name: string, props: Record<string, string | number | boolean>) {
+    const body = JSON.stringify({ name, ...props });
+    try {
+      if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
+    } catch { /* sendBeacon unavailable: fall through to fetch */ }
+    fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+  }
+
+  // one job at a time: reported as tool_job at the visitor's first action after the result or the failure
+  const jobRef = useRef<{ start: number; lane: string; outcome: string; reason: string } | null>(null);
+  function beginJob(lane: string) { jobRef.current = { start: Date.now(), lane, outcome: "done", reason: "" }; }
+  function failJob(reason: string) { if (jobRef.current) { jobRef.current.outcome = "error"; jobRef.current.reason = reason; } }
+  function flushJob(outcome: string) {
+    const j = jobRef.current;
+    if (!j) return;
+    jobRef.current = null;
+    const ms = Date.now() - j.start;
+    event("tool_job", { outcome, reason: j.reason, ms, lane: j.lane, dur_s: Math.round(ms / 1000), fmt: "", kbps: 0 });
+  }
+
+  useEffect(() => {
+    const leave = () => flushJob("leave");
+    window.addEventListener("pagehide", leave);
+    return () => { window.removeEventListener("pagehide", leave); leave(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // the example photo: a real furnished living room shipped with the site, run through the same onFile path
+  async function loadExample() {
+    try {
+      const res = await fetch(exampleRoom.src);
+      if (!res.ok) throw new Error("example unavailable");
+      const blob = await res.blob();
+      await onFile(new File([blob], "boho-living-room.jpg", { type: "image/jpeg" }));
+    } catch { setPhase("error"); setPhaseMsg("示例照片未能打开，请重试或选择自己的照片。"); }
+  }
+
+  function loadExampleAdvice() {
+    setFurnitureText(exampleRoom.furniture.join("\n"));
+    setRoom("living");
+    setGoal("space");
+    setConstraint("none");
+  }
+
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+
+  // the photo with its boxes, drawn on the canvas beside the list
+  function drawBoxes(ds: Det[]) {
+    const img = new Image();
+    const c = canvasRef.current;
+    if (!c || !photo) return;
+    img.onload = () => {
+      const ratio = Math.min(1, 640 / img.width);
+      c.width = Math.round(img.width * ratio);
+      c.height = Math.round(img.height * ratio);
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const sx = c.width / img.width, sy = c.height / img.height;
+      for (const d of ds) {
+        const [x1, y1, x2, y2] = d.box;
+        const X = x1 * sx, Y = y1 * sy, W = (x2 - x1) * sx, H = (y2 - y1) * sy;
+        ctx.lineWidth = 3; ctx.strokeStyle = "#1F5A46"; ctx.strokeRect(X, Y, W, H);
+        ctx.font = "600 14px sans-serif";
+        const tw = ctx.measureText(d.name).width;
+        ctx.fillStyle = "#1F5A46";
+        ctx.fillRect(X, Math.max(0, Y - 22), tw + 12, 22);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(d.name, X + 6, Math.max(16, Y - 6));
+      }
+    };
+    img.src = photo.url;
+  }
+
+  async function onFile(file: File | undefined | null) {
+    if (!file) return;
+    setDets([]); setAdded([]); setExportBox(null); setExportStatus("");
+    setCloud({ state: "idle", text: "" });
+    if (!file.type.startsWith("image/")) {
+      setPhoto(null); setPhase("error"); setPhaseMsg(t.photoNotImage);
+      failJob("not_image");
+      event("photo_rejected", { reason: "not_image" });
+      return;
+    }
+    beginJob("browser");
+    const url = URL.createObjectURL(file);
+    setPhoto({ file, url });
+    setPhase("model"); setPhaseMsg(t.modelLoading);
+    try {
+      const raw = await detectFurniture(file, (m) => {
+        setPhase(m as Phase);
+        setPhaseMsg(m === "model" ? t.modelLoading : t.detecting);
+      });
+      const found = detectionsFromCoco(raw, 0.4);
+      const byName = new Map<string, typeof found[number]>();
+      for (const d of found) { const k = d.name; const o = byName.get(k); if (!o) byName.set(k, { ...d, count: 1 }); else (o as { count?: number }).count = ((o as { count?: number }).count ?? 1) + 1; }
+      setDets([...byName.values()]);
+      const names = [...new Set(found.map((d) => d.name))];
+      // what the visitor typed while the model ran stays: detected names join the list, never replace it
+      setFurnitureText((prev) => [...new Set([...names, ...parseFurniture(prev)])].join("\n"));
+      setPhase("done");
+      const typed = parseFurniture(furnitureTextRef.current).length;
+      setPhaseMsg(names.length || typed ? fm(t.detectFound, { n: new Set([...names, ...parseFurniture(furnitureTextRef.current)]).size }) : t.detectNone);
+      event("detect_done", { n: names.length });
+    } catch (e) {
+      console.error("detect failed", e);
+      setPhase("error"); setPhaseMsg(t.detectFail);
+      failJob("detect_failed");
+      event("detect_error", {});
+      event("task_error", { reason: "detect_failed" });
+    }
+  }
+
+  function add() {
+    const fresh = parseFurniture(addText).filter((n) => !itemNames.includes(n));
+    if (!fresh.length) return;
+    setAdded([...added, ...fresh]);
+    setFurnitureText([...itemNames, ...fresh].join("\n"));
+    setAddText(""); setPhaseMsg("");
+    if (!working) setPhase("idle");
+  }
+
+  function pressGenerate() {
+    if (working && !itemNames.length) return;
+    if (!photo) { fileRef.current?.click(); return; }
+    if (!itemNames.length) { document.getElementById("rb-furniture")?.focus(); return; }
+    setMeasures({}); setExportBox(null);
+    document.getElementById("rb-advice")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    event("generate", { room, goal, constraint, n: itemNames.length });
+  }
+
+  // the four lists follow the confirmed checklist live: edit a name, a goal or a constraint and they update
+  const lists = useMemo(() => (itemNames.length ? adviceLists(itemNames, room, goal, constraint) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [furnitureText, room, goal, constraint]);
+  const numeric = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
+  const notes = lists ? measureNotes(lists.measure, numeric) : [];
+  const exportValue = exportBox ?? (lists ? exportText(itemNames, room, goal, constraint, numeric) : "");
+
+  function copy() {
+    if (!exportValue) return;
+    const done = () => { setExportStatus(t.copied); flushJob("download"); event("export_copy", {}); };
+    const legacy = () => {
+      // browsers without the Clipboard API (plain http, older Safari): select the text and copy it the old way
+      const el = exportRef.current;
+      if (!el) { setExportStatus(t.copyFail); return; }
+      el.focus(); el.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      el.setSelectionRange(0, 0);
+      if (ok) done(); else setExportStatus(t.copyFail);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(exportValue).then(done, legacy);
+    } else legacy();
+  }
+
+  async function saveImage() {
+    if (!exportValue) return;
+    const pad = 28, lineH = 26, width = 860;
+    const cv = document.createElement("canvas");
+    const cx = cv.getContext("2d");
+    if (!cx) return;
+    cx.font = "16px sans-serif";
+    const wrap = (s: string) => {
+      const out: string[] = [];
+      for (const para of s.split("\n")) {
+        let line = "";
+        for (const ch of para) {
+          if (cx.measureText(line + ch).width > width - pad * 2 && line) { out.push(line); line = ch; } else line += ch;
+        }
+        out.push(line);
+      }
+      return out;
+    };
+    const lines = wrap(exportValue);
+    cv.height = Math.max(120, lines.length * lineH + pad * 2);
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, width, cv.height);
+    cx.fillStyle = "#1F1D18"; cx.font = "16px sans-serif"; cx.textBaseline = "middle";
+    lines.forEach((l, i) => cx.fillText(l, pad, pad + i * lineH + lineH / 2));
+    cv.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "房间布局-清单.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      setExportStatus(t.saved);
+      flushJob("download");
+      event("export_png", {});
+    }, "image/png");
+  }
+
+  async function askCloud() {
+    if (!photo) return;
+    flushJob("another");
+    beginJob("cloud");
+    setCloud({ state: "working", text: t.cloudWorking });
+    event("cloud_read_start", {});
+    try {
+      const fd = new FormData();
+      fd.append("photo", photo.file);
+      fd.append("consent", "true");
+      fd.append("prompt", cloudPrompt);
+      fd.append("goal", goal);
+      fd.append("constraint", constraint);
+      const res = await fetch("/api/analyze", { method: "POST", body: fd, signal: AbortSignal.timeout(75000) });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { setCloud({ state: "error", text: t.cloudNotConnected }); event("cloud_read_error", {}); return; }
+      if (res.status === 429) { setCloud({ state: "limit", text: t.cloudNoAllowance }); event("cloud_read_error", {}); return; }
+      if (res.status === 503 && data?.error === "api_key_missing") { setCloud({ state: "error", text: t.cloudNotConnected }); return; }
+      if (!res.ok) throw new Error(data?.error || "analyze failed");
+      const sections = { keep: "保留", move: "挪动", measure: "量尺", buy: "添置" };
+      const lines = Object.entries(sections).map(([field, label]) => {
+        const value = data?.[field];
+        if (typeof value !== "string" || !value.trim()) throw new Error("Incomplete room analysis");
+        const body = value.trim().replace(new RegExp(`^${label}\\s*[：:]\\s*`), "");
+        return `${label}：${body}`;
+      });
+      setCloud({ state: "done", text: lines.join("\n") });
+      event("cloud_read_done", {});
+    } catch (e) {
+      console.error("cloud read failed", e);
+      setCloud({ state: "error", text: t.cloudErr });
+      failJob("cloud_read_failed");
+      event("cloud_read_error", {});
+      event("task_error", { reason: "cloud_read_failed" });
+    }
+  }
+
+  useEffect(() => { if (dets.length) drawBoxes(dets); }, [dets]);
+
+  const detectState = working ? "processing" : dets.length ? "success" : phase === "error" ? "validation_error" : "empty";
+  const resultState: ListState = working ? "processing" : lists ? "success" : "empty";
+  const primaryLabel = !photo ? t.needPhoto : !itemNames.length ? (working ? t.detecting : t.needItems) : t.generate;
+
+  return (
+    <div className="rb-tool" id="rb-tool" data-instrument ref={rootRef}>
+      <div className="rb-tool-grid">
+        <div className="rb-col rb-col-left">
+          <section data-capability="detect-furniture" data-operation="tool-spec" data-state={detectState} className="rb-spec" aria-label={t.detectTitle}>
+            <input ref={fileRef} id="rb-photo" type="file" accept="image/jpeg,image/png,image/webp" className="rb-file" data-tool-input="photo"
+              onChange={(e) => onFile(e.target.files?.[0])} />
+            {photo ? (
+              <div className="rb-photo-wrap">
+                <canvas ref={canvasRef} className="rb-canvas" role="img" aria-label={t.detectTitle} />
+              </div>
+            ) : (
+              <label htmlFor="rb-photo" className={"rb-drop" + (drag ? " is-drag" : "")}
+                onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+                onDragLeave={() => setDrag(false)}
+                onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files?.[0]); }}>
+                <svg className="rb-drop-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v12m0-12 4 4m-4-4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                <span>{t.uploadChoose}</span>
+                <span className="rb-drop-btn">{t.uploadDropBtn}</span>
+                <span className="rb-small">{t.uploadHint}</span>
+              </label>
+            )}
+            <div className="rb-example">
+              <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="detect-furniture" onClick={loadExample}>{t.exampleLabel}</button>
+              <ExampleCredit />
+            </div>
+            {working ? (
+              <div className="rb-progress" role="status" aria-live="polite">
+                <div className="rb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase === "model" ? 30 : phase === "image" ? 60 : 85}><span style={{ width: (phase === "model" ? 30 : phase === "image" ? 60 : 85) + "%" }} /></div>
+                <p data-tool-output>{itemNames.length ? itemSummary : phaseMsg}</p>
+              </div>
+            ) : itemNames.length ? <p className="rb-status" role="status" data-tool-output>{itemSummary}</p> : phaseMsg ? <p className={phase === "error" ? "rb-error" : "rb-status"} role="status" data-tool-output>{phaseMsg}</p> : null}
+            {photo ? <span className="rb-links"><button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
+
+            {dets.length ? (
+              <ul className="rb-detected" aria-label={t.furnitureLabel}>
+                {dets.map((d, i) => {
+                  const on = furnitureText.split("\n").map((x) => x.trim()).filter(Boolean).includes(d.name);
+                  return (
+                    <li key={i}>
+                      <label>
+                        <input type="checkbox" data-furniture-item checked={on} onChange={(e) => {
+                          const lines = furnitureText.split("\n").map((x) => x.trim()).filter(Boolean);
+                          const next = e.target.checked ? [...lines, d.name] : lines.filter((x) => x !== d.name);
+                          setFurnitureText(next.join("\n"));
+                        }} />
+                        <span>{d.name}{d.count && d.count > 1 ? ` ×${d.count}` : ""}</span>
+                        <small>{fm(t.confidence, { p: Math.round(d.score * 100) })}</small>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </section>
+        </div>
+        {/* 2. The goal, the start, and the lists that answer it */}
+        <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
+          <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
+          <p className="rb-status rb-advice-sum" role="status" data-tool-output>{fm(t.adviceReady, { room: ROOM_NAMES[room], goal: GOAL_NAMES[goal] })}</p>
+          <div className="rb-example">
+            <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
+            <ExampleCredit checklist />
+          </div>
+          <div className="rb-selects">
+            <label className="rb-field"><span className="rb-label">{t.roomLabel}</span>
+              <select value={room} data-tool-input="rtroom" onChange={(e) => setRoom(e.target.value as Room)}>
+                <option value="living">{ROOM_NAMES.living}</option><option value="bedroom">{ROOM_NAMES.bedroom}</option><option value="study">{ROOM_NAMES.study}</option><option value="studio">{ROOM_NAMES.studio}</option>
+              </select></label>
+            <label className="rb-field"><span className="rb-label">{t.goalLabel}</span>
+              <select value={goal} data-tool-input="goal" onChange={(e) => setGoal(e.target.value as Goal)}>
+                <option value="space">{GOAL_NAMES.space}</option><option value="light">{GOAL_NAMES.light}</option><option value="desk">{GOAL_NAMES.desk}</option>
+              </select></label>
+            <label className="rb-field"><span className="rb-label">{t.constraintLabel}</span>
+              <select value={constraint} data-tool-input="constraint" onChange={(e) => setConstraint(e.target.value as Constraint)}>
+                <option value="none">{CONSTRAINT_NAMES.none}</option><option value="rental">{CONSTRAINT_NAMES.rental}</option><option value="buynothing">{CONSTRAINT_NAMES.buynothing}</option>
+              </select></label>
+          </div>
+          <div className="rb-actions">
+            <button type="button" className="rb-btn rb-btn-primary" data-tool-primary data-jtbd-action="generate" onClick={pressGenerate}
+>{primaryLabel}</button>
+          </div>
+          <div className="rb-list-edit">
+            <div className="rb-field">
+              <label htmlFor="rb-furniture" className="rb-label">{t.furnitureLabel}</label>
+              <textarea id="rb-furniture" className="rb-list-text" rows={5} value={furnitureText} data-tool-input="furniture" placeholder={t.furniturePlaceholder}
+                onChange={(e) => setFurnitureText(e.target.value)} />
+            </div>
+            {added.length ? (
+              <ul className="rb-chips" aria-label={t.addedList}>
+                {added.map((n) => (
+                  <li key={n} data-furniture-item data-added="true" className="rb-chip">
+                    {n}
+                    <button type="button" className="rb-chip-x" aria-label={fm(t.removeAdded, { n })} onClick={() => { setAdded(added.filter((a) => a !== n)); setFurnitureText(itemNames.filter((x) => x !== n).join("\n")); }}>×</button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="rb-add">
+              <label className="rb-field">
+                <span className="rb-label">{t.addItemPlaceholder}</span>
+                <input type="text" id="rtText" name="rtText" data-testid="rtText" aria-label={"rtText " + t.addItemPlaceholder} value={addText} data-tool-input="rttext" placeholder={t.addItemPlaceholder}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+                  onChange={(e) => setAddText(e.target.value)} />
+              </label>
+              <button type="button" className="rb-btn rb-btn-secondary" onClick={add}>{t.addBtn}</button>
+            </div>
+          </div>
+
+          <div className="rb-folder" data-state={lists ? "success" : "empty"}>
+              <div className="rb-two-lists rb-lists-km">
+                <div data-tool-output className="rb-tile rb-tile-keep">
+                  <h3 className="rb-tab">{lists ? fm(t.keepCount, { n: lists.keep.length }) : t.keepIdleLabel}</h3>
+                  {lists ? <ul className="rb-items">{lists.keep.map((k) => <li key={k.name} data-kind="keep"><strong>{k.name}</strong>{k.reason}</li>)}</ul> : <p className="rb-status">{t.listIdleNote}</p>}
+                </div>
+                <div data-tool-output className="rb-tile rb-tile-move">
+                  <h3 className="rb-tab">{lists ? fm(t.moveCount, { n: lists.move.length }) : t.moveIdleLabel}</h3>
+                  {lists ? <ul className="rb-items">{lists.move.map((m) => <li key={m.name} data-kind="move"><strong>{m.name}</strong>{m.reason}</li>)}</ul> : <p className="rb-status">{t.listIdleNote}</p>}
+                </div>
+              </div>
+          <section data-capability="measure-list" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-measure" role="region" aria-labelledby="rb-measure-h">
+            <label className="rb-field rb-measure-room"><span className="rb-label">{t.roomLabel}</span>
+              <select value={room} data-tool-input="room" onChange={(e) => setRoom(e.target.value as Room)}>
+                <option value="living">{ROOM_NAMES.living}</option><option value="bedroom">{ROOM_NAMES.bedroom}</option><option value="study">{ROOM_NAMES.study}</option><option value="studio">{ROOM_NAMES.studio}</option>
+              </select></label>
+            {lists ? (<>
+              <h3 id="rb-measure-h" className="rb-tab">{t.measureTitle}</h3>
+              <div data-tool-output className="rb-measure">
+                {lists.measure.slice(0, 3).map((r) => (
+                  <div className="rb-measure-row" key={r.id}>
+                    <span className={"rb-measure-what" + (r.priority === 1 ? " rb-first-measure" : "")}>{r.what}<span className="rb-small">{r.priority === 1 ? t.measurePriority + " · " : ""}{r.where}</span></span>
+                    <label className="rb-measure-in">
+                      <input type="text" inputMode="decimal" min={0} aria-label={fm(t.measureInput, { what: r.what })} placeholder="" value={measures[r.id] ?? ""}
+                        onChange={(e) => { setMeasures({ ...measures, [r.id]: e.target.value }); setExportBox(null); flushJob("adjust"); event("measure_update", {}); }} />{t.cmUnit}
+                    </label>
+                  </div>
+                ))}
+              </div>
+              {notes.length ? <ul className="rb-notes">{notes.slice(0,2).map((n) => <li key={n}>{n}</li>)}</ul> : null}
+            </>) : null}
+          </section>
+        <section data-capability="zero-cost-and-buy" data-operation="tool-spec" data-state={resultState} className="rb-tile rb-tile-buy" role="region" aria-labelledby="rb-zero-h">
+            {lists ? (<>
+              <h3 id="rb-zero-h" className="rb-tab">{t.zeroTitle}</h3>
+              <ul className="rb-items">{lists.zero.slice(0, 3).map((z) => <li key={z}><span>{z}</span></li>)}</ul>
+              <div className="rb-two-lists">
+                <div data-tool-output><h4 className="rb-mini">{t.buyTitle}</h4>
+                  {lists.buy.length ? <ul className="rb-items rb-buy">{lists.buy.slice(0, 2).map((b) => <li key={b.what}><strong>{b.what}</strong>{b.reason}<span>{b.size}</span></li>)}</ul> : <p className="rb-small">{t.buyNone}</p>}
+                </div>
+              </div>
+            </>) : null}
+          </section>
+        </div>
+      </section>
+
+        <div className="rb-col rb-col-right">
+          <section data-capability="export-list" data-operation="tool-spec" data-state={lists ? "success" : "empty"} className="rb-spec rb-export" aria-labelledby="rb-export-h">
+            <h2 id="rb-export-h" className="rb-sr">{t.exportTitle}</h2>
+            <div className="rb-field">
+              <label htmlFor="rb-export-text" className="rb-label">{t.exportLabel}</label>
+              <textarea id="rb-export-text" ref={exportRef} rows={2} value={exportBox ?? exportValue} data-tool-input="checklist" placeholder={t.exportPlaceholder}
+                onChange={() => { setExportBox(exportRef.current?.value ?? null); }} />
+            </div>
+            <div className="rb-export-btns">
+              <button type="button" className="rb-btn rb-btn-secondary" onClick={copy} aria-disabled={!(exportBox ?? exportValue)}>{t.copyText}</button>
+              <button type="button" className="rb-btn rb-btn-secondary" onClick={saveImage} aria-disabled={!(exportBox ?? exportValue)}>{t.saveImage}</button>
+            </div>
+            {exportStatus ? <p className="rb-status" data-tool-output role="status">{exportStatus}</p> : null}
+          </section>
+        </div>
+
+        {/* 3. Pro: a second read of the photo by the cloud model */}
+        <details className="rb-cloud" data-capability="cloud-read" data-operation="tool-spec" data-state={cloud.state === "working" ? "processing" : cloud.state === "done" ? "success" : cloud.state === "error" ? "validation_error" : "empty"}>
+          <summary>{t.cloudTitle}</summary>
+          <p className="rb-small">{t.cloudNote}</p>
+          <label className="rb-field"><span className="rb-label">{t.cloudPromptLabel}</span>
+            <textarea rows={2} value={cloudPrompt} data-tool-input="prompt" placeholder={t.cloudPromptPlaceholder} onChange={(e) => setCloudPrompt(e.target.value)} />
+          </label>
+          <div className="rb-actions"><button type="button" className="rb-btn rb-btn-secondary" data-jtbd-action="analyze" onClick={askCloud} aria-disabled={!photo}>{t.cloudBtn}</button></div>
+          <p className={cloud.state === "done" ? "rb-cloud-answer" : "rb-error"} data-tool-output role="status">{cloud.text}</p>
+            </details>
+      </div>
+    </div>
+  );
+}
