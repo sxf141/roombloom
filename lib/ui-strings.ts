@@ -1,3 +1,4 @@
+import { toolEnglish } from './tool-english';
 // The words the site's own code writes. Page copy lives in content/*.json;
 // every other word a visitor reads (tool labels, states, errors, aria-labels,
 // the header's and footer's words) comes from here, by key.
@@ -142,7 +143,7 @@ const primary = {
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
 
-const translations: Record<string, Partial<UiStrings>> = {};
+const translations: Record<string, Partial<UiStrings>> = { en: toolEnglish };
 
 export function uiStringsFor(language: string): UiStrings {
   const code = (language || "").trim().toLowerCase();

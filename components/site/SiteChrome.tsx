@@ -21,7 +21,7 @@ type HeaderProps = {
 
 /** The header strip: brand logo, config.nav as links (aria-current on the open page), contact link. */
 export function SiteHeader({ config, strings, currentPath }: HeaderProps) {
-  const s = strings ?? uiStringsFor(config.language);
+  const s = strings ?? uiStringsFor("en");
   const [open, setOpen] = useState(false);
   const path = norm(currentPath || usePathname() || "/");
   const close = () => setOpen(false);
@@ -59,7 +59,7 @@ export function SiteHeader({ config, strings, currentPath }: HeaderProps) {
 }
 
 export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUpdated?: string | null }) {
-  const s = uiStringsFor(config.language);
+  const s = uiStringsFor("en");
   return (
     <footer className="rb-footer">
       <div className="rb-wrap rb-footer-grid">
@@ -108,7 +108,7 @@ export function SiteShell({
   children: ReactNode;
   lastUpdated?: string | null;
 }) {
-  const s = uiStringsFor(config.language);
+  const s = uiStringsFor("en");
   return (
     <>
       <PageViewEvent />
