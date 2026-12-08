@@ -396,6 +396,12 @@ export default {
     const secureUrl = httpsRedirectFor(request.url);
     const apiUrl = new URL(request.url);
     if (isApiPath(apiUrl.pathname)) return handleApi(request, env, apiUrl);
+    // Only the retired public origin moves. APIs keep their existing handler above.
+    if (env.SHIPSITE_ENVIRONMENT === "production" &&
+        apiUrl.hostname === "shipsite-site-prj-c51b3307-64c-roombloom.ksagold.workers.dev" &&
+        (request.method === "GET" || request.method === "HEAD")) {
+      return Response.redirect(`https://roomrefit.app${apiUrl.pathname}${apiUrl.search}`, 301);
+    }
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
