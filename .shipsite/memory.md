@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-07 · 全站面向访客的内容均使用英文，包括现有及新增指南、工具流程及其反馈，不限于首页和导航。 — owner's words: "我要的是全网站都是英文版的" (from dijiang:turn_6f4d6cb5f18c4bc48d88)
 - 2026-12-07 · 本站海外访客改版完成前，不开工或恢复其他事项，包括例行增长、扩页和转化优化；保留本次改版本身的构建和质检。 — owner's words: "把其它任务都停掉，优先处理我说的这个" (from dijiang:turn_8c60748f8ad54c078e40)
 - 2026-12-07 · 本站面向海外用户；规划访客语言、搜索内容和房间工具时按海外受众判断，参考站主列举的六个竞品的功能和设计。 — owner's words: "我要面向的是国外的用户，另外请参考竞对：roomrefit.com\www.roomgpt.io\interiorai.com\homedesigns.ai\decor8.ai\www.reimaginehome.ai的功能和设计" (from dijiang:turn_608fd81cda4f465b9222)
 
@@ -25,4 +26,5 @@ _(none yet)_
 - 2026-12-03 · onnxruntime-node 1.22.0 pin (override in package.json + lockfile entries for onnxruntime-node, onnxruntime-common, adm-zip) is already applied in the working copy; do not redo it. — why: onnxruntime-node 1.21.x postinstall downloads a removed CUDA v1.21.0 tarball (HTTP 404) and kills npm ci; 1.22.0 uses install-metadata instead. (from run_84b919d3-074)
 
 ## Lessons
+- 2026-12-07 · 房间工具验收要分别检查识别状态、人工清单和确认后的建议，不要把点击 Add piece 或识别结束当作方案完成。 — why: 原小图实际返回 No pieces detected；补录的家具名在清单里，非空清单显式确认后才有对应房间的建议。 (from run_19829f4a-a14)
 - 2026-12-06 · 本站访问统计复用同源 /api/_site/events，Worker 写入当前部署绑定的 D1 表 shipsite_events；以预览库新增记录核实接收。 — why: 旧处理器也返回成功却丢弃正文；浏览器网络成功或内存事件列表都不能证明入库。 (from run_2c2c871b-58d)

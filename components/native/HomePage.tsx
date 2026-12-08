@@ -20,7 +20,7 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
           <RoomTool strings={t} />
         </div>
       </section>
-      <Sections english content={content} />
+      <Sections content={content} />
       <section className="rb-section rb-closing">
         <div className="rb-container">
           <h2>{t.closingTitle}</h2>

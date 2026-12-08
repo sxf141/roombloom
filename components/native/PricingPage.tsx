@@ -18,55 +18,55 @@ type Tier = {
 const TIERS: Tier[] = [
   {
     id: "free",
-    name: "免费版",
+    name: "Free",
     period: "none",
     price: 0,
     items: [
-      "上传房间照片，在你的设备上认出主要家具",
-      "自己补上没认出的家具",
-      "写下目标和约束，比如「沙发要留着」",
-      "得到设备生成的基础摆放清单",
-      "次数不限，不花钱",
+      "Identify major furniture from a photo on your device",
+      "Add pieces the detector missed",
+      "Choose a goal and constraints, such as keeping your sofa",
+      "Get a basic layout checklist on your device",
+      "Update your checklist after measuring",
     ],
   },
   {
     id: "pro",
-    name: "专业版",
+    name: "Pro",
     period: "month",
     price: 6.99,
     popular: true,
     items: [
-      "每月 60 次云端读图分析",
-      "每个房间得到保留、挪动、量尺、添置四张清单",
-      "填回尺寸后再分析一次，清单随之更新",
-      "每件建议添置的物品给出尺寸范围",
-      "零成本就能做的改善建议",
+      "60 cloud photo analyses per month",
+      "Keep, move, measure and add lists for each room",
+      "Run another analysis after entering measurements",
+      "Size ranges for suggested additions",
+      "No-cost improvements using what you own",
     ],
   },
   {
     id: "pro-annual",
-    name: "专业版",
+    name: "Pro",
     period: "year",
     price: 69,
     items: [
-      "包含按月付的全部专业版权益",
-      "每月额度与按月付相同，按月刷新，不预扣",
-      "价格一次锁定 12 个月，不随调价上涨",
-      "取消后照常用到已付年份结束",
-      "一次付一年，相当于两个月免费",
+      "All the features of Pro monthly",
+      "Same monthly allowance, refreshed each month",
+      "Price fixed for the paid year",
+      "Cancel and keep access until the paid year ends",
+      "Save about two months’ fees by paying annually",
     ],
   },
 ];
 
 const COMPARE: { feature: string; free: string; pro: string }[] = [
-  { feature: "价格", free: "$0", pro: "$6.99/月，或 $69/年（每月 $5.75）" },
-  { feature: "认出家具", free: "你的设备，主要家具", pro: "云端读图，整间房" },
-  { feature: "清单", free: "基础摆放清单", pro: "保留、挪动、量尺、添置，四张" },
-  { feature: "每月次数", free: "不限", pro: "60 次分析" },
-  { feature: "填回尺寸后重算", free: "可以", pro: "可以，再分析一次" },
-  { feature: "添置物品尺寸范围", free: "品类与尺寸范围", pro: "每件给出尺寸范围" },
-  { feature: "零成本改善", free: "—", pro: "有" },
-  { feature: "登录", free: "不用", pro: "要" },
+  { feature: "Price", free: "$0", pro: "$6.99/month or $69/year ($5.75/month)" },
+  { feature: "Furniture recognition", free: "Major pieces, on your device", pro: "Whole-room cloud review" },
+  { feature: "Checklists", free: "Basic layout advice", pro: "Keep, move, measure and add" },
+  { feature: "Monthly cloud analyses", free: "Not included", pro: "60 analyses" },
+  { feature: "Update after measuring", free: "Yes", pro: "Yes, with another analysis" },
+  { feature: "Suggested sizes", free: "Categories and size ranges", pro: "Range for each item" },
+  { feature: "No-cost improvements", free: "—", pro: "Yes" },
+  { feature: "Account needed", free: "No", pro: "Yes" },
 ];
 
 function usd(n: number) {
@@ -113,7 +113,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
           <h2 id="rb-compare-h">{t.pricingCompareTitle}</h2>
           <div className="rb-table-wrap">
             <table className="rb-table rb-compare-table">
-              <thead><tr><th scope="col">{t.pricingCompareFeature}</th><th scope="col">免费版</th><th scope="col">专业版</th></tr></thead>
+              <thead><tr><th scope="col">{t.pricingCompareFeature}</th><th scope="col">Free</th><th scope="col">Pro (coming soon)</th></tr></thead>
               <tbody>
                 {COMPARE.map((r) => (
                   <tr key={r.feature}><th scope="row">{r.feature}</th><td>{r.free}</td><td>{r.pro}</td></tr>

@@ -7,7 +7,7 @@ import room from "../../lib/example-room.json";
 type S = PageContent["sections"][number];
 
 /** Renders content.<page>.sections in the array's order, each by its own shape. */
-export function Sections({ content, narrow = false, english = false }: { content: PageContent; narrow?: boolean; english?: boolean }) {
+export function Sections({ content, narrow = false }: { content: PageContent; narrow?: boolean }) {
   const faq = content.faq ?? [];
   return (
     <div className={narrow ? "rb-reading" : undefined}>
@@ -17,7 +17,7 @@ export function Sections({ content, narrow = false, english = false }: { content
         const table = (s as { table?: { columns?: string[]; caption?: string; rows?: { cells?: string[] }[] } }).table;
         const image = (s as { image?: { src?: string; alt?: string } | string }).image;
         const img = typeof image === "string" ? { src: image, alt: s.title } : image;
-        const text = (v: string | { title?: string; body?: string; text?: string }) => typeof v === "string" ? v : `${v.title ? v.title + "：" : ""}${v.body ?? v.text ?? ""}`;
+        const text = (v: string | { title?: string; body?: string; text?: string }) => typeof v === "string" ? v : `${v.title ? v.title + ": " : ""}${v.body ?? v.text ?? ""}`;
         const copy = (v: string) => <Copy text={v} />;
         return (
           <section key={s.id || i} id={s.id} className={"rb-section rb-container" + (i % 2 ? " rb-tone" : "")}>
@@ -27,7 +27,7 @@ export function Sections({ content, narrow = false, english = false }: { content
                   <h2>{s.title}</h2>
                   {s.body ? <p>{copy(s.body)}</p> : null}
                 </div>
-                <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><a href="#rb-example-credit">{english ? "Photo source and licence" : "查看这张示例照片的来源与许可"}</a></figcaption>}</figure>
+                <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><a href="#rb-example-credit">Photo source and licence</a></figcaption>}</figure>
               </div>
             ) : (
               <>
@@ -48,7 +48,7 @@ export function Sections({ content, narrow = false, english = false }: { content
       })}
       {faq.length ? (
         <section className="rb-section rb-container rb-faq" id="faq">
-          <h2>{english ? "Frequently asked questions" : "常见问题"}</h2>
+          <h2>Frequently asked questions</h2>
           {faq.map((f, i) => (<details key={i}><summary>{f.question}</summary><p><Copy text={f.answer} /></p></details>))}
         </section>
       ) : null}
