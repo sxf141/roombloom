@@ -1,5 +1,6 @@
 "use client";
 // 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
+import ArrangementComparison from "./ArrangementComparison";
 import LayoutExample from "./LayoutExample";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -37,6 +38,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const exportRef = useRef<HTMLTextAreaElement>(null);
 
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [sampleInventory, setSampleInventory] = useState(false);
   const [drag, setDrag] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [phaseMsg, setPhaseMsg] = useState("");
@@ -90,12 +92,13 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       const res = await fetch(exampleRoom.src);
       if (!res.ok) throw new Error("example unavailable");
       const blob = await res.blob();
-      await onFile(new File([blob], "boho-living-room.jpg", { type: "image/jpeg" }));
+      await onFile(new File([blob], "boho-living-room.jpg", { type: "image/jpeg" }), true);
     } catch { setPhase("error"); setPhaseMsg("The example photo could not be opened. Try again or choose your own photo."); }
   }
 
   function loadExampleAdvice() {
     editList(exampleRoom.furniture.join("\n"));
+    setSampleInventory(true);
     setRoom("living");
     setGoal("space");
     setConstraint("none");
@@ -144,8 +147,9 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     setFurnitureText(value); setPhase("manual"); setPhaseMsg("Using your manual furniture list.");
   }
 
-  async function onFile(file: File | undefined | null) {
+  async function onFile(file: File | undefined | null, sample = false) {
     if (!file) return;
+    setSampleInventory(sample);
     const id = ++request.current;
     detection.current?.abort();
     setConfirmed(false); setFurnitureText(""); setAddText(""); setMeasures({});
@@ -200,7 +204,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     if (!photo && !itemNames.length) { fileRef.current?.click(); return; }
     if (!itemNames.length) { document.getElementById("rb-furniture")?.focus(); return; }
     setConfirmed(true); setMeasures({}); setExportBox(null);
-    document.getElementById("rb-advice")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    requestAnimationFrame(() => document.getElementById("rb-arrangements")?.focus());
     event("generate", { room, goal, constraint, n: itemNames.length });
   }
 
@@ -342,7 +346,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 <p data-tool-output>{phaseMsg}</p>
               </div>
             ) : phaseMsg ? <p className={phase === "error" ? "rb-error" : "rb-status"} role="status" data-tool-output>{phaseMsg}</p> : null}
-            {photo ? <span className="rb-links">{phase === "error" && <button type="button" className="rb-link" onClick={() => onFile(photo.file)}>{t.detectRetry}</button>}<button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
+            {photo ? <span className="rb-links">{phase === "error" && <button type="button" className="rb-link" onClick={() => onFile(photo.file, sampleInventory)}>{t.detectRetry}</button>}<button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
 
             {dets.length ? (
               <ul className="rb-detected" aria-label={t.furnitureLabel}>
@@ -420,6 +424,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             </div>
           </div>
 
+          {lists && <ArrangementComparison names={displayNames} advice={lists} goal={goal} constraint={constraint} values={numeric} sample={sampleInventory} />}
           <div className="rb-folder" data-state={lists ? "success" : "empty"}>
               <div className="rb-two-lists rb-lists-km">
                 <div data-tool-output className="rb-tile rb-tile-keep">
