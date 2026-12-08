@@ -75,11 +75,10 @@ html{scroll-behavior:smooth}
 .rb-photo-wrap{position:relative}
 .rb-photo-acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .rb-status{font-size:15px;line-height:1.5;margin:0;min-height:0}
-.rb-progress{height:8px;background:#E6E4DA;border-radius:4px;overflow:hidden;margin:6px 0}
-.rb-bar{height:100%;background:#1F5A46;width:0;transition:width .4s}
-.rb-bar[data-on="true"]{animation:rb-fill 1.6s ease-in-out infinite}
-@keyframes rb-fill{0%{width:8%}55%{width:70%}100%{width:92%}}
-@media (prefers-reduced-motion:reduce){.rb-bar[data-on="true"]{animation:none;width:60%}}
+.rb-progress{margin:6px 0}
+.rb-bar{height:8px;border-radius:4px;overflow:hidden;background:#E6E4DA}
+.rb-bar span{display:block;height:100%;background:#1F5A46;transition:width .4s}
+.rb-progress p{margin:6px 0}
 .rb-error{font-size:15px;line-height:1.5;margin:0;padding:10px 12px;background:#FBEDEA;color:#8A2B1F;border-radius:8px}
 .rb-field{display:grid;gap:6px}
 .rb-label{font-size:14px;font-weight:600;color:#1D2A24}
@@ -378,3 +377,7 @@ html{scroll-behavior:smooth}
 @media(max-width:900px){.rb-layout-example{margin:16px 0}}
 
 button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-drop:focus-visible{outline:3px solid #1f5a46;outline-offset:4px}
+
+.rb-arrangements{grid-column:1/-1;background:#fffdf5;border:1px solid #7b8078;border-top:4px solid #e4b518;padding:clamp(14px,2vw,24px);margin-block:14px;overflow-wrap:anywhere;scroll-margin-top:5rem}
+.rb-arrangements h3,.rb-arrangements h4{margin:0 0 .45em}.rb-arrangements p{margin:.45em 0;max-width:76ch}.rb-arrangements article{margin-top:1rem}.rb-arrangements dl{display:grid;gap:.4rem;margin:0}.rb-arrangements dl div{display:grid;grid-template-columns:minmax(8em,auto) 1fr;gap:1em;padding-block:.45em;border-top:1px solid #d9dbcd}.rb-arrangements dt{font-weight:700}.rb-arrangements dd{margin:0}.rb-arrangements .rb-layout-switch{flex-wrap:wrap}.rb-layout-switch button[aria-pressed=true]{background:#f5f2de;color:#20392c;box-shadow:inset 0 -3px #285440}
+@media(max-width:600px){.rb-arrangements dl div{grid-template-columns:1fr;gap:.2em}.rb-arrangements .rb-layout-switch button{flex:1;padding-inline:8px}}
