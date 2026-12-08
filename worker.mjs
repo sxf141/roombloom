@@ -224,9 +224,20 @@ async function handleApi(request, env, url) {
     let event;
     try { event = JSON.parse(text + decoder.decode()); } catch { return json({ error: 'invalid_event' }, 400); }
     const pages = ['/', '/pricing/', '/privacy/', '/terms/', '/refund/', '/contact/'];
-    if (event?.name !== 'page_view' || typeof event.path !== 'string' || typeof event.props?.entrance !== 'boolean') return json({ error: 'unsupported_event' }, 422);
+    if (typeof event?.path !== 'string') return json({ error: 'unknown_page' }, 422);
     const path = event.path.endsWith('/') ? event.path : event.path + '/';
     if (!pages.includes(path)) return json({ error: 'unknown_page' }, 422);
+    let name, props, eventId;
+    if (event.name === 'page_view' && typeof event.props?.entrance === 'boolean') {
+      name = 'page_view'; props = { entrance: event.props.entrance }; eventId = id('evt_');
+    } else if (['tool_start', 'result'].includes(event.name) && ['/', '/contact/'].includes(path)) {
+      const attempt = event.props?.attempt_id;
+      if (typeof attempt !== 'string' || !/^[0-9a-f]{16}$/.test(attempt)) return json({ error: 'invalid_attempt' }, 422);
+      const test = event.props.test === true || request.headers.has('x-shipsite-qa-visit') || /HeadlessChrome|Playwright/i.test(request.headers.get('user-agent') || '');
+      if ((test && mode !== 'preview') || request.headers.get('dnt') === '1' || request.headers.get('sec-gpc') === '1') return json({ ok: true });
+      name = event.name === 'tool_start' ? 'task_start' : 'task_complete';
+      props = { attempt_id: attempt }; eventId = 'evt_' + hex(await sha256(`${name}:${attempt}`)).slice(0, 16);
+    } else return json({ error: 'unsupported_event' }, 422);
     const now = Date.now(), minute = Math.floor(now / 60000);
     const source = (mode === 'preview' && request.headers.get('x-shipsite-qa-visit')) || ip;
     const visitor = hex(await sha256(`${minute}:${source}`));
@@ -238,7 +249,7 @@ async function handleApi(request, env, url) {
       if (counter.results[0].hits > 60) return json({ error: 'rate_limited' }, 429);
       await db.batch([
         db.prepare('DELETE FROM shipsite_events WHERE occurred_at < ?').bind(new Date(now - 90 * 86400000).toISOString()),
-        db.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?, 'page_view', ?, ?, ?, '')").bind(id('evt_'), path, JSON.stringify({ entrance: event.props.entrance }), new Date(now).toISOString()),
+        db.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?, ?, ?, ?, ?, '') ON CONFLICT(id) DO NOTHING").bind(eventId, name, path, JSON.stringify(props), new Date(now).toISOString()),
       ]);
       return json({ ok: true });
     }

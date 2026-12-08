@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ExampleCredit } from "./ExampleCredit";
 import exampleRoom from "../../lib/example-room.json";
+import { reportRoomMilestone } from "../../lib/room-metrics";
 import { detectFurniture } from "../../lib/detect";
 import {
   adviceLists,
@@ -37,7 +38,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const exportRef = useRef<HTMLTextAreaElement>(null);
 
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [photo, setPhoto] = useState<{ file: File; url: string; sample: boolean } | null>(null);
   const [sampleInventory, setSampleInventory] = useState(false);
   const [drag, setDrag] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -65,6 +66,15 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
     } catch { /* sendBeacon unavailable: fall through to fetch */ }
     fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+  }
+
+  const attempt = useRef<{ id: string; complete: boolean } | null>(null);
+  const example = useRef(false);
+  function startAttempt() {
+    if (example.current || attempt.current) return;
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+    attempt.current = { id, complete: false };
+    reportRoomMilestone("tool_start", id);
   }
 
   // one job at a time: reported as tool_job at the visitor's first action after the result or the failure
@@ -97,6 +107,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }
 
   function loadExampleAdvice() {
+    example.current = true;
     editList(exampleRoom.furniture.join("\n"));
     setSampleInventory(true);
     setRoom("living");
@@ -114,6 +125,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     let active = true;
     img.onload = () => {
       if (!active) return;
+      if (!photo.sample && img.naturalWidth && img.naturalHeight) startAttempt();
       const ratio = Math.min(1, 640 / img.width);
       c.width = Math.round(img.width * ratio);
       c.height = Math.round(img.height * ratio);
@@ -142,6 +154,8 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   useEffect(() => () => { ++request.current; detection.current?.abort(); }, []);
   const [confirmed, setConfirmed] = useState(false);
   function editList(value: string) {
+    if (!parseFurniture(value).length) example.current = false;
+    else startAttempt();
     request.current++; detection.current?.abort();
     setConfirmed(false); setExportBox(null); setExportStatus(""); setMeasures({});
     setFurnitureText(value); setPhase("manual"); setPhaseMsg("Using your manual furniture list.");
@@ -149,6 +163,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
 
   async function onFile(file: File | undefined | null, sample = false) {
     if (!file) return;
+    example.current = sample;
     setSampleInventory(sample);
     const id = ++request.current;
     detection.current?.abort();
@@ -163,7 +178,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     }
     beginJob("browser");
     const url = URL.createObjectURL(file);
-    setPhoto({ file, url });
+    setPhoto({ file, url, sample });
     setPhase("model"); setPhaseMsg(t.modelLoading);
     try {
       const controller = new AbortController();
@@ -205,13 +220,19 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     if (!itemNames.length) { document.getElementById("rb-furniture")?.focus(); return; }
     setConfirmed(true); setMeasures({}); setExportBox(null);
     requestAnimationFrame(() => document.getElementById("rb-arrangements")?.focus());
-    event("generate", { room, goal, constraint, n: itemNames.length });
   }
 
   // the four lists follow the confirmed checklist live: edit a name, a goal or a constraint and they update
   const lists = useMemo(() => (confirmed && itemNames.length ? adviceLists(itemNames, room, goal, constraint) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [confirmed, furnitureText, room, goal, constraint]);
+  useEffect(() => {
+    const current = attempt.current;
+    if (!example.current && current && !current.complete && lists && (lists.keep.length || lists.move.length)) {
+      current.complete = true;
+      reportRoomMilestone("result", current.id);
+    }
+  }, [lists]);
   const numeric = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
   const notes = lists ? measureNotes(lists.measure, numeric) : [];
   const exportValue = exportBox ?? (lists ? exportText(itemNames, room, goal, constraint, numeric) : "");
@@ -346,7 +367,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 <p data-tool-output>{phaseMsg}</p>
               </div>
             ) : phaseMsg ? <p className={phase === "error" ? "rb-error" : "rb-status"} role="status" data-tool-output>{phaseMsg}</p> : null}
-            {photo ? <span className="rb-links">{phase === "error" && <button type="button" className="rb-link" onClick={() => onFile(photo.file, sampleInventory)}>{t.detectRetry}</button>}<button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
+            {photo ? <span className="rb-links">{phase === "error" && <button type="button" className="rb-link" onClick={() => onFile(photo.file, photo.sample)}>{t.detectRetry}</button>}<button type="button" className="rb-link" onClick={() => fileRef.current?.click()}>{t.uploadReplace}</button></span> : null}
 
             {dets.length ? (
               <ul className="rb-detected" aria-label={t.furnitureLabel}>
@@ -358,6 +379,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                         <input type="checkbox" data-furniture-item checked={on} onChange={(e) => {
                           const lines = furnitureText.split("\n").map((x) => x.trim()).filter(Boolean);
                           const next = e.target.checked ? [...lines, d.name] : lines.filter((x) => x !== d.name);
+                          if (photo?.sample) example.current = true;
                           editList(next.join("\n"));
                         }} />
                         <span>{d.name}{d.count && d.count > 1 ? ` ×${d.count}` : ""}</span>
