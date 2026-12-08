@@ -1,7 +1,7 @@
 "use client";
 // 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
 import { CHRISTMAS_GOALS, type ChristmasGoal } from "../../lib/christmas-layout";
-import ArrangementComparison, {layoutTrials} from "./ArrangementComparison";
+import ArrangementComparison, {layoutTrials, activeChristmasGoal} from "./ArrangementComparison";
 import LayoutExample from "./LayoutExample";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -240,11 +240,12 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }, [lists]);
   const numeric = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
   const notes = lists ? measureNotes(lists.measure, numeric) : [];
-  const trials = lists ? layoutTrials(displayNames,lists,goal,constraint,christmas) : null;
-  const goalLabel = christmas ? CHRISTMAS_GOALS[christmas] : GOAL_NAMES[goal];
+  const activeChristmas = activeChristmasGoal(displayNames, christmas);
+  const trials = lists ? layoutTrials(displayNames,lists,goal,constraint,activeChristmas) : null;
+  const goalLabel = activeChristmas ? CHRISTMAS_GOALS[activeChristmas] : GOAL_NAMES[goal];
   const trial = trials?.mover ? trials.plans[trialIndex] : null;
   const trialText = trial && trials ? [sampleInventory ? 'Sample inventory' : 'Confirmed inventory', `${ROOM_NAMES[room]} · ${goalLabel}`, displayNames.join(', '),`Arrangement ${trialIndex ? 'B' : 'A'} · ${trial[0]}`,`Stays in place: ${trials.fixed.map(p=>p.name).join(', ') || 'No other pieces confirmed.'}`, `Move to test: ${trial[1]}`, `Measure: ${trial[2]}`, `Tradeoff: ${trial[3]}`].join('\n') : '';
-  const exportValue = exportBox ?? (lists ? [trialText,christmas && trial ? lists.measure.filter(r=>numeric[r.id] !== undefined).map(r=>`${r.what}: ${numeric[r.id]} cm`).join('\n') : exportText(itemNames, room, goal, constraint, numeric)].filter(Boolean).join('\n\n') : '');
+  const exportValue = exportBox ?? (lists ? [trialText, exportText(itemNames, room, goal, constraint, numeric)].filter(Boolean).join('\n\n') : '');
 
   function copy() {
     if (!exportValue) return;
@@ -459,7 +460,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             </div>
           </div>
 
-          {lists && trials && <ArrangementComparison christmas={christmas} trials={trials} index={trialIndex} onSelect={selectTrial} names={displayNames} advice={lists} goal={goal} constraint={constraint} values={numeric} sample={sampleInventory} />}
+          {lists && trials && <ArrangementComparison christmas={activeChristmas} trials={trials} index={trialIndex} onSelect={selectTrial} names={displayNames} advice={lists} goal={goal} constraint={constraint} values={numeric} sample={sampleInventory} />}
           <div className="rb-folder" data-state={lists ? "success" : "empty"}>
               <div className="rb-two-lists rb-lists-km">
                 <div data-tool-output className="rb-tile rb-tile-keep">

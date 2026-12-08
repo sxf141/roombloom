@@ -1819,6 +1819,7 @@
   },
   "analyticsTags": {
     "ga4": "G-ZPPXN6YYKM",
+    "clarity": "zq23g2iwf1",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "roomrefit.app"

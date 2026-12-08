@@ -1,8 +1,14 @@
 import { christmasTrials, CHRISTMAS_GOALS, type ChristmasGoal } from '../../lib/christmas-layout';
 import { GOAL_NAMES, categoryOf, parseFurniture, type Goal, type Constraint, type Advice } from '../../lib/room-engine';
 
+/** Christmas trials run when the goal is a christmas task, or a tree goal whose list actually carries a tree piece. */
+export function activeChristmasGoal(names:string[], christmas:ChristmasGoal|null):ChristmasGoal|null {
+  if (!christmas) return null;
+  if (christmas !== 'tree' || names.some(n => /\btree\b/i.test(n))) return christmas;
+  return null;
+}
 export function layoutTrials(names:string[], advice:Advice, goal:Goal, constraint:Constraint, christmas:ChristmasGoal|null) {
-  if (christmas) return christmasTrials(names, christmas, constraint);
+  if (christmas && activeChristmasGoal(names, christmas)) return christmasTrials(names, christmas, constraint);
   const pieces = names.map(name => { const key = parseFurniture(name)[0] ?? name; return { name, key, category:categoryOf(key) }; });
   const priority = goal === 'desk' ? ['table','chair','lamp'] : goal === 'light' ? ['plant','storage','sofa','chair'] : ['table','chair','plant','lamp','rug'];
   const rank = (c:string) => priority.includes(c) ? priority.indexOf(c) : priority.length;
