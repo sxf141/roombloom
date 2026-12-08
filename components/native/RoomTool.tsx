@@ -1,6 +1,7 @@
 "use client";
 // 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
-import ArrangementComparison from "./ArrangementComparison";
+import { CHRISTMAS_GOALS, type ChristmasGoal } from "../../lib/christmas-layout";
+import ArrangementComparison, {layoutTrials} from "./ArrangementComparison";
 import LayoutExample from "./LayoutExample";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -48,6 +49,9 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const [added, setAdded] = useState<string[]>([]);
   const [addText, setAddText] = useState("");
   const [room, setRoom] = useState<Room>("living");
+  const [christmas,setChristmas] = useState<ChristmasGoal|null>('tree');
+  const [trialIndex,setTrialIndex] = useState(0);
+  function selectTrial(i:number) { setTrialIndex(i); setExportBox(null); setExportStatus(''); }
   const [goal, setGoal] = useState<Goal>("space");
   const [constraint, setConstraint] = useState<Constraint>("none");
   const [measures, setMeasures] = useState<Record<string, string>>({});
@@ -154,6 +158,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   useEffect(() => () => { ++request.current; detection.current?.abort(); }, []);
   const [confirmed, setConfirmed] = useState(false);
   function editList(value: string) {
+    setTrialIndex(0);
     if (!parseFurniture(value).length) example.current = false;
     else startAttempt();
     request.current++; detection.current?.abort();
@@ -235,7 +240,11 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }, [lists]);
   const numeric = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
   const notes = lists ? measureNotes(lists.measure, numeric) : [];
-  const exportValue = exportBox ?? (lists ? exportText(itemNames, room, goal, constraint, numeric) : "");
+  const trials = lists ? layoutTrials(displayNames,lists,goal,constraint,christmas) : null;
+  const goalLabel = christmas ? CHRISTMAS_GOALS[christmas] : GOAL_NAMES[goal];
+  const trial = trials?.mover ? trials.plans[trialIndex] : null;
+  const trialText = trial && trials ? [sampleInventory ? 'Sample inventory' : 'Confirmed inventory', `${ROOM_NAMES[room]} · ${goalLabel}`, displayNames.join(', '),`Arrangement ${trialIndex ? 'B' : 'A'} · ${trial[0]}`,`Stays in place: ${trials.fixed.map(p=>p.name).join(', ') || 'No other pieces confirmed.'}`, `Move to test: ${trial[1]}`, `Measure: ${trial[2]}`, `Tradeoff: ${trial[3]}`].join('\n') : '';
+  const exportValue = exportBox ?? (lists ? [trialText,christmas && trial ? lists.measure.filter(r=>numeric[r.id] !== undefined).map(r=>`${r.what}: ${numeric[r.id]} cm`).join('\n') : exportText(itemNames, room, goal, constraint, numeric)].filter(Boolean).join('\n\n') : '');
 
   function copy() {
     if (!exportValue) return;
@@ -339,6 +348,13 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     <div className={"rb-tool" + (!photo ? " rb-awaiting-photo" : "")} id="rb-tool" data-instrument ref={rootRef}>
       <div className="rb-tool-grid">
         <div className="rb-col rb-col-left">
+          <div className="rb-season-goal">
+            <label className="rb-field"><span className="rb-label">{t.goalLabel}</span>
+              <select value={christmas ?? goal} data-tool-input="goal" onChange={(e) => {const v=e.target.value; setChristmas(v in CHRISTMAS_GOALS ? v as ChristmasGoal : null); setGoal(v in CHRISTMAS_GOALS ? 'space' : v as Goal); selectTrial(0);}}>
+                <optgroup label="Christmas planning">{Object.entries(CHRISTMAS_GOALS).map(([v,label])=><option key={v} value={v}>{label}</option>)}</optgroup><optgroup label="Everyday layouts">
+                <option value="space">{GOAL_NAMES.space}</option><option value="light">{GOAL_NAMES.light}</option><option value="desk">{GOAL_NAMES.desk}</option></optgroup>
+              </select></label>
+          </div>
           <section data-capability="detect-furniture" data-operation="tool-spec" data-state={detectState} className="rb-spec" aria-label={t.detectTitle}>
             <input ref={fileRef} tabIndex={-1} id="rb-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label={t.uploadChoose} className="rb-file" data-tool-input="photo"
               onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void onFile(file); }} />
@@ -396,7 +412,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         {/* 2. The goal, the start, and the lists that answer it */}
         <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
           <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
-          <p className="rb-status rb-advice-sum" role="status" data-tool-output>{lists ? fm(t.adviceReady, { room: ROOM_NAMES[room], goal: GOAL_NAMES[goal] }) : itemNames.length ? "Review your furniture, then confirm to create your plan." : !photo ? "Choose a room photo to start your checklist." : "Enter your furniture below or review the pieces found in your photo."}</p>
+          <p className="rb-status rb-advice-sum" role="status" data-tool-output>{lists ? fm(t.adviceReady, { room: ROOM_NAMES[room], goal: goalLabel }) : itemNames.length ? "Review your furniture, then confirm to create your plan." : !photo ? "Choose a room photo to start your checklist." : "Enter your furniture below or review the pieces found in your photo."}</p>
           <div className="rb-example">
             <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
             <ExampleCredit checklist />
@@ -406,10 +422,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
               <select value={room} data-tool-input="rtroom" onChange={(e) => setRoom(e.target.value as Room)}>
                 <option value="living">{ROOM_NAMES.living}</option><option value="bedroom">{ROOM_NAMES.bedroom}</option><option value="study">{ROOM_NAMES.study}</option><option value="studio">{ROOM_NAMES.studio}</option>
               </select></label>
-            <label className="rb-field"><span className="rb-label">{t.goalLabel}</span>
-              <select value={goal} data-tool-input="goal" onChange={(e) => setGoal(e.target.value as Goal)}>
-                <option value="space">{GOAL_NAMES.space}</option><option value="light">{GOAL_NAMES.light}</option><option value="desk">{GOAL_NAMES.desk}</option>
-              </select></label>
+
             <label className="rb-field"><span className="rb-label">{t.constraintLabel}</span>
               <select value={constraint} data-tool-input="constraint" onChange={(e) => setConstraint(e.target.value as Constraint)}>
                 <option value="none">{CONSTRAINT_NAMES.none}</option><option value="rental">{CONSTRAINT_NAMES.rental}</option><option value="buynothing">{CONSTRAINT_NAMES.buynothing}</option>
@@ -446,7 +459,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             </div>
           </div>
 
-          {lists && <ArrangementComparison names={displayNames} advice={lists} goal={goal} constraint={constraint} values={numeric} sample={sampleInventory} />}
+          {lists && trials && <ArrangementComparison christmas={christmas} trials={trials} index={trialIndex} onSelect={selectTrial} names={displayNames} advice={lists} goal={goal} constraint={constraint} values={numeric} sample={sampleInventory} />}
           <div className="rb-folder" data-state={lists ? "success" : "empty"}>
               <div className="rb-two-lists rb-lists-km">
                 <div data-tool-output className="rb-tile rb-tile-keep">

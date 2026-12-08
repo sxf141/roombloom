@@ -381,3 +381,25 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .rb-arrangements{grid-column:1/-1;background:#fffdf5;border:1px solid #7b8078;border-top:4px solid #e4b518;padding:clamp(14px,2vw,24px);margin-block:14px;overflow-wrap:anywhere;scroll-margin-top:5rem}
 .rb-arrangements h3,.rb-arrangements h4{margin:0 0 .45em}.rb-arrangements p{margin:.45em 0;max-width:76ch}.rb-arrangements article{margin-top:1rem}.rb-arrangements dl{display:grid;gap:.4rem;margin:0}.rb-arrangements dl div{display:grid;grid-template-columns:minmax(8em,auto) 1fr;gap:1em;padding-block:.45em;border-top:1px solid #d9dbcd}.rb-arrangements dt{font-weight:700}.rb-arrangements dd{margin:0}.rb-arrangements .rb-layout-switch{flex-wrap:wrap}.rb-layout-switch button[aria-pressed=true]{background:#f5f2de;color:#20392c;box-shadow:inset 0 -3px #285440}
 @media(max-width:600px){.rb-arrangements dl div{grid-template-columns:1fr;gap:.2em}.rb-arrangements .rb-layout-switch button{flex:1;padding-inline:8px}}
+
+/* The Christmas field guide: pine ink, cranberry binding and warm paper. */
+.rb-season-band{display:flex;align-items:center;justify-content:center;gap:9px;background:#173f34;color:#fff8e8;padding:3px 12px;font:700 11px/18px system-ui;letter-spacing:.15em;text-transform:uppercase;border-bottom:2px solid #ccb270}
+.rb-header{background:#fffaf0;border-bottom-color:#a69268}
+.rb-first{background-color:#f4ecda;background-image:linear-gradient(120deg,#edf2e9,#faf3e5 75%);border-top:0}
+.rb-first .rb-intro h1,.rb-page-head h1,main h2{color:#193f35;text-wrap:balance}
+.rb-first .rb-drop{background:#fffdf6;border-color:#37624d}.rb-first .rb-drop:hover{background:#f3f7ee}
+.rb-layout-example{border-top:4px solid #883245;background:#fffcf4}
+.rb-footer{border-top:5px solid #883245}
+.rb-items li+li{margin-top:.5em}
+@media(min-width:901px){.rb-awaiting-photo .rb-drop{min-height:145px}.rb-awaiting-photo .rb-layout-example{margin:0}}
+@media(max-width:600px){.rb-compare-table tbody tr{display:grid;grid-template-columns:1fr 1fr}.rb-compare-table tbody th{grid-column:1/-1;background:#e8ede3}.rb-compare-table thead tr{display:grid;grid-template-columns:1fr 1fr}.rb-compare-table thead th:first-child{grid-column:1/-1}.rb-compare-table :is(th,td){width:auto!important}}
+.rb-season-goal{background:#f3f6ed;border-left:4px solid #873744;padding:10px 14px;margin-bottom:12px}.rb-season-goal select{width:100%;min-height:44px;font:inherit;color:#193f35;background:#fffef8;border:1px solid #637668;border-radius:4px;padding:5px 9px}
+/* Before a photo is selected, keep the illustrated example in its own cell.
+   The three-column workspace grid applies only once a photo is present. */
+@media(min-width:901px){
+  .rb-awaiting-photo .rb-tool-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .rb-awaiting-photo .rb-tool-grid > .rb-col-left{grid-area:1 / 1}
+  .rb-awaiting-photo .rb-tool-grid > .rb-layout-example{grid-area:1 / 2}
+  .rb-awaiting-photo .rb-tool-grid > .rb-advice{display:block;grid-area:2 / 1 / auto / -1}
+  .rb-awaiting-photo .rb-tool-grid > .rb-col-right,.rb-awaiting-photo .rb-tool-grid > .rb-cloud{grid-column:1/-1;grid-row:auto}
+}

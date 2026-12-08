@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { christmasTrials, CHRISTMAS_GOALS, type ChristmasGoal } from '../../lib/christmas-layout';
 import { GOAL_NAMES, categoryOf, parseFurniture, type Goal, type Constraint, type Advice } from '../../lib/room-engine';
 
-export default function ArrangementComparison({names, advice, goal, constraint, values, sample}:{names:string[]; advice:Advice; goal:Goal; constraint:Constraint; values:Record<string,number>; sample:boolean}) {
-  const [index,setIndex] = useState(0);
+export function layoutTrials(names:string[], advice:Advice, goal:Goal, constraint:Constraint, christmas:ChristmasGoal|null) {
+  if (christmas) return christmasTrials(names, christmas, constraint);
   const pieces = names.map(name => { const key = parseFurniture(name)[0] ?? name; return { name, key, category:categoryOf(key) }; });
   const priority = goal === 'desk' ? ['table','chair','lamp'] : goal === 'light' ? ['plant','storage','sofa','chair'] : ['table','chair','plant','lamp','rug'];
   const rank = (c:string) => priority.includes(c) ? priority.indexOf(c) : priority.length;
@@ -13,7 +13,6 @@ export default function ArrangementComparison({names, advice, goal, constraint, 
   const anchor = anchorOrder.map(category => fixed.find(p => p.category === category)).find(Boolean);
   const m = mover?.name;
   const side = anchor ? `beside ${anchor.name}` : 'where you use it most';
-  const rows = advice.measure.filter(r=>values[r.id] !== undefined);
   const plans = goal === 'light' ? [
     ['Leave the light path open',`Mark a spot for ${m} away from the strongest daylight, toward a room edge.`, `Check the width of that spot against ${m}. Compare the light beyond it at the same time of day.`, `Light can travel farther, but ${m} may be in shade.`],
     ['Use the brighter side',`Try ${m} to one side of the brightest spot rather than directly in front of it.`,`Measure the free width there. Check for glare or shade where you use ${m}.`,`${m} gets more light but may cast a shadow farther into the room.`]
@@ -24,12 +23,17 @@ export default function ArrangementComparison({names, advice, goal, constraint, 
     ['Clear the middle',`Mark the footprint of ${m} along a free room edge, outside your usual walking line.`,`Measure the narrowest gap past ${m} on the route through the middle.`,`A direct route takes priority; ${m} may be farther from where you use it.`],
     ['Group by use',`Mark a spot for ${m} ${side}. Route foot traffic around the outside of this activity area instead.`,`Measure the smallest outside gap with ${m} in the proposed spot.`,`${m} stays close at hand, but walking around it may mean a longer route.`]
   ];
+  return {plans,mover,fixed};
+}
+export default function ArrangementComparison({names, advice, goal, constraint, values, sample, christmas, trials, index, onSelect}:{names:string[]; advice:Advice; goal:Goal; constraint:Constraint; values:Record<string,number>; sample:boolean; christmas:ChristmasGoal|null; trials:ReturnType<typeof layoutTrials>; index:number; onSelect:(i:number)=>void}) {
+  const {plans,mover,fixed}=trials;
+  const rows = advice.measure.filter(r=>values[r.id] !== undefined);
   const [title,move,measure,trade] = plans[index];
   return <section id="rb-arrangements" className="rb-arrangements" aria-labelledby="rb-arr-title" tabIndex={-1}>
-    <p className="rb-label">{sample ? 'Sample inventory' : 'Confirmed inventory'} · {GOAL_NAMES[goal]}</p><h3 id="rb-arr-title">Compare two arrangements</h3>
+    <p className="rb-label">{sample ? 'Sample inventory' : 'Confirmed inventory'} · {christmas ? CHRISTMAS_GOALS[christmas] : GOAL_NAMES[goal]}</p><h3 id="rb-arr-title">Compare two arrangements</h3>
     <p>Placement trials, not a scaled floor plan or an AI rendering. {constraint==='rental' ? 'Keep mounted pieces fixed; test only freestanding moves.' : constraint==='buynothing' ? 'Both trials use only pieces you own.' : 'Mark footprints before moving anything.'}</p>
     {mover ? <>{names.length===1 && <p>Only one piece confirmed. Try these positions if space permits, or add the nearest piece for a more specific comparison.</p>}
-    <div className="rb-layout-switch" role="group" aria-label="Choose an arrangement">{plans.map(([label],i)=><button key={label} type="button" aria-pressed={index===i} onClick={()=>setIndex(i)}>{i===0?'A':'B'} · {label}</button>)}</div>
+    <div className="rb-layout-switch" role="group" aria-label="Choose an arrangement">{(plans as readonly (readonly string[])[]).map(([label],i)=><button key={label} type="button" aria-pressed={index===i} onClick={()=>onSelect(i)}>{i===0?'A':'B'} · {label}</button>)}</div>
     <article data-arrangement={index===0?'a':'b'} aria-live="polite"><h4>{title}</h4><dl>{[['Stays in place',fixed.map(p=>p.name).join(', ') || 'No other pieces confirmed.'],['Move to test',move],['Measure',measure],['Tradeoff',trade]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></article>
     {rows.length>0 && <p><strong>Compare against your measurements:</strong> {rows.map(r=>`${r.what}: ${values[r.id]} cm${r.min && values[r.id]<r.min?' (tight; check this gap first)':''}`).join('; ')}. Remeasure each trial; the original gaps may change.</p>}</> : <p>Which piece is freestanding and safe to move? Add a movable piece to compare positions that need no new mounting points.</p>}
   </section>;
