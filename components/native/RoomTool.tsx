@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ExampleCredit } from "./ExampleCredit";
 import exampleRoom from "../../lib/example-room.json";
-import { reportRoomMilestone } from "../../lib/room-metrics";
+import { reportClarityEvent, reportRoomMilestone } from "../../lib/room-metrics";
 import { detectFurniture } from "../../lib/detect";
 import {
   adviceLists,
@@ -65,6 +65,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const working = phase === "model" || phase === "image" || phase === "infer";
 
   function event(name: string, props: Record<string, string | number | boolean>) {
+    reportClarityEvent(name);
     const body = JSON.stringify({ name, ...props });
     try {
       if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
