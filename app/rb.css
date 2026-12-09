@@ -175,8 +175,8 @@ html{scroll-behavior:smooth}
 .rb-billing{display:flex;align-items:center;gap:10px;margin:0 0 28px;font-size:15px;color:#2E3831}
 .rb-billing-toggle{position:relative;display:inline-flex;background:#ECE9DD;border:2px solid #1D2A24;border-radius:10px;padding:3px;min-height:44px}
 .rb-billing-toggle input{position:absolute;opacity:0;width:1px;height:1px}
-.rb-billing-toggle label{display:inline-flex;align-items:center;padding:0 18px;border-radius:7px;font-weight:600;color:#3A4740;cursor:pointer;min-height:36px}
-.rb-billing-toggle input:checked+label{background:#1D2A24;color:#fff}
+.rb-billing-toggle label{display:inline-flex;align-items:center;padding:0 18px;border-radius:8px;font-weight:600;color:#3A4740;cursor:pointer;min-height:36px}
+.rb-billing-toggle input:checked+label{background:#1F5A46;color:#fff}
 .rb-billing-toggle input:focus-visible+label{outline:3px solid #1F5A46;outline-offset:-3px}
 .rb-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:920px}
 .rb-plan{background:#fff;border:2px solid #C9C4B4;border-radius:16px;padding:26px 26px 24px;display:flex;flex-direction:column;position:relative}
@@ -405,7 +405,8 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 }
 
 .rb-pricing .rb-page-head{padding-inline:0}
-.rb-pricing .rb-page-head h1{font-size:var(--type-display,clamp(2.5rem,4vw,3.5rem))}
+.rb-pricing .rb-page-head h1,
+.rb-privacy .rb-page-head h1{font-size:var(--type-display,clamp(2.5rem,4vw,3.5rem))}
 
 /* Pair the homepage's two reference photos with the decisions they illustrate. */
 @media (min-width:1001px){
@@ -416,5 +417,5 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 }
 .rb-tiers-wrap:not(:has(input[value="year"]:checked)) .rb-tier-annual,
 .rb-tiers-wrap:has(input[value="year"]:checked) .rb-tier-popular{display:none}
-.rb-radio-pill:has(:checked){background:#1D2A24;color:#fff}
+.rb-radio-pill:has(:checked){background:#1F5A46;color:#fff}
 .rb-radio-pill:has(:focus-visible){outline:2px solid #1F5A46;outline-offset:2px}
