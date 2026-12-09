@@ -106,7 +106,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       const res = await fetch(exampleRoom.src);
       if (!res.ok) throw new Error("example unavailable");
       const blob = await res.blob();
-      await onFile(new File([blob], "boho-living-room.jpg", { type: "image/jpeg" }), true);
+      await onFile(new File([blob], "example-rental-living-room.png", { type: "image/png" }), true);
     } catch { setPhase("error"); setPhaseMsg("The example photo could not be opened. Try again or choose your own photo."); }
   }
 

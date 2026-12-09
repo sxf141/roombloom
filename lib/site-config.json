@@ -47,8 +47,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Room Layout pricing (房间布局 工具 价格): Free and Pro",
-      "description": "Free room layout planning on your device vs Pro photo review: monthly and annual pricing, analysis limits and cancellation terms. 房间布局 工具 价格, compared plainly.",
+      "title": "Room Layout Tool Pricing — Free and Pro Plans for the Room Refit Planner",
+      "description": "Plans and pricing for the room layout tool: upload a photo of your real room, keep your sofa, get furniture arrangement advice. Free to start; Pro for full layouts.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -1526,25 +1526,6 @@
       "generationPrompt": null,
       "fallbackQuery": null,
       "treatment": "小图放在浅黄色块上，不裁圆角，四边留白，不加滤镜，像访客刚拍下的一张"
-    },
-    {
-      "path": "/images/boho-living-room.jpg",
-      "subject": "带沙发、茶几和座椅的客厅",
-      "purpose": "本机识别与示例清单",
-      "alt": "沙发和座椅围着玻璃茶几，沙发旁放着圆边几",
-      "source": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Boho-interior-brassluxe-mix_%2821217873163%29.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Boho-interior-brassluxe-mix_(21217873163).jpg",
-      "license": "CC BY 2.0",
-      "attribution": "boho-interior-brassluxe-mix — homestilo",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "example",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "四边直角，放在白面上，与右侧四张文件夹标签等高对齐"
     },
     {
       "path": "/images/tape-measure-sofa.png",

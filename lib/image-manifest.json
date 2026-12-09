@@ -1,20 +1,4 @@
 {
-  "/images/boho-living-room.jpg": {
-    "width": 600,
-    "height": 804,
-    "variants": [
-      {
-        "src": "/images/derived/boho-living-room.w480.avif",
-        "width": 480,
-        "format": "avif"
-      },
-      {
-        "src": "/images/derived/boho-living-room.w480.webp",
-        "width": 480,
-        "format": "webp"
-      }
-    ]
-  },
   "/images/empty-room-floor.png": {
     "width": 1880,
     "height": 1253,

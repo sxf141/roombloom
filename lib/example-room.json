@@ -1,11 +1,6 @@
 {
-  "src": "/images/boho-living-room.jpg",
-  "title": "boho-interior-brassluxe-mix",
-  "creator": "homestilo",
-  "source": "https://commons.wikimedia.org/wiki/File:Boho-interior-brassluxe-mix_(21217873163).jpg",
-  "original": "https://www.flickr.com/photos/homestilo/21217873163",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "src": "/images/example-rental-living-room.png",
+  "title": "Example rental living room",
   "furniture": [
     "Sofa",
     "Coffee table",

@@ -16,6 +16,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
+- 2026-12-09 · The owner's keyword group 「房间布局 工具 价格」 (room layout tool pricing) is served by the existing live /pricing page: its English <title> ("Room Layout Tool Pricing — Free and Pro Plans for the Room Refit Planner") and meta description in content/pricing.json carry the search intent. — why: Owner asked for the keyword group; an existing page already satisfies the need, and duplicating it would split ranking (SEO: no duplicate pages for one need). The page is English-only, so the keywords are carried as translated English wording, never pasted CJK in visible text (QA refuses CJK on an en page). (from run_7203a6ed-4 (from run_7203a6ed-49f)
 - 2026-12-01 · 本站方向是「现场量尺台」：卷尺黄 #F5C518 作首屏场色，深绿 #1F5A46 只给主按钮与勾选，四张清单按文件夹标签叠放。 — why: 访客要的是「沙发能不能留、先量什么」的判断而不是换风格图；卷尺来自量尺步骤，竞品（RoomsGPT、Decoratly）都是效果图墙，这样不会撞脸。 (from run_ff728dc5-a60-design)
 
 ## Open issues
