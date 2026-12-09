@@ -403,3 +403,18 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   .rb-awaiting-photo .rb-tool-grid > .rb-advice{display:block;grid-area:2 / 1 / auto / -1}
   .rb-awaiting-photo .rb-tool-grid > .rb-col-right,.rb-awaiting-photo .rb-tool-grid > .rb-cloud{grid-column:1/-1;grid-row:auto}
 }
+
+.rb-pricing .rb-page-head{padding-inline:0}
+.rb-pricing .rb-page-head h1{font-size:var(--type-display,clamp(2.5rem,4vw,3.5rem))}
+
+/* Pair the homepage's two reference photos with the decisions they illustrate. */
+@media (min-width:1001px){
+  .rb-home-notes :is(#how-it-works,#limits):has(.rb-two){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:40px;align-content:start}
+  .rb-home-notes :is(#how-it-works,#limits) .rb-two{display:contents}
+  .rb-home-notes :is(#how-it-works,#limits) .rb-figure{grid-column:2;grid-row:1 / span 2;align-self:start;margin:0}
+  .rb-home-notes :is(#how-it-works,#limits) .rb-figure img{margin:0}
+}
+.rb-tiers-wrap:not(:has(input[value="year"]:checked)) .rb-tier-annual,
+.rb-tiers-wrap:has(input[value="year"]:checked) .rb-tier-popular{display:none}
+.rb-radio-pill:has(:checked){background:#1D2A24;color:#fff}
+.rb-radio-pill:has(:focus-visible){outline:2px solid #1F5A46;outline-offset:2px}

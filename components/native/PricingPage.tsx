@@ -53,7 +53,6 @@ const TIERS: Tier[] = [
       "Same monthly allowance, refreshed each month",
       "Price fixed for the paid year",
       "Cancel and keep access until the paid year ends",
-      "Save about two months’ fees by paying annually",
     ],
   },
 ];
@@ -82,10 +81,10 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
   return (
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <main className="rb-page rb-pricing" id="main">
-        <div className="rb-container rb-page-head">
+        <div className="rb-container"><header className="rb-page-head">
           <h1>{content.h1}</h1>
           {content.heroText ? <p className="rb-lede"><Copy text={content.heroText} /></p> : null}
-        </div>
+        </header></div>
 
         <section id="plans" className="rb-container rb-tiers-wrap" aria-label={t.pricingTiersLabel}>
           <div className="rb-billing-toggle" role="group" aria-label={t.billingToggleLabel}>
