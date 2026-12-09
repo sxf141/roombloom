@@ -9,7 +9,7 @@ import { SiteShell } from "../site/SiteChrome";
 export default function PrivacyPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   return (
     <SiteShell config={config}>
-      <main className="rb-page rb-legal" id="main">
+      <main className="rb-page rb-legal rb-privacy" id="main">
         <div className="rb-container rb-page-head">
           <h1>{content.h1}</h1>
           {content.heroText ? <p className="rb-lede"><Copy text={content.heroText} /></p> : null}
