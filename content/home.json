@@ -51,10 +51,6 @@
       "id": "example",
       "title": "Walk through a living room example",
       "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/).",
-      "image": {
-        "src": "/images/boho-living-room.jpg",
-        "alt": "Living room with a glass coffee table, sofa and round side table"
-      },
       "items": [
         {
           "title": "Keep the sofa",

@@ -27,7 +27,7 @@ export function Sections({ content, narrow = false }: { content: PageContent; na
                   <h2>{s.title}</h2>
                   {s.body ? <p>{copy(s.body)}</p> : null}
                 </div>
-                <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><a href="#rb-example-credit">Photo source and licence</a></figcaption>}</figure>
+                <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><a href="#rb-example-credit">About the example photo</a></figcaption>}</figure>
               </div>
             ) : (
               <>

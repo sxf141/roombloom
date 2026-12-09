@@ -16,6 +16,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
+- 2026-12-09 · The owner's keyword group 「房间布局 工具 价格」 (room layout tool pricing) is served by the existing live /pricing page: its English <title> ("Room Layout Tool Pricing — Free and Pro Plans for the Room Refit Planner") and meta description in content/pricing.json carry the search intent. — why: Owner asked for the keyword group; an existing page already satisfies the need, and duplicating it would split ranking (SEO: no duplicate pages for one need). The page is English-only, so the keywords are carried as translated English wording, never pasted CJK in visible text (QA refuses CJK on an en page). (from run_7203a6ed-4 (from run_7203a6ed-49f)
 - 2026-12-01 · 本站方向是「现场量尺台」：卷尺黄 #F5C518 作首屏场色，深绿 #1F5A46 只给主按钮与勾选，四张清单按文件夹标签叠放。 — why: 访客要的是「沙发能不能留、先量什么」的判断而不是换风格图；卷尺来自量尺步骤，竞品（RoomsGPT、Decoratly）都是效果图墙，这样不会撞脸。 (from run_ff728dc5-a60-design)
 
 ## Open issues
@@ -26,6 +27,7 @@ _(none yet)_
 - 2026-12-03 · onnxruntime-node 1.22.0 pin (override in package.json + lockfile entries for onnxruntime-node, onnxruntime-common, adm-zip) is already applied in the working copy; do not redo it. — why: onnxruntime-node 1.21.x postinstall downloads a removed CUDA v1.21.0 tarball (HTTP 404) and kills npm ci; 1.22.0 uses install-metadata instead. (from run_84b919d3-074)
 
 ## Lessons
+- 2026-12-08 · The home tool's arrangement engine is gated by activeChristmasGoal(): christmasTrials run only for a non-tree christmas goal, or a tree goal whose confirmed furniture list actually contains a tree piece; otherwise generi — why: The owner asked for both a christmas-first default and a generic furniture-derived comparison on the same version; the gate satisfies both, and QA replays both proofs every round. (from run_4596f466-988)
 - 2026-12-08 · 若手机回放找不到摆法 A，先核对是否选了真实照片，并把非空家具清单写入 type 步骤的 text 字段后点击确认。 — why: 390px 与 1440px 的新会话实测：明确录入 Sofa、Coffee table、Chair 后两种摆法均出现，换成 Side table 需重新确认；旧空串回放漏掉了必要输入。 (from run_0003cfa7-3bc)
 - 2026-12-07 · 房间工具验收要分别检查识别状态、人工清单和确认后的建议，不要把点击 Add piece 或识别结束当作方案完成。 — why: 原小图实际返回 No pieces detected；补录的家具名在清单里，非空清单显式确认后才有对应房间的建议。 (from run_19829f4a-a14)
 - 2026-12-06 · 本站访问统计复用同源 /api/_site/events，Worker 写入当前部署绑定的 D1 表 shipsite_events；以预览库新增记录核实接收。 — why: 旧处理器也返回成功却丢弃正文；浏览器网络成功或内存事件列表都不能证明入库。 (from run_2c2c871b-58d)

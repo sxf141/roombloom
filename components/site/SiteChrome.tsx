@@ -27,6 +27,7 @@ export function SiteHeader({ config, strings, currentPath }: HeaderProps) {
   const close = () => setOpen(false);
   return (
     <header className="rb-header">
+      <div className="rb-season-band"><svg aria-hidden="true" width="24" height="18" viewBox="0 0 24 18"><path fill="#e5cc88" d="M8 1 3 8h2l-4 6h6v3h2v-3h6l-4-6h2zM18 4l-3 5h1l-3 5h4v2h2v-2h4l-3-5h1z"/></svg><span>Christmas edition</span></div>
       <div className="rb-wrap rb-header-row">
         <Link href="/" className="rb-brand" onClick={close} aria-label={s.brandHome}>
           {config.brandLogo ? (
