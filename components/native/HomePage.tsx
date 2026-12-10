@@ -11,13 +11,13 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
   const t = uiStringsFor("en");
   return (
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
-      <section className="rb-first" id="tool">
+      <section className="rb-first">
         <div className="rb-container rb-first-grid">
           <div className="rb-intro">
             <h1>{content.h1}</h1>
             <p className="rb-lede"><Copy text={content.heroText} /></p>
           </div>
-          <RoomTool strings={t} />
+          <section id="tool" aria-label="Room planner"><RoomTool strings={t} /></section>
         </div>
       </section>
       <div className="rb-home-notes"><Sections content={content} /></div>
