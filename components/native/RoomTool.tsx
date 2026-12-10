@@ -377,7 +377,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             )}
             <div className="rb-example">
               <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="detect-furniture" onClick={loadExample}>{t.exampleLabel}</button>
-              <ExampleCredit />
+              <details className="rb-credit-details"><summary>Sample photo credit</summary><ExampleCredit /></details>
             </div>
             {working ? (
               <div className="rb-progress" role="status" aria-live="polite">
@@ -410,7 +410,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             ) : null}
           </section>
         </div>
-        {!photo && <LayoutExample />}
+
         {/* 2. The goal, the start, and the lists that answer it */}
         <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
           <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
@@ -434,6 +434,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             <button type="button" className="rb-btn rb-btn-primary" data-tool-primary data-jtbd-action="generate" onClick={pressGenerate}
 >{primaryLabel}</button>
           </div>
+          <details className="rb-inventory-options" open={photo || itemNames.length ? true : undefined}><summary>More options</summary>
           <div className="rb-list-edit">
             <div className="rb-field">
               <label htmlFor="rb-furniture" className="rb-label">{t.furnitureLabel}</label>
@@ -461,6 +462,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             </div>
           </div>
 
+          </details>
           {lists && trials && <ArrangementComparison christmas={activeChristmas} trials={trials} index={trialIndex} onSelect={selectTrial} names={displayNames} advice={lists} goal={goal} constraint={constraint} values={numeric} sample={sampleInventory} />}
           <div className="rb-folder" data-state={lists ? "success" : "empty"}>
               <div className="rb-two-lists rb-lists-km">
@@ -535,6 +537,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
           <p className={cloud.state === "done" ? "rb-cloud-answer" : "rb-error"} data-tool-output role="status">{cloud.text}</p>
             </details>
       </div>
+      {!photo && <details className="rb-example-details"><summary>Same room, clearer walkway</summary><LayoutExample /></details>}
     </div>
   );
 }
