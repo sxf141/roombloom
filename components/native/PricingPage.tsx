@@ -76,7 +76,6 @@ function usd(n: number) {
 export default function PricingPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor(config.language);
   const selling = config.publicSalesAllowed !== false;
-  const legal = (config.footerGroups ?? []).flatMap((g) => g.links ?? []).find((l) => /refund/.test(l.href));
   const yearlyMonthly = usd(69 / 12).replace("$5.75", "$5.75");
   const rest = content.sections.filter((s) => s.id !== content.sections[0]?.id);
   return (
@@ -126,7 +125,6 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
         </section>
 
         <Sections content={{ ...content, sections: rest }} />
-        {legal ? <p className="rb-container rb-small rb-refund-link"><a className="rb-link" href={legal.href}>{legal.label}</a></p> : null}
       </main>
     </SiteShell>
   );

@@ -1,5 +1,6 @@
 "use client";
 // 现场量尺台: one photo in, four lists out (keep/move, zero-cost, what to buy, what to measure).
+import { track } from "../../lib/shipsite-events";
 import { CHRISTMAS_GOALS, type ChristmasGoal } from "../../lib/christmas-layout";
 import ArrangementComparison, {layoutTrials, activeChristmasGoal} from "./ArrangementComparison";
 import LayoutExample from "./LayoutExample";
@@ -7,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ExampleCredit } from "./ExampleCredit";
 import exampleRoom from "../../lib/example-room.json";
-import { reportClarityEvent, reportRoomMilestone } from "../../lib/room-metrics";
+import { reportClarityEvent } from "../../lib/room-metrics";
 import { detectFurniture } from "../../lib/detect";
 import {
   adviceLists,
@@ -78,10 +79,10 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const attempt = useRef<{ id: string; complete: boolean } | null>(null);
   const example = useRef(false);
   function startAttempt() {
-    if (example.current || attempt.current) return;
+    if (attempt.current) return;
     const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
     attempt.current = { id, complete: false };
-    reportRoomMilestone("tool_start", id);
+    track("task_start", { attempt_id: id });
   }
 
   // one job at a time: reported as tool_job at the visitor's first action after the result or the failure
@@ -114,6 +115,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }
 
   function loadExampleAdvice() {
+    startAttempt();
     example.current = true;
     editList(exampleRoom.furniture.join("\n"));
     setSampleInventory(true);
@@ -132,7 +134,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     let active = true;
     img.onload = () => {
       if (!active) return;
-      if (!photo.sample && img.naturalWidth && img.naturalHeight) startAttempt();
+      if (img.naturalWidth && img.naturalHeight) startAttempt();
       const ratio = Math.min(1, 640 / img.width);
       c.width = Math.round(img.width * ratio);
       c.height = Math.round(img.height * ratio);
@@ -236,9 +238,9 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     [confirmed, furnitureText, room, goal, constraint]);
   useEffect(() => {
     const current = attempt.current;
-    if (!example.current && current && !current.complete && lists && (lists.keep.length || lists.move.length)) {
+    if (current && !current.complete && lists && (lists.keep.length || lists.move.length)) {
       current.complete = true;
-      reportRoomMilestone("result", current.id);
+      track("task_complete", { attempt_id: current.id });
     }
   }, [lists]);
   const numeric = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
@@ -302,6 +304,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       setExportStatus(t.saved);
       flushJob("download");
       event("export_png", {});
+      track("export", { format: "png", attempt_id: attempt.current?.id ?? "" });
     }, "image/png");
   }
 
@@ -421,7 +424,6 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
           <p className="rb-status rb-advice-sum" role="status" data-tool-output>{lists ? fm(t.adviceReady, { room: ROOM_NAMES[room], goal: goalLabel }) : itemNames.length ? "Review your furniture, then confirm to create your plan." : !photo ? "Choose a room photo to start your checklist." : "Enter your furniture below or review the pieces found in your photo."}</p>
           <div className="rb-example">
             <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
-            <ExampleCredit checklist />
           </div>
           <div className="rb-selects">
             <label className="rb-field"><span className="rb-label">{t.roomLabel}</span>
