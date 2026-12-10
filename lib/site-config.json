@@ -42,7 +42,7 @@
       "copyContractRef": "copy:c495e4517ada755416b8ff3bc8e6db96cc64da994ee3bb31f096d45f6f5b0d64",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-07"
+      "lastModified": "2026-12-10"
     },
     {
       "path": "/pricing/",
@@ -195,7 +195,7 @@
       "navLabel": "Living rooms",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-07"
+      "lastModified": "2026-12-10"
     },
     {
       "path": "/small-apartment/",
@@ -207,7 +207,31 @@
       "navLabel": "Small apartments",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-07"
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/measure/",
+      "contentKey": "measure",
+      "title": "How to measure a sofa and compare two places for it",
+      "description": "Copy a furniture measuring sheet to record sofa dimensions, usable wall length, door swing and the tightest passage. Compare two positions before moving the sofa.",
+      "canonical": "/measure/",
+      "index": true,
+      "navLabel": "Measuring",
+      "role": "guide",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/rental/",
+      "contentKey": "rental",
+      "title": "Rental furniture placement: a move you can undo",
+      "description": "Test a rental layout with furniture you already own. Record the starting positions, walk your everyday route and know when to put everything back.",
+      "canonical": "/rental/",
+      "index": true,
+      "navLabel": "Rentals",
+      "role": "guide",
+      "indexPolicy": "index",
+      "lastModified": "2026-12-10"
     }
   ],
   "nav": [
@@ -222,6 +246,14 @@
     {
       "label": "Small apartments",
       "href": "/small-apartment/"
+    },
+    {
+      "label": "Measuring",
+      "href": "/measure/"
+    },
+    {
+      "label": "Rentals",
+      "href": "/rental/"
     },
     {
       "label": "Pricing",
@@ -1801,6 +1833,7 @@
   "analyticsTags": {
     "ga4": "G-ZPPXN6YYKM",
     "clarity": "zq23g2iwf1",
+    "cloudflare": "93a6a65102f4485a955f308178d43515",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "roomrefit.app"

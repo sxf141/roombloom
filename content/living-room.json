@@ -27,7 +27,7 @@
     {
       "id": "verify",
       "title": "Test both layouts with two people",
-      "body": "On paper, label two rows “against the wall” and “away from the wall.” Give each row two columns: entrance to seat and entrance to balcony. For each route, record the narrowest clear gap in centimeters and who has to stop to let someone through.",
+      "body": "On paper, label two rows “against the wall” and “away from the wall.” Give each row two columns: entrance to seat and entrance to balcony. For each route, record the narrowest clear gap in centimeters and who has to stop to let someone through. Record both options on the [sofa measurement sheet](/measure/) before lifting anything.",
       "steps": [
         {
           "title": "Measure the pinch point",
@@ -46,7 +46,7 @@
     {
       "id": "next",
       "title": "Use your measurements in your own plan",
-      "body": "Enter your measurements in the [room layout tool](/#tool). If a suggestion doesn't work on the walk-through, [tell us](/contact/#wrong-result) where you had to turn sideways and whether anyone was seated. If the same space also has to fit a pulled-out chair or open drawer, try the [small apartment furniture checklist](/small-apartment/)."
+      "body": "Enter your measurements in the [room layout tool](/#tool). If a suggestion doesn't work on the walk-through, [tell us](/contact/#wrong-result) where you had to turn sideways and whether anyone was seated. If the same space also has to fit a pulled-out chair or open drawer, try the [small apartment furniture checklist](/small-apartment/). For a move you can undo, record the starting position with the [rental trial checklist](/rental/)."
     }
   ]
 }

@@ -19,6 +19,8 @@ export type NativeRouteEntry = {
 };
 
 export const nativeRouteEntries: NativeRouteEntry[] = [
+  { path: "/measure/", component: GuidePage },
+  { path: "/rental/", component: GuidePage },
   { path: "/living-room/", component: GuidePage },
   { path: "/small-apartment/", component: GuidePage },
   { path: "/", component: HomePage },
@@ -32,6 +34,8 @@ export const nativeRouteEntries: NativeRouteEntry[] = [
 // Written as a literal on purpose: one line per page, keyed by the route's normalized path.
 export const nativeRoutes: Record<string, ComponentType<NativePageProps>> = {
   "/": HomePage,
+  "/measure/": GuidePage,
+  "/rental/": GuidePage,
   "/living-room/": GuidePage,
   "/small-apartment/": GuidePage,
   "/pricing/": PricingPage,
