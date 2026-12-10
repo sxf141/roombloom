@@ -74,36 +74,33 @@ function usd(n: number) {
 
 export default function PricingPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor(config.language);
-  const selling = config.publicSalesAllowed !== false;
   const legal = (config.footerGroups ?? []).flatMap((g) => g.links ?? []).find((l) => /refund/.test(l.href));
-  const yearlyMonthly = usd(69 / 12).replace("$5.75", "$5.75");
   const rest = content.sections.filter((s) => s.id !== content.sections[0]?.id);
   return (
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <main className="rb-page rb-pricing" id="main">
-        <div className="rb-container"><header className="rb-page-head">
-          <h1>{content.h1}</h1>
-          {content.heroText ? <p className="rb-lede"><Copy text={content.heroText} /></p> : null}
-        </header></div>
+        <header className="rb-page-head">
+          <div className="rb-container">
+            <h1>{content.h1}</h1>
+            {content.heroText ? <p><Copy text={content.heroText} /></p> : null}
+          </div>
+        </header>
 
         <section id="plans" className="rb-container rb-tiers-wrap" aria-label={t.pricingTiersLabel}>
           <div className="rb-billing-toggle" role="group" aria-label={t.billingToggleLabel}>
-            <label className="rb-radio-pill">
+            <label>
               <input type="radio" name="rb-billing" value="month" defaultChecked />
               <span>{t.billingMonthly}</span>
             </label>
-            <label className="rb-radio-pill">
+            <label>
               <input type="radio" name="rb-billing" value="year" />
               <span>{t.billingYearly}</span>
             </label>
           </div>
 
-          <div className="rb-tiers" data-billing="month">
-            {TIERS.filter((x) => x.period !== "year").map((tier) => (
-              <TierCard key={tier.id} tier={tier} t={t} selling={selling} />
-            ))}
-            {TIERS.filter((x) => x.period === "year").map((tier) => (
-              <TierCard key={tier.id} tier={tier} t={t} selling={selling} monthly={yearlyMonthly} />
+          <div className="rb-tiers">
+            {TIERS.map((tier) => (
+              <TierCard key={tier.id} tier={tier} t={t} />
             ))}
           </div>
         </section>
@@ -111,7 +108,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
         <section className="rb-container rb-compare" aria-labelledby="rb-compare-h">
           <h2 id="rb-compare-h">{t.pricingCompareTitle}</h2>
           <div className="rb-table-wrap">
-            <table className="rb-table rb-compare-table">
+            <table className="rb-table">
               <thead><tr><th scope="col">{t.pricingCompareFeature}</th><th scope="col">Free</th><th scope="col">Pro (coming soon)</th></tr></thead>
               <tbody>
                 {COMPARE.map((r) => (
@@ -129,30 +126,33 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
   );
 }
 
-function TierCard({ tier, t, selling, monthly }: { tier: Tier; t: ReturnType<typeof uiStringsFor>; selling: boolean; monthly?: string }) {
+function TierCard({ tier, t }: { tier: Tier; t: ReturnType<typeof uiStringsFor> }) {
+  const free = tier.period === "none";
   const annual = tier.period === "year";
-  const big = annual ? (monthly ?? "$5.75") : usd(tier.price);
-  const per = annual ? t.perMonth : tier.period === "month" ? t.perMonth : "";
+  const price = usd(annual ? tier.price / 12 : tier.price);
+  const billing = annual
+    ? `${t.billedYearly.replace("{y}", usd(tier.price))} · ${t.saveTwoMonths}`
+    : free ? t.freeForever : t.renewsMonthly;
+
   return (
-    <article className={"rb-tier" + (tier.popular ? " rb-tier-popular" : "") + (annual ? " rb-tier-annual" : "")} aria-label={tier.name + (annual ? " " + t.billingYearly : "")}>
-      {tier.popular ? <p className="rb-tier-tag">{t.mostPopular}</p> : null}
-      <h2>{tier.name}</h2>
+    <article className="rb-tier" data-period={tier.period} aria-label={tier.name + (annual ? " " + t.billingYearly : "")}>
+      <header className="rb-tier-heading">
+        <h2>{tier.name}</h2>
+        {tier.popular ? <p className="rb-tier-tag">{t.mostPopular}</p> : null}
+      </header>
       <p className="rb-tier-price">
-        <span className="rb-tier-amount">{big}</span>
-        {per ? <span className="rb-tier-per">{per}</span> : null}
+        <span className="rb-tier-amount">{price}</span>
+        {free ? null : <span>{t.perMonth}</span>}
       </p>
-      <p className="rb-tier-bill">
-        {annual ? t.billedYearly.replace("{y}", usd(tier.price)) + " · " + t.saveTwoMonths : tier.period === "month" ? t.billedMonthly : t.freeForever}
-      </p>
+      <p className="rb-tier-bill">{billing}</p>
       <ul className="rb-tier-items">
         {tier.items.map((it) => <li key={it}>{it}</li>)}
       </ul>
-      {tier.id === "free" ? (
-        <a className="rb-btn rb-btn-secondary rb-tier-cta" href="/#rb-tool">{t.startFree}</a>
+      {free ? (
+        <a className="rb-btn rb-btn-primary" href="/#rb-tool">{t.startFree}</a>
       ) : (
-        <p className="rb-tier-cta rb-tier-paused">{annual ? t.pricingPausedYear : t.pricingPaused}</p>
+        <p className="rb-tier-paused">{annual ? t.pricingPausedYear : t.pricingPaused}</p>
       )}
-      {tier.period === "month" ? <p className="rb-tier-renew">{t.renewsMonthly}</p> : null}
     </article>
   );
 }
