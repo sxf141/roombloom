@@ -431,3 +431,8 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
  .rb-contact-grid{grid-template-columns:minmax(0,1fr)}
  .rb-contact-form,.rb-contact-side{width:100%;max-width:48rem;margin-inline:auto}
 }
+
+.rb-measure-sheet{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:1rem}
+.rb-measure-sheet caption{text-align:left;font-weight:700;padding-block:.6rem}
+.rb-measure-sheet td,.rb-measure-sheet th{padding:.65em .5em;border:1px solid #ccc8b6;text-align:left;vertical-align:top}
+.rb-measure-sheet thead{background:#f4edcf}.rb-measure-sheet tbody th{width:49%}

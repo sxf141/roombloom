@@ -19,12 +19,20 @@
     {
       "id": "how-it-works",
       "title": "How to plan a room from a photo",
-      "body": "Use the photo to start an inventory, not to guess distances.",
+      "body": "Use the photo to start an inventory, not to guess distances. These five steps take you from a view of the room to a checklist you can test at home.",
       "image": {
         "src": "/images/tape-measure-sofa.png",
         "alt": "Tape measure on a sofa, ready to measure its footprint"
       },
       "steps": [
+        {
+          "title": "Check the furniture",
+          "body": "Review the pieces found in the picture. Remove anything that isn't there and add furniture outside the frame."
+        },
+        {
+          "title": "Choose one goal",
+          "body": "Focus on more floor space, better daylight or a place to work. Add a constraint if you rent or want to avoid buying anything."
+        },
         {
           "title": "Decide what stays",
           "body": "Use the heaviest piece as a starting point. Read the reason for each move and check that it suits the way you use the room."
@@ -45,19 +53,27 @@
       "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/).",
       "items": [
         {
+          "title": "Keep the sofa",
+          "body": "Treat the sofa as the fixed seat. Experiment with the lighter chairs and side table first."
+        },
+        {
           "title": "Turn the chair",
           "body": "Angle the chair beside the coffee table and try walking to the sofa again."
         },
         {
           "title": "Measure the gap",
           "body": "Check the narrowest distance from the table edge to the front of the chair, then compare it after turning the chair."
+        },
+        {
+          "title": "Test within reach",
+          "body": "Move the things you use most to the side table. Sit down and check whether you can reach them before deciding you need another table."
         }
       ]
     },
     {
       "id": "limits",
       "title": "What a room photo can't tell you",
-      "body": "Use the checklist to decide what to test in person.",
+      "body": "Use the checklist to decide what to test in person. Use the [furniture measurement sheet](/measure/) to check two spots with a tape measure.",
       "image": {
         "src": "/images/living-room-sofa-window.png",
         "alt": "Sofa beside a living room window; the photo shows only part of the room"
@@ -68,19 +84,31 @@
           "body": "Size ranges are typical dimensions, not measurements extracted from the picture. Use your own measurements to check the fit."
         },
         {
+          "title": "The frame is only part of the room",
+          "body": "Add pieces the camera missed and account for doors and windows outside the picture."
+        },
+        {
           "title": "No brand recommendations",
           "body": "Shopping suggestions describe a category and size range, such as a side table 40 to 60 cm wide. You choose the piece."
         },
         {
+          "title": "Advice, not a restyled image",
+          "body": "The planner gives you practical decisions rather than a rendering of your room. Test each idea in the actual space."
+        },
+        {
           "title": "Cloud review is separate",
           "body": "Free furniture detection runs on your device. Only the optional cloud review sends your photo to the server, with your permission. See the [privacy policy](/privacy/)."
+        },
+        {
+          "title": "If the advice doesn't fit",
+          "body": "Tell us what you entered and which move didn't work using the [contact form](/contact/)."
         }
       ]
     },
     {
       "id": "start",
       "title": "Make room before you buy",
-      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, use the [small apartment guide](/small-apartment/) to allow for chair backs and open doors."
+      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, use the [small apartment guide](/small-apartment/) to allow for chair backs and open doors. If you rent, follow the [reversible furniture trial](/rental/) before settling on a new spot."
     }
   ],
   "faq": [
