@@ -57,6 +57,8 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const [measures, setMeasures] = useState<Record<string, string>>({});
   const [exportBox, setExportBox] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState("");
+  const cloudVersion = useRef(0);
+  const [consentedPhoto, setConsentedPhoto] = useState<File | null>(null);
   const [cloud, setCloud] = useState<{ state: "idle" | "working" | "done" | "error" | "limit"; text: string }>({ state: "idle", text: "" });
   const [cloudPrompt, setCloudPrompt] = useState("");
 
@@ -177,14 +179,14 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
     setDets([]); setAdded([]); setExportBox(null); setExportStatus("");
     setCloud({ state: "idle", text: "" });
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setPhoto(null); setPhase("error"); setPhaseMsg(t.detectBadType);
+      cloudVersion.current++; setCloud({ state: "idle", text: "" }); setConsentedPhoto(null); setPhoto(null); setPhase("error"); setPhaseMsg(t.detectBadType);
       failJob("not_image");
       event("photo_rejected", { reason: "not_image" });
       return;
     }
     beginJob("browser");
     const url = URL.createObjectURL(file);
-    setPhoto({ file, url, sample });
+    cloudVersion.current++; setCloud({ state: "idle", text: "" }); setConsentedPhoto(null); setPhoto({ file, url, sample });
     setPhase("model"); setPhaseMsg(t.modelLoading);
     try {
       const controller = new AbortController();
@@ -304,22 +306,24 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   }
 
   async function askCloud() {
-    if (!photo) return;
+    if (!photo || consentedPhoto !== photo.file || cloud.state === "working") return;
+    const version = ++cloudVersion.current;
     flushJob("another");
     beginJob("cloud");
     setCloud({ state: "working", text: t.cloudWorking });
     event("cloud_read_start", {});
     try {
       const fd = new FormData();
-      fd.append("photo", photo.file);
+      fd.append("photo", photo.file, "room-photo");
       fd.append("consent", "true");
       fd.append("prompt", cloudPrompt);
       fd.append("goal", goal);
       fd.append("constraint", constraint);
-      const res = await fetch("/api/analyze", { method: "POST", body: fd, signal: AbortSignal.timeout(75000) });
+      const res = await fetch("/api/analyze", { method: "POST", body: fd, cache: "no-store", signal: AbortSignal.timeout(75000) });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 401) { setCloud({ state: "error", text: t.cloudNotConnected }); event("cloud_read_error", {}); return; }
-      if (res.status === 429) { setCloud({ state: "limit", text: t.cloudNoAllowance }); event("cloud_read_error", {}); return; }
+      if (version !== cloudVersion.current) return;
+      if (res.status === 401) { setCloud({ state: "error", text: "Cloud review requires an active Pro account. You can still use the free on-device checklist." }); event("cloud_read_error", {}); return; }
+      if (res.status === 429) { setCloud({ state: "limit", text: data?.error === "rate_limited" ? "Too many review attempts. Wait a minute before trying again." : t.cloudNoAllowance }); event("cloud_read_error", {}); return; }
       if (res.status === 503 && ["api_key_missing", "vision_not_connected"].includes(data?.error)) { setCloud({ state: "error", text: t.cloudNotConnected }); return; }
       if (!res.ok) throw new Error(data?.error || "analyze failed");
       const sections = { keep: "Keep", move: "Move", measure: "Measure", buy: "Consider buying" };
@@ -332,7 +336,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
       setCloud({ state: "done", text: lines.join("\n") });
       event("cloud_read_done", {});
     } catch (e) {
-      console.error("cloud read failed", e);
+      if (version !== cloudVersion.current) return;
       setCloud({ state: "error", text: t.cloudErr });
       failJob("cloud_read_failed");
       event("cloud_read_error", {});
@@ -533,7 +537,8 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
           <label className="rb-field"><span className="rb-label">{t.cloudPromptLabel}</span>
             <textarea rows={2} value={cloudPrompt} data-tool-input="prompt" placeholder={t.cloudPromptPlaceholder} onChange={(e) => setCloudPrompt(e.target.value)} />
           </label>
-          <div className="rb-actions"><button type="button" className="rb-btn rb-btn-secondary" data-jtbd-action="analyze" onClick={askCloud} aria-disabled={!photo}>{t.cloudBtn}</button></div>
+          <div className="rb-actions"><label><input type="checkbox" checked={!!photo && consentedPhoto === photo.file} disabled={!photo || cloud.state === "working"} onChange={e => setConsentedPhoto(e.target.checked ? photo?.file ?? null : null)} /> I agree to send this photo to OpenAI for room recognition.</label>
+                <button type="button" className="rb-btn rb-btn-secondary" data-jtbd-action="analyze" onClick={askCloud} disabled={!photo || consentedPhoto !== photo.file || cloud.state === "working"}>{t.cloudBtn}</button></div>
           <p className={cloud.state === "done" ? "rb-cloud-answer" : "rb-error"} data-tool-output role="status">{cloud.text}</p>
             </details>
       </div>

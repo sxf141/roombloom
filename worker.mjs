@@ -1,3 +1,4 @@
+import { readRoom } from './backend/room-vision.mjs';
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -115,7 +116,7 @@ export function cacheControlFor(pathname, status) {
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = (s) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
 const id = (p) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
 const cookieOf = (request, name) => (request.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="))?.slice(name.length + 1) || null;
 
 async function hmac(secret, s) {
@@ -325,6 +326,15 @@ async function handleApi(request, env, url) {
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json", "Set-Cookie": "sb_session=; Path=/; Max-Age=0; Secure; SameSite=Lax" } });
   }
 
+  if (pathname === "/api/results/week" && request.method === "GET") {
+    try {
+      const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+      const row = await db.prepare("SELECT COUNT(*) AS completed FROM shipsite_events WHERE name = 'task_complete' AND occurred_at >= ? AND COALESCE(json_extract(props,'$.test'),0) = 0").bind(cutoff).first();
+      if (!Number.isSafeInteger(row?.completed)) throw new Error();
+      return json({ completed: row.completed });
+    } catch { return json({ error: "count_unavailable" }, 503); }
+  }
+
   if (pathname === "/api/analyze" && request.method === "POST") {
     const s = await session(request, env);
     if (!s) return json({ error: "unauthorized" }, 401);
@@ -337,24 +347,16 @@ async function handleApi(request, env, url) {
     if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
     const key = request.headers.get("Idempotency-Key");
     if (key) {
-      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
+      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, "openai/v1:" + key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
       if (hit) return json({ ...JSON.parse(hit.answer), remaining: a.remaining });
     }
-    const prompt = `Review this room photo. Goal: ${photo.goal}. Constraint: ${photo.constraint}. ${photo.extra ? "Visitor question: " + photo.extra : ""} Return only a JSON object with keys keep, move, measure and buy. Write each value in English, in one to three actionable sentences. Do not include brands or links.`;
-    const base = (env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
-    const upstream = await fetch(base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + env.LLM_API_KEY }, body: JSON.stringify({ model: env.LLM_MODEL || "gemini-2.0-flash", messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:${photo.mime};base64,${photo.b64}` } }] }], max_tokens: 900 }) });
-    if (!upstream.ok) { console.error("vision_error", upstream.status); return json({ error: "vision_error" }, 502); }
-    const out = await upstream.json().catch(() => ({}));
-    const text = out?.choices?.[0]?.message?.content || "";
-    const m = text.match(/\{[\s\S]*\}/);
-    const answer = m ? JSON.parse(m[0]) : {};
-    if (!answer || typeof answer !== "object" || !answer.keep) { console.error("vision_error shape"); return json({ error: "vision_error" }, 502); }
-    for (const k of ["keep", "move", "measure", "buy"]) answer[k] = String(answer[k] ?? "").slice(0, 1200);
+    const answer = await readRoom(photo, env.LLM_API_KEY);
+    if (!answer) return json({ error: "vision_error" }, 502);
     const month = new Date().toISOString().slice(0, 7);
     await db.batch([
       db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(s.accountId, month),
       db.prepare("DELETE FROM usage_counters WHERE month < ?").bind(new Date(Date.now() - 370 * 86400_000).toISOString().slice(0, 7)),
-      ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
+      ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, "openai/v1:" + key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
     ]);
     const after = await allowance(env, s);
     const lines = [`Keep: ${answer.keep}`, `Move: ${answer.move}`, `Measure: ${answer.measure}`, `Add: ${answer.buy}`];

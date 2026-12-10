@@ -1,3 +1,4 @@
+import { WeeklyResults } from "./WeeklyResults";
 import type { SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -106,6 +107,8 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
               <TierCard key={tier.id} tier={tier} t={t} selling={selling} monthly={yearlyMonthly} />
             ))}
           </div>
+          <WeeklyResults />
+          <p>Free plans have no charge to refund and no subscription to cancel. Pro is not on sale. See the <a href="/refund/">refund and cancellation policy</a>.</p>
         </section>
 
         <section className="rb-container rb-compare" aria-labelledby="rb-compare-h">
