@@ -7,59 +7,11 @@ import { Copy } from "./Copy";
 import { SiteShell } from "../site/SiteChrome";
 import { latestCheckedAt } from "../../lib/last-checked";
 
-// The pricing contract (.shipsite/plan/pricing.md), as the page shows it.
-type Tier = {
-  id: "free" | "pro" | "pro-annual";
-  name: string;
-  period: "none" | "month" | "year";
-  price: number;
-  popular?: boolean;
-  items: string[];
-};
-const TIERS: Tier[] = [
-  {
-    id: "free",
-    name: "Free",
-    period: "none",
-    price: 0,
-    items: [
-      "Identify major furniture from a photo on your device",
-      "Add pieces the detector missed",
-      "Choose a goal and constraints, such as keeping your sofa",
-      "Get a basic layout checklist on your device",
-      "Update your checklist after measuring",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    period: "month",
-    price: 6.99,
-    popular: true,
-    items: [
-      "60 cloud photo analyses per month",
-      "Keep, move, measure and add lists for each room",
-      "Run another analysis after entering measurements",
-      "Size ranges for suggested additions",
-      "No-cost improvements using what you own",
-    ],
-  },
-  {
-    id: "pro-annual",
-    name: "Pro",
-    period: "year",
-    price: 69,
-    items: [
-      "All the features of Pro monthly",
-      "Same monthly allowance, refreshed each month",
-      "Price fixed for the paid year",
-      "Cancel and keep access until the paid year ends",
-    ],
-  },
-];
+import { TIERS, type Tier } from "../../lib/plan-catalog";
 
+const [free, monthly, annual] = TIERS;
 const COMPARE: { feature: string; free: string; pro: string }[] = [
-  { feature: "Price", free: "$0", pro: "$6.99/month or $69/year ($5.75/month)" },
+  { feature: "Price", free: usd(free.price), pro: `${usd(monthly.price)}/month or ${usd(annual.price)}/year (${usd(annual.price / 12)}/month)` },
   { feature: "Furniture recognition", free: "Major pieces, on your device", pro: "Whole-room cloud review" },
   { feature: "Checklists", free: "Basic layout advice", pro: "Keep, move, measure and add" },
   { feature: "Monthly cloud analyses", free: "Not included", pro: "60 analyses" },
@@ -76,7 +28,6 @@ function usd(n: number) {
 export default function PricingPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor(config.language);
   const selling = config.publicSalesAllowed !== false;
-  const yearlyMonthly = usd(69 / 12).replace("$5.75", "$5.75");
   const rest = content.sections.filter((s) => s.id !== content.sections[0]?.id);
   return (
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
@@ -103,7 +54,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
               <TierCard key={tier.id} tier={tier} t={t} selling={selling} />
             ))}
             {TIERS.filter((x) => x.period === "year").map((tier) => (
-              <TierCard key={tier.id} tier={tier} t={t} selling={selling} monthly={yearlyMonthly} />
+              <TierCard key={tier.id} tier={tier} t={t} selling={selling} />
             ))}
           </div>
           <WeeklyResults />
@@ -124,15 +75,15 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
           </div>
         </section>
 
-        <Sections content={{ ...content, sections: rest }} />
+        <Sections faqTitle="Pricing FAQ" content={{ ...content, sections: rest }} />
       </main>
     </SiteShell>
   );
 }
 
-function TierCard({ tier, t, selling, monthly }: { tier: Tier; t: ReturnType<typeof uiStringsFor>; selling: boolean; monthly?: string }) {
+function TierCard({ tier, t, selling }: { tier: Tier; t: ReturnType<typeof uiStringsFor>; selling: boolean }) {
   const annual = tier.period === "year";
-  const big = annual ? (monthly ?? "$5.75") : usd(tier.price);
+  const big = usd(annual ? tier.price / 12 : tier.price);
   const per = annual ? t.perMonth : tier.period === "month" ? t.perMonth : "";
   return (
     <article className={"rb-tier" + (tier.popular ? " rb-tier-popular" : "") + (annual ? " rb-tier-annual" : "")} aria-label={tier.name + (annual ? " " + t.billingYearly : "")}>

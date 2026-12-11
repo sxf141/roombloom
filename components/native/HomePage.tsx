@@ -20,7 +20,7 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
           <section id="tool" aria-label="Room planner"><RoomTool strings={t} /></section>
         </div>
       </section>
-      <div className="rb-home-notes"><Sections content={content} /></div>
+      <div className="rb-home-notes"><Sections faqTitle="Free planner FAQ" content={content} /></div>
       <section className="rb-section rb-closing">
         <div className="rb-container">
           <h2>{t.closingTitle}</h2>

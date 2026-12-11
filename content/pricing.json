@@ -25,6 +25,30 @@
       ]
     },
     {
+      "id": "free-value",
+      "title": "What the free plan gives you",
+      "body": "[Try the free photo tool](/#rb-tool) to identify major furniture, correct the list and plan around pieces you want to keep. Enter measurements and update the advice without an account."
+    },
+    {
+      "id": "pro-value",
+      "title": "What Pro adds, and who needs it",
+      "body": "Pro is coming soon. Its planned cloud allowance is for people comparing several rooms or revisiting a layout after measuring. You do not need Pro to get the four basic lists."
+    },
+    {
+      "id": "room-comparison",
+      "title": "Free vs Pro on one real room",
+      "body": "The [rental living room sample](/#rb-tool) documents a sofa, coffee table, side table and chair. Suppose the sofa stays: which smaller piece would you move first?",
+      "items": [
+        "**Free today:** Confirm those pieces, then test moving the coffee table. Measure the gap along the route before and after.",
+        "**Pro when available:** Request a cloud review and another analysis with the measured gap. This is a planned use, not a paid result from the sample."
+      ]
+    },
+    {
+      "id": "designer",
+      "title": "Layout tool vs paying a designer",
+      "body": "How much does a room layout tool cost compared with hiring someone? Here the on-device checklist is free. A designer’s quote covers a different job: the [U.S. Bureau of Labor Statistics](https://www.bls.gov/ooh/arts-and-design/interior-designers.htm) describes preparing drawings, estimating costs and coordinating with contractors. If you need those services, ask for a quote listing the deliverables; a planner subscription does not include them."
+    },
+    {
       "id": "comparison",
       "title": "How the plans work",
       "body": "To see if furniture blocks a route, try the [living room walk-through](/living-room/#verify) or the [small apartment door and chair tests](/small-apartment/#test) before choosing a plan.",
@@ -146,6 +170,10 @@
     }
   ],
   "faq": [
+    {
+      "question": "Can I buy Pro today?",
+      "answer": "No. The Pro rates above describe planned subscriptions. The free photo tool is available now without checkout."
+    },
     {
       "question": "What if I use my monthly allowance?",
       "answer": "Cloud analysis pauses and the page shows the reset date. It resumes in the new month. On-device planning remains free."
