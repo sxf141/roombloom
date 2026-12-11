@@ -174,12 +174,127 @@ html{scroll-behavior:smooth}
 
 /* pricing */
 .rb-pricing{padding:48px 0}
-.rb-billing{display:flex;align-items:center;gap:10px;margin:0 0 28px;font-size:15px;color:#2E3831}
-.rb-billing-toggle{position:relative;display:inline-flex;background:#ECE9DD;border:2px solid #1D2A24;border-radius:10px;padding:3px;min-height:44px}
-.rb-billing-toggle input{position:absolute;opacity:0;width:1px;height:1px}
-.rb-billing-toggle label{display:inline-flex;align-items:center;padding:0 18px;border-radius:8px;font-weight:600;color:#3A4740;cursor:pointer;min-height:36px}
-.rb-billing-toggle input:checked+label{background:#1F5A46;color:#fff}
-.rb-billing-toggle input:focus-visible+label{outline:3px solid #1F5A46;outline-offset:-3px}
+.rb-pricing .rb-page-head{
+  padding:clamp(28px,4vw,36px) 0;
+  background:#FFF4CC;
+  border-bottom:1px solid #E9DCA7;
+  text-align:center;
+}
+.rb-pricing .rb-page-head h1{margin-inline:auto;text-wrap:balance}
+.rb-pricing .rb-page-head p{
+  max-width:68ch;
+  margin-inline:auto;
+  font-size:clamp(1rem,1.5vw,1.125rem);
+}
+.rb-pricing .rb-tiers-wrap{
+  display:grid;
+  justify-items:center;
+  gap:20px;
+  padding-block:clamp(24px,4vw,30px) clamp(36px,5vw,52px);
+}
+.rb-pricing .rb-billing-toggle{
+  display:inline-flex;
+  gap:4px;
+  padding:4px;
+  border:1px solid #D9D6C8;
+  border-radius:12px;
+  background:#F3F1E8;
+}
+.rb-pricing .rb-billing-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.rb-pricing .rb-billing-toggle label{
+  display:flex;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding-inline:20px;
+  border-radius:8px;
+  color:#3A4740;
+  font-weight:600;
+  cursor:pointer;
+}
+.rb-pricing .rb-billing-toggle label:has(:checked){background:#1F5A46;color:#fff}
+.rb-pricing .rb-billing-toggle label:has(:focus-visible){outline:2px solid #1F5A46;outline-offset:2px}
+.rb-pricing .rb-tiers{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(16px,3vw,24px);
+  width:100%;
+}
+.rb-pricing .rb-tier{
+  display:flex;
+  flex-direction:column;
+  padding:clamp(20px,3vw,26px);
+  border:1px solid #D9D6C8;
+  border-radius:16px;
+  background:#fff;
+}
+.rb-pricing .rb-tier:not([data-period="none"]){border-color:#668674;background:#F4F8F3}
+.rb-pricing .rb-tier[data-period="year"],
+.rb-pricing .rb-tiers-wrap:has(input[value="year"]:checked) .rb-tier[data-period="month"]{display:none}
+.rb-pricing .rb-tiers-wrap:has(input[value="year"]:checked) .rb-tier[data-period="year"]{display:flex}
+.rb-pricing .rb-tier-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.rb-pricing .rb-tier h2{margin:0;font-size:1.875rem;line-height:1.2}
+.rb-pricing .rb-tier-tag{
+  margin:0;
+  padding:3px 10px;
+  border-radius:999px;
+  background:#F5E7A5;
+  color:#3C3315;
+  font-size:.8125rem;
+  font-weight:700;
+}
+.rb-pricing .rb-tier-price{
+  display:flex;
+  align-items:baseline;
+  gap:4px;
+  margin:14px 0 4px;
+  color:#3A4740;
+  line-height:1;
+}
+.rb-pricing .rb-tier-amount{font-size:clamp(2.25rem,5vw,3rem);font-weight:700;color:#193F35;font-variant-numeric:tabular-nums}
+.rb-pricing .rb-tier-bill{margin:4px 0 16px;color:#3A4740;font-size:.875rem;line-height:1.5}
+.rb-pricing .rb-tier-items{
+  display:grid;
+  flex:1;
+  align-content:start;
+  gap:8px;
+  margin:0 0 22px;
+  padding:16px 0 0 1.125em;
+  border-top:1px solid #D9E1D7;
+  list-style:disc;
+}
+.rb-pricing .rb-tier-items li{line-height:1.5;color:#2E3831}
+.rb-pricing .rb-tier-items li::marker{color:#1F5A46}
+.rb-pricing .rb-tier-paused{
+  display:grid;
+  place-items:center;
+  min-height:46px;
+  margin:0;
+  padding-inline:12px;
+  border:1px solid #CAD9CE;
+  border-radius:8px;
+  background:#E6EFE5;
+  color:#365344;
+  font-weight:600;
+  text-align:center;
+}
+.rb-pricing .rb-section{padding-block:clamp(22px,4vw,38px);background:none}
+.rb-pricing .rb-compare h2{font-size:clamp(1.625rem,3vw,2rem);line-height:1.25;margin:0 0 14px}
+.rb-pricing .rb-table-wrap{margin:0;border:1px solid #D9D6C8;border-radius:12px}
+.rb-pricing .rb-table{table-layout:fixed;overflow-wrap:anywhere}
+.rb-pricing .rb-table caption{padding:10px 14px;background:#FAF6E9;font-size:1rem}
+.rb-pricing .rb-table thead th{background:#E8EFE6;color:#193F35}
+.rb-pricing .rb-table tbody tr:nth-child(even){background:#FAFAF7}
+.rb-pricing .rb-table tbody tr:last-child > *{border-bottom:0}
+@media (min-width: 701px) and (max-width: 880px){
+  .rb-pricing .rb-tier-bill{min-height:3em}
+}
+@media (max-width: 700px){
+  .rb-pricing .rb-tiers{grid-template-columns:minmax(0,1fr)}
+  .rb-pricing .rb-table :is(th,td){padding:9px 8px;font-size:.875rem}
+}
+
 .rb-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:920px}
 .rb-plan{background:#fff;border:2px solid #C9C4B4;border-radius:16px;padding:26px 26px 24px;display:flex;flex-direction:column;position:relative}
 .rb-plan-popular{border-color:#1F5A46;box-shadow:6px 6px 0 #1F5A46}
@@ -406,7 +521,8 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   .rb-awaiting-photo .rb-tool-grid > .rb-col-right,.rb-awaiting-photo .rb-tool-grid > .rb-cloud{grid-column:1/-1;grid-row:auto}
 }
 
-.rb-pricing .rb-page-head{padding-inline:0}
+.rb-pricing > .rb-container{width:100%}
+.rb-pricing .rb-tiers-wrap > p{text-align:center;margin-block:0}
 .rb-pricing .rb-page-head h1,
 .rb-privacy .rb-page-head h1{font-size:var(--type-display,clamp(2.5rem,4vw,3.5rem))}
 
@@ -417,10 +533,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   .rb-home-notes :is(#how-it-works,#limits) .rb-figure{grid-column:2;grid-row:1 / span 2;align-self:start;margin:0}
   .rb-home-notes :is(#how-it-works,#limits) .rb-figure img{margin:0}
 }
-.rb-tiers-wrap:not(:has(input[value="year"]:checked)) .rb-tier-annual,
-.rb-tiers-wrap:has(input[value="year"]:checked) .rb-tier-popular{display:none}
-.rb-radio-pill:has(:checked){background:#1F5A46;color:#fff}
-.rb-radio-pill:has(:focus-visible){outline:2px solid #1F5A46;outline-offset:2px}
+
 
 /* Keep the entry and confirmation side by side before a photo is selected. */
 .rb-inventory-options summary,.rb-example-details summary,.rb-credit-details summary{cursor:pointer;text-decoration:underline;color:#1f5a46;padding-block:8px}

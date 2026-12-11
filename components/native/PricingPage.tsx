@@ -49,11 +49,8 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
             </label>
           </div>
 
-          <div className="rb-tiers" data-billing="month">
-            {TIERS.filter((x) => x.period !== "year").map((tier) => (
-              <TierCard key={tier.id} tier={tier} t={t} selling={selling} />
-            ))}
-            {TIERS.filter((x) => x.period === "year").map((tier) => (
+          <div className="rb-tiers ss-grid">
+            {TIERS.map((tier) => (
               <TierCard key={tier.id} tier={tier} t={t} selling={selling} />
             ))}
           </div>
@@ -86,9 +83,10 @@ function TierCard({ tier, t, selling }: { tier: Tier; t: ReturnType<typeof uiStr
   const big = usd(annual ? tier.price / 12 : tier.price);
   const per = annual ? t.perMonth : tier.period === "month" ? t.perMonth : "";
   return (
-    <article className={"rb-tier" + (tier.popular ? " rb-tier-popular" : "") + (annual ? " rb-tier-annual" : "")} aria-label={tier.name + (annual ? " " + t.billingYearly : "")}>
+    <article className={"rb-tier" + (tier.popular ? " rb-tier-popular" : "")} data-period={tier.period} aria-label={tier.name + (annual ? " " + t.billingYearly : "")}>
+      <div className="rb-tier-heading ss-repel"><h2>{tier.name}</h2>
       {tier.popular ? <p className="rb-tier-tag">{t.mostPopular}</p> : null}
-      <h2>{tier.name}</h2>
+      </div>
       <p className="rb-tier-price">
         <span className="rb-tier-amount">{big}</span>
         {per ? <span className="rb-tier-per">{per}</span> : null}
