@@ -47,6 +47,29 @@
       "id": "next",
       "title": "Use your measurements in your own plan",
       "body": "Enter your measurements in the [room layout tool](/#tool). If a suggestion doesn't work on the walk-through, [tell us](/contact/#wrong-result) where you had to turn sideways and whether anyone was seated. If the same space also has to fit a pulled-out chair or open drawer, try the [small apartment furniture checklist](/small-apartment/). For a move you can undo, record the starting position with the [rental trial checklist](/rental/)."
+    },
+    {
+      "id": "example",
+      "title": "Walk through a living room example",
+      "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first.",
+      "items": [
+        {
+          "title": "Keep the sofa",
+          "body": "Treat the sofa as the fixed seat. Experiment with the lighter chairs and side table first."
+        },
+        {
+          "title": "Turn the chair",
+          "body": "Angle the chair beside the coffee table and try walking to the sofa again."
+        },
+        {
+          "title": "Measure the gap",
+          "body": "Check the narrowest distance from the table edge to the front of the chair, then compare it after turning the chair."
+        },
+        {
+          "title": "Test within reach",
+          "body": "Move the things you use most to the side table. Sit down and check whether you can reach them before deciding you need another table."
+        }
+      ]
     }
   ]
 }
