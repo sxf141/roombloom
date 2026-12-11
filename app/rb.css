@@ -201,7 +201,7 @@ html{scroll-behavior:smooth}
 .rb-table caption{text-align:left;font-size:20px;font-weight:600;color:#1D2A24;padding:0 0 10px}
 .rb-table th,.rb-table td{padding:12px 14px;border-bottom:1px solid #E6E2D6;text-align:left;vertical-align:top;color:#2E3831}
 .rb-table thead th{background:#F5C518;color:#1D2A24;font-weight:700;font-size:15px}
-.rb-table tbody th{font-weight:600;color:#1D2A24}
+.rb-table tbody th{min-inline-size:12ch;font-weight:600;color:#1D2A24}
 .rb-table td[data-check]{font-weight:700;color:#1F5A46;text-align:center}
 .rb-trust{font-size:15px;color:#4A544E;margin:0}
 .rb-trust a{color:#1F5A46}
