@@ -7,7 +7,6 @@ import RoomTool from "./RoomTool";
 import { Copy } from "./Copy";
 import { SiteShell } from "../site/SiteChrome";
 
-// 联系页：可用的联系表单加常见问题，下面是工具本身。
 export default function ContactPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor("en");
   return (
@@ -15,11 +14,7 @@ export default function ContactPage({ config, content }: { config: SiteConfig; c
       <main className="rb-page rb-legal" id="main">
         <div className="rb-container rb-page-head">
           <h1>{content.h1}</h1>
-          <p className="rb-lede"><Copy text={content.heroText} /></p>
-        </div>
-        <div className="rb-container rb-contact-grid">
-          <div className="rb-contact-form"><ContactForm language={config.language} /></div>
-          <div className="rb-contact-side"><Sections content={content} narrow /></div>
+          <p className="rb-lede"><Copy text={content.heroText?.replace("the form", "[the form](#contact-form)")} /></p>
         </div>
         <section lang="en" className="rb-tone" aria-labelledby="rb-contact-tool">
           <div className="rb-container">
@@ -27,6 +22,10 @@ export default function ContactPage({ config, content }: { config: SiteConfig; c
             <RoomTool strings={t} />
           </div>
         </section>
+        <div className="rb-container rb-contact-grid">
+          <div id="contact-form" className="rb-contact-form"><ContactForm language={config.language} /></div>
+          <div className="rb-contact-side"><Sections content={content} narrow /></div>
+        </div>
       </main>
     </SiteShell>
   );
