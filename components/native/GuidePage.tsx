@@ -7,6 +7,7 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
     <header className="rb-guide-head"><div className="rb-guide-inner">
       <h1>{content.h1}</h1><p>{renderCopy(content.heroText)}</p>
       <small>Updated: <time dateTime={route.lastModified}>{route.lastModified}</time></small>
+      {content.ctas.length > 0 && <p className="rb-guide-ctas">{content.ctas.map(cta => <a key={cta.href + cta.label} className={"rb-btn " + (cta.primary === false ? "rb-btn-secondary" : "rb-btn-primary")} href={cta.href}>{cta.label}</a>)}</p>}
     </div></header>
     <div className="rb-guide-inner">{content.sections.map(section => <section key={section.id} id={section.id}>
       <h2>{section.title}</h2><p><Copy text={section.body}/></p>
@@ -18,7 +19,12 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
       {section.image && <img className="rb-guide-diagram" src={section.image.src} alt={section.image.alt} />}
       {section.steps && <ol>{section.steps.map(step => <li key={step.title}><strong>{step.title}: </strong>{step.body}</li>)}</ol>}
       {section.items && <ul>{section.items.map(item => <li key={item.title}><strong>{item.title}: </strong>{item.body}</li>)}</ul>}
-    </section>)}</div>
+    </section>)}
+      {content.faq && content.faq.length > 0 && <section className="rb-faq" id="faq">
+        <h2>Frequently asked questions</h2>
+        {content.faq.map((entry, i) => <details key={i}><summary>{entry.question}</summary><p><Copy text={entry.answer}/></p></details>)}
+      </section>}
+    </div>
   </article></SiteShell>;
 }
 

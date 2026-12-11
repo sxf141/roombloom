@@ -1,0 +1,100 @@
+{
+  "title": "How room layout suggestions are made: the method explained",
+  "description": "How are room layout suggestions made? Measure the room, confirm furniture from a photo, add your goal, and get keep, move, measure and buy lists with sourced numbers.",
+  "h1": "How room layout suggestions are made: from photo and goal to lists you can act on",
+  "heroText": "You don't want a picture of someone else's room — you want to know whether your sofa can stay. This page explains exactly how the suggestion is built: what goes in, how the four lists come out, and where every number in them comes from. Once you've seen the method, you can run it on your own room.",
+  "ctas": [
+    {
+      "label": "Upload your room photo",
+      "href": "/#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "inputs",
+      "title": "First, the inputs: the room and the furniture, measured",
+      "body": "No judgement can come out of a tool that knows nothing about your room. Before any suggestion is made, four things have to be on the table:",
+      "items": [
+        {
+          "title": "Room dimensions",
+          "body": "The length and width of the room, so every placement is checked against a real boundary rather than a guess."
+        },
+        {
+          "title": "Doors and windows",
+          "body": "Where they are and which way they open, because a door swing and a light source rule out more placements than taste does."
+        },
+        {
+          "title": "Current walkways",
+          "body": "How you actually move through the room today — to the seat, to the window, to the next room. A layout has to keep these routes working."
+        },
+        {
+          "title": "Furniture sizes",
+          "body": "The dimensions of the pieces you already own. If you don't have them yet, the measure-first list tells you which ones to take and the [measurement sheet](/measure/) gives you a place to record them."
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "title": "One photo confirms what you already own",
+      "body": "You don't type in a furniture inventory — you upload one photo of the room. From it, the large pieces are identified: sofa, bed, table, wardrobe, and so on. You then check the list piece by piece: confirm what was found correctly, tick off anything that was missed, and remove anything that has already left the room. The result is a confirmed inventory of what stays in the conversation. Each piece is marked as clearly usable, or as uncertain — an uncertain piece isn't rejected, it's flagged for you to decide."
+    },
+    {
+      "id": "goal",
+      "title": "Your goal turns the inventory into four lists",
+      "body": "A room on its own doesn't need advice; a goal does. \"Keep the sofa\", \"make it feel more spacious\", \"rental, no drilling\" — you state what you want, and the goal is treated as a hard input, not a hint. Rental constraints like no drilling or buying nothing new are first-class here, not afterthoughts. With the inventory and the goal in hand, the suggestion is generated against three tests: the walking routes, the clear width of the passages between pieces, and the spacing between furniture. The output is four lists:",
+      "items": [
+        {
+          "title": "Keep",
+          "body": "What stays where it is, and why it earns its spot given your goal."
+        },
+        {
+          "title": "Move",
+          "body": "What changes position, where to, and which route or clearance that change protects."
+        },
+        {
+          "title": "Measure",
+          "body": "Which dimensions to take before anything else can be decided, in the order that matters."
+        },
+        {
+          "title": "Buy",
+          "body": "Whether anything is worth adding at all — and if it is, the size range that would fit, so you don't buy wrong."
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Every number carries its source",
+      "body": "A clearance or spacing figure in a list is only useful if you can trust it. Each number in the lists — a passage width, a gap between pieces — is written with its source attached, and you can click through to see where it comes from. The rule runs the other way too: if no source can be found for a number, that number is not written into the suggestion. You never have to take a figure on faith or wonder whether it was invented to fill the page."
+    },
+    {
+      "id": "actionable",
+      "title": "From lists to things you can do this afternoon",
+      "body": "The suggestion is written to be worked, not admired. The measure list is ordered: it tells you which dimensions to take first, because some answers decide the rest. When you fill those measurements back in, the lists update — a piece that was marked uncertain gets a verdict, and a move that was provisional either stands or changes. The buy list works the same way: with your real measurements recorded on the [measurement sheet](/measure/), the size range for a possible addition narrows to what actually fits your room, not what fits a typical one."
+    },
+    {
+      "id": "mistakes",
+      "title": "The mistake this method exists to avoid",
+      "body": "The usual route is a style-swap image: upload a photo, get back the same room in another aesthetic. It looks decisive and decides nothing about your room. It never checks whether the sofa still fits the new arrangement, whether anyone can walk to the window, or whether the piece you wanted to keep physically can. A picture answers \"what could this look like?\" — but your question is \"can my sofa stay, and what do I do first?\" That is a question about dimensions, routes and clearances, so the method measures them and puts the answer in lists you can act on, not in a render you can only admire."
+    },
+    {
+      "id": "try",
+      "title": "Run it on your own room",
+      "body": "You have seen the whole path: measured inputs, a confirmed photo inventory, your goal, four sourced lists, then real numbers filled back in. The shortest way to understand it is to go through it once with your own room. Upload a photo on the home page and read the first list the way you now know it was built."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need to sign up or install anything?",
+      "answer": "No. The tool runs in your browser, and your first list is generated on your own device — no account needed to see it."
+    },
+    {
+      "question": "Can I rerun the same room later?",
+      "answer": "Yes. Rerunning a room is the normal rhythm: after a season change, a move, or a new roommate, upload the room again with your recorded measurements and get fresh lists for the new situation."
+    },
+    {
+      "question": "Will it draw a picture of my redesigned room?",
+      "answer": "No — and that is deliberate. The output is the four lists with sourced numbers, because the decision you need to make is about what fits and what to do first, not about a style render."
+    }
+  ]
+}

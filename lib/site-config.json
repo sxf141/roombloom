@@ -232,6 +232,17 @@
       "role": "guide",
       "indexPolicy": "index",
       "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "role": "guide",
+      "title": "How room layout suggestions are made: the method explained",
+      "description": "How are room layout suggestions made? Measure the room, confirm furniture from a photo, add your goal, and get keep, move, measure and buy lists with sourced numbers.",
+      "index": true,
+      "navLabel": "Method",
+      "lastModified": "2026-12-11",
+      "canonical": "/methodology/"
     }
   ],
   "nav": [
@@ -250,6 +261,10 @@
     {
       "label": "Measuring",
       "href": "/measure/"
+    },
+    {
+      "label": "Method",
+      "href": "/methodology/"
     },
     {
       "label": "Rentals",
@@ -1799,6 +1814,10 @@
     {
       "title": "Help",
       "links": [
+        {
+          "label": "Method",
+          "href": "/methodology/"
+        },
         {
           "label": "Contact",
           "href": "/contact/"
