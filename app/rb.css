@@ -69,6 +69,8 @@ html{scroll-behavior:smooth}
 .rb-drop:hover .rb-drop-btn{background:#1F5A46}
 .rb-drop-hint{font-size:14px;color:#4A5550}
 .rb-example{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+/* In the advice column the sample-checklist button matches the primary button's full-column width. */
+.rb-advice .rb-example .rb-btn{width:100%}
 .rb-builtby{margin:10px 0 0;font-size:13px;color:#A9B3AD}
 .rb-builtby a{color:#A9B3AD}
 .rb-canvas{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px;background:#F3F1E8}
