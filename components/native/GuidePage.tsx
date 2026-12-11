@@ -17,8 +17,8 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
         <tbody>{section.table.rows.map(({cells}) => <tr key={cells[0]}><th scope="row">{cells[0]}</th>{cells.slice(1).map((cell,i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
       </table>}
       {section.image && <img className="rb-guide-diagram" src={section.image.src} alt={section.image.alt} />}
-      {section.steps && <ol>{section.steps.map(step => <li key={step.title}><strong>{step.title}: </strong>{step.body}</li>)}</ol>}
-      {section.items && <ul>{section.items.map(item => <li key={item.title}><strong>{item.title}: </strong>{item.body}</li>)}</ul>}
+      {section.steps && <ol>{section.steps.map(step => <li key={step.title}><strong>{step.title}: </strong><Copy text={step.body}/></li>)}</ol>}
+      {section.items && <ul>{section.items.map(item => <li key={item.title}><strong>{item.title}: </strong><Copy text={item.body}/></li>)}</ul>}
     </section>)}
       {content.faq && content.faq.length > 0 && <section className="rb-faq" id="faq">
         <h2>Frequently asked questions</h2>
