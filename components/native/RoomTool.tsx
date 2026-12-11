@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ExampleCredit } from "./ExampleCredit";
 import exampleRoom from "../../lib/example-room.json";
-import { reportClarityEvent } from "../../lib/room-metrics";
 import { detectFurniture } from "../../lib/detect";
 import {
   adviceLists,
@@ -67,13 +66,12 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
   const itemNames = parseFurniture(furnitureText);
   const working = phase === "model" || phase === "image" || phase === "infer";
 
+  // every event the tool reports goes through the site's one event helper (lib/shipsite-events track):
+  // it adds the path and task attempt context, reports the vendors, and posts to /api/_site/events
+  // at the moment the event happens (the route answers 422 unknown_page to a body without a path,
+  // which is where a direct post here lost every tool_job, task_error and export event).
   function event(name: string, props: Record<string, string | number | boolean>) {
-    reportClarityEvent(name);
-    const body = JSON.stringify({ name, ...props });
-    try {
-      if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
-    } catch { /* sendBeacon unavailable: fall through to fetch */ }
-    fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+    track(name, props);
   }
 
   const attempt = useRef<{ id: string; complete: boolean } | null>(null);
