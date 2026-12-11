@@ -7,7 +7,7 @@ import room from "../../lib/example-room.json";
 type S = PageContent["sections"][number];
 
 /** Renders content.<page>.sections in the array's order, each by its own shape. */
-export function Sections({ content, narrow = false }: { content: PageContent; narrow?: boolean }) {
+export function Sections({ content, narrow = false, faqTitle = "Frequently asked questions" }: { content: PageContent; narrow?: boolean; faqTitle?: string }) {
   const faq = content.faq ?? [];
   return (
     <div className={narrow ? "rb-reading" : undefined}>
@@ -48,7 +48,7 @@ export function Sections({ content, narrow = false }: { content: PageContent; na
       })}
       {faq.length ? (
         <section className="rb-section rb-container rb-faq" id="faq">
-          <h2>Frequently asked questions</h2>
+          <h2>{faqTitle}</h2>
           {faq.map((f, i) => (<details key={i}><summary>{f.question}</summary><p><Copy text={f.answer} /></p></details>))}
         </section>
       ) : null}
