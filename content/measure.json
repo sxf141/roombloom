@@ -52,24 +52,39 @@
       "id": "readings",
       "title": "Where to put the tape",
       "body": "Use scraps of paper at the corners of the proposed footprint. Include any gap you need behind the sofa, rather than assuming the back can sit flush.",
-      "steps": [
-        {
-          "title": "Find the outer edges",
-          "body": "Measure across the widest points, often the arms, not the seat. Measure from the furthest projection at the back to the front edge and from the floor to the highest cushion. For a recliner, record a second depth with the footrest extended."
-        },
-        {
-          "title": "Pick two stopping points on the wall",
-          "body": "Start at the edge of the door trim, radiator clearance or other space that must stay free. End at the next obstruction. Check at arm and back height as well as along the floor: a window sill may project into the footprint."
-        },
-        {
-          "title": "Trace the moving door",
-          "body": "Measure from the hinge to the outer edge of the leaf. Open it slowly from closed to its normal stop, marking the outer corner’s path on the floor with paper. The whole sector between the closed and open positions must stay free, not just the curved line. Check that the handle clears the arm too."
-        },
-        {
-          "title": "Find the pinch point",
-          "body": "Follow the usual walk from the entrance past the marked sofa. Measure straight across each tight spot, from the nearest sofa edge to the opposite obstacle. Repeat with a dining chair pulled out if that is how you use the room. Record the smallest gap and its location."
-        }
-      ]
+      "table": {
+        "caption": "Four checks for your measuring sheet",
+        "columns": [
+          "What to measure",
+          "Where to start and stop"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Find the outer edges",
+              "Measure across the widest points, often the arms, not the seat. Measure from the furthest projection at the back to the front edge and from the floor to the highest cushion. For a recliner, record a second depth with the footrest extended."
+            ]
+          },
+          {
+            "cells": [
+              "Pick two stopping points on the wall",
+              "Start at the edge of the door trim, radiator clearance or other space that must stay free. End at the next obstruction. Check at arm and back height as well as along the floor: a window sill may project into the footprint."
+            ]
+          },
+          {
+            "cells": [
+              "Trace the moving door",
+              "Measure from the hinge to the outer edge of the leaf. Open it slowly from closed to its normal stop, marking the outer corner’s path on the floor with paper. The whole sector between the closed and open positions must stay free, not just the curved line. Check that the handle clears the arm too."
+            ]
+          },
+          {
+            "cells": [
+              "Find the pinch point",
+              "Follow the usual walk from the entrance past the marked sofa. Measure straight across each tight spot, from the nearest sofa edge to the opposite obstacle. Repeat with a dining chair pulled out if that is how you use the room. Record the smallest gap and its location."
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "example",
@@ -87,9 +102,52 @@
       ]
     },
     {
+      "id": "footrest",
+      "title": "Will the walkway still work with the footrest up?",
+      "body": "At Spot A, use removable tape to outline the sofa on the floor with the footrest closed. Mark the front feet so you have a fixed reference. Fully extend the footrest and measure from those marks to its tip. Use a dashed tape line to mark its width and reach, including any change at the back of the sofa. Repeat at Spot B.",
+      "table": {
+        "caption": "Example · narrowest gap on the way to the kitchen",
+        "columns": [
+          "Footrest",
+          "Spot A",
+          "Spot B"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Closed",
+              "95 cm",
+              "85 cm"
+            ]
+          },
+          {
+            "cells": [
+              "Extended",
+              "55 cm",
+              "80 cm"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "Measure both ways",
+          "body": "At each spot, check the whole route against the closed outline, then the extended one. Write down the smallest gap and where it occurs each time."
+        },
+        {
+          "title": "Walk the route",
+          "body": "Carry your usual basket past each outline without stepping over the tape. Can you turn and open the door without edging sideways?"
+        },
+        {
+          "title": "Choose a trial spot",
+          "body": "For a 75 cm target, try B first if the door clears. A starts wider but leaves only 55 cm with the footrest up. If neither route works, shift the tape and test again."
+        }
+      ]
+    },
+    {
       "id": "next",
       "title": "Take the numbers back to the room",
-      "body": "With both spots marked, [walk both routes to compare the two sofa positions](/living-room/). Keep your sheet beside the [room layout planner](/) so that a photo suggestion never takes the place of a measured gap. If you wonder how a photo and a goal turn into those suggestions, the [method behind the layout suggestions](/methodology/) explains each step, including where the numbers come from."
+      "body": "With both spots marked, [walk both routes to compare the two sofa positions](/living-room/). To keep your sofa and leave the passage clear, [open the room layout planner](/#rb-tool), choose “More walking space” and upload a room photo showing the sofa and doorway. Confirm the sofa on the furniture list. Check each suggestion against your door swing and the gap you need with the footrest up. A photo cannot verify those measurements. If you wonder how a photo and a goal turn into those suggestions, the [method behind the layout suggestions](/methodology/) explains each step, including where the numbers come from."
     }
   ]
 }
