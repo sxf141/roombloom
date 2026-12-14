@@ -195,7 +195,7 @@
       "navLabel": "Living rooms",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-13"
     },
     {
       "path": "/small-apartment/",
@@ -219,7 +219,7 @@
       "navLabel": "Measuring",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-13"
     },
     {
       "path": "/rental/",
@@ -231,7 +231,7 @@
       "navLabel": "Rentals",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-12"
     },
     {
       "path": "/methodology/",
@@ -1843,6 +1843,7 @@
     }
   ],
   "footerNote": "Practical room plans, starting with the furniture you own.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "accounts_missing",
     "deferred": [

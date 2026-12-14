@@ -44,9 +44,18 @@
       ]
     },
     {
+      "id": "route-choice",
+      "title": "Which route needs to stay clear?",
+      "body": "Look at who had to stop, not just which gap was widest. If you carry laundry past someone watching TV every evening, try the sofa away from the wall, provided you can still turn and sit down comfortably. If you rarely use the balcony and the turn around the arm is awkward, keep the sofa against the wall as long as you can still reach and open the balcony door."
+    },
+    {
+      "id": "retry",
+      "title": "What to try if neither layout works",
+      "body": "Compare the spots you marked. If both walks got easier without the coffee table, keep the sofa and try the table beside the far arm. If the basket still catches the near arm even without the table, shift the taped sofa outline toward the balcony, leaving the door clear. Walk both routes again before moving the sofa."
+    },
+    {
       "id": "next",
-      "title": "Use your measurements in your own plan",
-      "body": "Enter your measurements in the [room layout tool](/#tool). If a suggestion doesn't work on the walk-through, [tell us](/contact/#wrong-result) where you had to turn sideways and whether anyone was seated. If the same space also has to fit a pulled-out chair or open drawer, try the [small apartment furniture checklist](/small-apartment/). For a move you can undo, record the starting position with the [rental trial checklist](/rental/)."
+      "body": "Upload a room photo to the [room layout tool](/#tool). Include your measurements and explain what you want to keep and where you got stuck: “Keep my sofa. The laundry basket catches the arm by the entrance even with the coffee table out of the way.” If a suggestion doesn't work on the walk-through, [tell us](/contact/#wrong-result) where you had to turn sideways and whether anyone was seated. If the same space also has to fit a pulled-out chair or open drawer, try the [small apartment furniture checklist](/small-apartment/). For a move you can undo, record the starting position with the [rental trial checklist](/rental/)."
     },
     {
       "id": "example",
