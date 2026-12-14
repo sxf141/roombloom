@@ -10,7 +10,10 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
       {content.ctas.length > 0 && <p className="rb-guide-ctas">{content.ctas.map(cta => <a key={cta.href + cta.label} className={"rb-btn " + (cta.primary === false ? "rb-btn-secondary" : "rb-btn-primary")} href={cta.href}>{cta.label}</a>)}</p>}
     </div></header>
     <div className="rb-guide-inner">{content.sections.map(section => <section key={section.id} id={section.id}>
-      <h2>{section.title}</h2><p><Copy text={section.body}/></p>
+      <h2>{section.title}</h2>
+      {section.body.split("\n\n").map((paragraph, i) => (
+        <p key={i}><Copy text={paragraph}/></p>
+      ))}
       {section.table && <table className="rb-measure-sheet">
         <caption>{section.table.caption}</caption>
         <thead><tr>{section.table.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
