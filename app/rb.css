@@ -139,7 +139,8 @@ html{scroll-behavior:smooth}
 .rb-steps li strong{display:block;color:#1D2A24;font-size:16px;margin:2px 0 4px}
 
 /* sections below */
-.rb-section{padding:56px 0}
+.rb-section,.rb-guide section,.rb-tiers-wrap,.rb-compare{padding-block-start:clamp(28px,4vw,48px)}
+.rb-section{padding-bottom:56px}
 .rb-section:nth-child(even){background:#F7F6EF}
 .rb-container{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
 .rb-section h2{font-size:30px;line-height:1.25;margin:0 0 12px;color:#1D2A24;text-wrap:balance}
@@ -190,7 +191,6 @@ html{scroll-behavior:smooth}
   display:grid;
   justify-items:center;
   gap:20px;
-  padding-block:clamp(24px,4vw,30px) clamp(36px,5vw,52px);
 }
 .rb-pricing .rb-billing-toggle{
   display:inline-flex;
@@ -279,7 +279,7 @@ html{scroll-behavior:smooth}
   font-weight:600;
   text-align:center;
 }
-.rb-pricing .rb-section{padding-block:clamp(22px,4vw,38px);background:none}
+.rb-pricing .rb-section{padding-block-end:clamp(22px,4vw,38px);background:none}
 .rb-pricing .rb-compare h2{font-size:clamp(1.625rem,3vw,2rem);line-height:1.25;margin:0 0 14px}
 .rb-pricing .rb-table-wrap{margin:0;border:1px solid #D9D6C8;border-radius:12px}
 .rb-pricing .rb-table{table-layout:fixed;overflow-wrap:anywhere}
@@ -369,7 +369,7 @@ html{scroll-behavior:smooth}
   .rb-steps{grid-template-columns:1fr}
   .rb-two{grid-template-columns:1fr}
   .rb-plans{grid-template-columns:1fr}
-  .rb-section{padding:40px 0}
+  .rb-section{padding-bottom:40px}
   .rb-section h2{font-size:26px}
   .rb-section p,.rb-section li{font-size:16px}
   .rb-page-head h1{font-size:30px}
@@ -469,7 +469,7 @@ html{scroll-behavior:smooth}
 .rb-guide-head{background:#f5c518;padding:clamp(30px,5vw,66px) 0;border-bottom:2px solid #29352d}
 .rb-guide h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.18;text-wrap:balance;margin:0}
 .rb-guide-head small{font-variant-numeric:tabular-nums}
-.rb-guide section{padding-block:clamp(28px,4vw,48px);border-bottom:1px solid #d6d4c7;scroll-margin-top:80px}
+.rb-guide section{padding-block-end:clamp(28px,4vw,48px);border-bottom:1px solid #d6d4c7;scroll-margin-top:80px}
 .rb-guide h2{font-size:clamp(1.4rem,2.5vw,2rem);line-height:1.35;text-wrap:balance;margin:0}
 .rb-guide p,.rb-guide li{font-size:1.0625rem;line-height:1.8;text-wrap:pretty}
 .rb-guide section p:last-child{margin-bottom:0}
