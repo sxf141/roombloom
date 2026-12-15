@@ -420,6 +420,11 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         <section id="rb-advice" data-capability="keep-move-advice" data-operation="tool-spec" data-state={resultState} className="rb-spec rb-advice" aria-labelledby="rb-advice-h">
           <h2 id="rb-advice-h" className="rb-sr">{t.keepMoveTitle}</h2>
           <p className="rb-status rb-advice-sum" role="status" data-tool-output>{lists ? fm(t.adviceReady, { room: ROOM_NAMES[room], goal: goalLabel }) : itemNames.length ? "Review your furniture, then confirm to create your plan." : !photo ? "Choose a room photo to start your checklist." : "Enter your furniture below or review the pieces found in your photo."}</p>
+          <div className="rb-actions">
+            <button type="button" className="rb-btn rb-btn-primary" data-tool-primary data-jtbd-action="generate" onClick={pressGenerate}
+>{primaryLabel}</button>
+          </div>
+          <details className="rb-inventory-options" open={photo || itemNames.length ? true : undefined}><summary>More options</summary>
           <div className="rb-example">
             <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
           </div>
@@ -434,11 +439,6 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 <option value="none">{CONSTRAINT_NAMES.none}</option><option value="rental">{CONSTRAINT_NAMES.rental}</option><option value="buynothing">{CONSTRAINT_NAMES.buynothing}</option>
               </select></label>
           </div>
-          <div className="rb-actions">
-            <button type="button" className="rb-btn rb-btn-primary" data-tool-primary data-jtbd-action="generate" onClick={pressGenerate}
->{primaryLabel}</button>
-          </div>
-          <details className="rb-inventory-options" open={photo || itemNames.length ? true : undefined}><summary>More options</summary>
           <div className="rb-list-edit">
             <div className="rb-field">
               <label htmlFor="rb-furniture" className="rb-label">{t.furnitureLabel}</label>

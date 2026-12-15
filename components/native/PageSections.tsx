@@ -1,3 +1,4 @@
+import { Section } from "../Layout";
 import type { PageContent } from "../../lib/content";
 import { Copy } from "./Copy";
 
@@ -19,6 +20,31 @@ export function Sections({ content, narrow = false, faqTitle = "Frequently asked
         const img = typeof image === "string" ? { src: image, alt: s.title } : image;
         const text = (v: string | { title?: string; body?: string; text?: string }) => typeof v === "string" ? v : `${v.title ? v.title + ": " : ""}${v.body ?? v.text ?? ""}`;
         const copy = (v: string) => <Copy text={v} />;
+        if (s.id === "free-value") return (
+          <Section key={s.id} id={s.id} title={s.title} className="rb-section">
+            <p className="rb-body">{copy(s.body)}</p>
+          </Section>
+        );
+        if (s.id === "free-lists" || s.id === "free-steps") {
+          const rows = items ?? steps;
+          if (rows?.length && rows.every(row => typeof row !== "string" && row.title)) return (
+            <section key={s.id} id={s.id} className="rb-section rb-container">
+              <h2>{s.title}</h2>
+              {s.body && <p className="rb-body">{copy(s.body)}</p>}
+              <div className="ss-scroll"><table className="rb-measure-sheet"><tbody>
+                {rows.map((row, index) => typeof row === "string" ? (
+                  <tr key={row}>
+                    <th scope="row">{steps ? `${index + 1}.` : row.split("**")[1]}</th>
+                    <td>{copy(steps ? row : row.replace(/^\*\*[^*]+\*\*\s*/, ""))}</td>
+                  </tr>
+                ) : <tr key={row.title}>
+                  <th scope="row">{steps && `${index + 1}. `}{row.title}</th>
+                  <td>{copy(text({...row, title: undefined}))}</td>
+                </tr>)}
+              </tbody></table></div>
+            </section>
+          );
+        }
         return (
           <section key={s.id || i} id={s.id} className={"rb-section rb-container" + (i % 2 ? " rb-tone" : "")}>
             {img?.src ? (

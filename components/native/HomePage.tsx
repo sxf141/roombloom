@@ -1,3 +1,4 @@
+import { HeroTool } from "../Layout";
 import type { SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -11,15 +12,11 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
   const t = uiStringsFor("en");
   return (
     <SiteShell config={config} lastUpdated={config.routes.find(route => route.path === "/")?.lastModified}>
-      <section className="rb-first">
-        <div className="rb-container rb-first-grid">
-          <div className="rb-intro">
-            <h1>{content.h1}</h1>
-            <p className="rb-lede"><Copy text={content.heroText} /></p>
-          </div>
+      <div className="rb-first">
+        <HeroTool className="rb-container" title={content.h1} intro={<Copy text={content.heroText} />}>
           <section id="tool" aria-label="Room planner"><RoomTool strings={t} /></section>
-        </div>
-      </section>
+        </HeroTool>
+      </div>
       <div className="rb-home-notes"><Sections faqTitle="Free planner FAQ" content={content} /></div>
       <section className="rb-section rb-closing">
         <div className="rb-container">
