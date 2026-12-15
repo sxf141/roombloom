@@ -27,7 +27,7 @@ export function Sections({ content, narrow = false, faqTitle = "Frequently asked
         );
         if (s.id === "free-lists" || s.id === "free-steps") {
           const rows = items ?? steps;
-          if (rows?.length && rows.every(row => typeof row !== "string" && row.title)) return (
+          if (rows?.length) return (
             <section key={s.id} id={s.id} className="rb-section rb-container">
               <h2>{s.title}</h2>
               {s.body && <p className="rb-body">{copy(s.body)}</p>}
