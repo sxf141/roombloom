@@ -353,8 +353,8 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
 
   return (
     <div className={"rb-tool" + (!photo ? " rb-awaiting-photo" : "")} id="rb-tool" data-instrument ref={rootRef}>
-      <div className="rb-tool-grid">
-        <div className="rb-col rb-col-left">
+      <div className={photo ? "rb-tool-grid" : "ss-stack"}>
+        <div className="rb-col rb-col-left ss-tool-part">
           <div className="rb-season-goal">
             <label className="rb-field"><span className="rb-label">{t.goalLabel}</span>
               <select value={christmas ?? goal} data-tool-input="goal" onChange={(e) => {const v=e.target.value; setChristmas(v in CHRISTMAS_GOALS ? v as ChristmasGoal : null); setGoal(v in CHRISTMAS_GOALS ? 'space' : v as Goal); selectTrial(0);}}>
@@ -370,7 +370,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
                 <canvas ref={canvasRef} className="rb-canvas" role="img" aria-label={t.detectTitle} />
               </div>
             ) : (
-              <button type="button" onClick={() => fileRef.current?.click()} className={"rb-drop" + (drag ? " is-drag" : "")}
+              <button type="button" onClick={() => fileRef.current?.click()} className={"rb-drop ss-drop" + (drag ? " is-drag" : "")}
                 onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
                 onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files?.[0]); }}>
@@ -382,7 +382,6 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             )}
             <div className="rb-example">
               <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="detect-furniture" onClick={loadExample}>{t.exampleLabel}</button>
-              <details className="rb-credit-details"><summary>Sample photo credit</summary><ExampleCredit /></details>
             </div>
             {working ? (
               <div className="rb-progress" role="status" aria-live="polite">
@@ -425,6 +424,8 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
 >{primaryLabel}</button>
           </div>
           <details className="rb-inventory-options" open={photo || itemNames.length ? true : undefined}><summary>More options</summary>
+              <details className="rb-credit-details"><summary>Sample photo credit</summary><ExampleCredit /></details>
+      {!photo && <details className="rb-example-details"><summary>Same room, clearer walkway</summary><LayoutExample /></details>}
           <div className="rb-example">
             <button type="button" className="rb-btn rb-btn-secondary" data-shipsite-example="keep-move-advice" onClick={loadExampleAdvice}>{t.exampleAdviceLabel}</button>
           </div>
@@ -514,7 +515,7 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
         </div>
       </section>
 
-        <div className="rb-col rb-col-right">
+        {(photo || lists || exportBox != null) && <div className="rb-col rb-col-right">
           <section data-capability="export-list" data-operation="tool-spec" data-state={lists ? "success" : "empty"} className="rb-spec rb-export" aria-labelledby="rb-export-h">
             <h2 id="rb-export-h" className="rb-sr">{t.exportTitle}</h2>
             <div className="rb-field">
@@ -528,10 +529,10 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
             </div>
             {exportStatus ? <p className="rb-status" data-tool-output role="status">{exportStatus}</p> : null}
           </section>
-        </div>
+        </div>}
 
         {/* 3. Pro: a second read of the photo by the cloud model */}
-        <details className="rb-cloud" data-capability="cloud-read" data-operation="tool-spec" data-state={cloud.state === "working" ? "processing" : cloud.state === "done" ? "success" : cloud.state === "error" ? "validation_error" : "empty"}>
+        {photo && <details className="rb-cloud" data-capability="cloud-read" data-operation="tool-spec" data-state={cloud.state === "working" ? "processing" : cloud.state === "done" ? "success" : cloud.state === "error" ? "validation_error" : "empty"}>
           <summary>{t.cloudTitle}</summary>
           <p className="rb-small">{t.cloudNote}</p>
           <label className="rb-field"><span className="rb-label">{t.cloudPromptLabel}</span>
@@ -540,9 +541,8 @@ export default function RoomTool({ strings }: { strings: UiStrings }) {
           <div className="rb-actions"><label><input type="checkbox" checked={!!photo && consentedPhoto === photo.file} disabled={!photo || cloud.state === "working"} onChange={e => setConsentedPhoto(e.target.checked ? photo?.file ?? null : null)} /> I agree to send this photo to OpenAI for room recognition.</label>
                 <button type="button" className="rb-btn rb-btn-secondary" data-jtbd-action="analyze" onClick={askCloud} disabled={!photo || consentedPhoto !== photo.file || cloud.state === "working"}>{t.cloudBtn}</button></div>
           <p className={cloud.state === "done" ? "rb-cloud-answer" : "rb-error"} data-tool-output role="status">{cloud.text}</p>
-            </details>
+            </details>}
       </div>
-      {!photo && <details className="rb-example-details"><summary>Same room, clearer walkway</summary><LayoutExample /></details>}
     </div>
   );
 }
