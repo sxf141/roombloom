@@ -518,7 +518,8 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   .rb-awaiting-photo .rb-tool-grid > .rb-col-left{grid-area:1 / 1}
   .rb-awaiting-photo .rb-tool-grid > .rb-layout-example{grid-area:1 / 2}
   .rb-awaiting-photo .rb-tool-grid > .rb-advice{display:block;grid-area:2 / 1 / auto / -1}
-  .rb-awaiting-photo .rb-tool-grid > .rb-col-right,.rb-awaiting-photo .rb-tool-grid > .rb-cloud{grid-column:1/-1;grid-row:auto}
+  .rb-awaiting-photo .rb-tool-grid > .rb-col-right{grid-area:2 / 2}
+  .rb-awaiting-photo .rb-tool-grid > .rb-cloud{grid-column:1/-1;grid-row:auto}
 }
 
 .rb-pricing > .rb-container{width:100%}
@@ -540,7 +541,8 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .rb-example-details{margin-top:12px}.rb-example-details .rb-layout-example{max-width:36rem}
 @media(min-width:901px){
  .rb-awaiting-photo .rb-tool-grid>.rb-advice{grid-area:1 / 2;display:block}
- .rb-awaiting-photo .rb-tool-grid>.rb-col-left{grid-area:1 / 1}
+ .rb-awaiting-photo .rb-tool-grid>.rb-col-left{grid-area:1 / 1 / span 2}
+ .rb-awaiting-photo .rb-export-btns{grid-template-columns:1fr 1fr}
  .rb-awaiting-photo .rb-advice>.rb-folder[data-state="empty"]{display:none}
  .rb-tool:not(.rb-awaiting-photo) .rb-inventory-options{grid-column:2;grid-row:3}
  .rb-contact-grid{grid-template-columns:minmax(0,1fr)}
