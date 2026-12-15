@@ -11,9 +11,17 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
     </div></header>
     <div className="rb-guide-inner">{content.sections.map(section => <section key={section.id} id={section.id}>
       <h2>{section.title}</h2>
-      {section.body.split("\n\n").map((paragraph, i) => (
+      <div className="ss-flow">{section.body.split("\n\n").map((paragraph, i) => (
         <p key={i}><Copy text={paragraph}/></p>
-      ))}
+      ))}</div>
+      {section.id === 'verify' && section.title === 'Test both layouts with two people' && (
+        <div className="ss-scroll"><table className="rb-measure-sheet">
+          <thead><tr><th scope="col">Layout</th><th scope="col">Entrance to seat</th><th scope="col">Entrance to balcony</th></tr></thead>
+          <tbody>{['Against the wall', 'Away from the wall'].map(label => <tr key={label}>
+            <th scope="row">{label}</th><td>___ cm</td><td>___ cm</td>
+          </tr>)}</tbody>
+        </table></div>
+      )}
       {section.table && <table className="rb-measure-sheet">
         <caption>{section.table.caption}</caption>
         <thead><tr>{section.table.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
