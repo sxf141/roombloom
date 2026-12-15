@@ -78,6 +78,25 @@
       "body": "The usual route is a style-swap image: upload a photo, get back the same room in another aesthetic. It looks decisive and decides nothing about your room. It never checks whether the sofa still fits the new arrangement, whether anyone can walk to the window, or whether the piece you wanted to keep physically can. A picture answers \"what could this look like?\" — but your question is \"can my sofa stay, and what do I do first?\" That is a question about dimensions, routes and clearances, so the method measures them and puts the answer in lists you can act on, not in a render you can only admire."
     },
     {
+      "id": "chair-gap",
+      "title": "What can a photo tell you about the gap behind a chair?",
+      "body": "A photo can show that the route to the kitchen runs behind the end chair. If the chair is tucked in, the picture misses the moment that matters: someone sitting down to eat. The camera angle can also make the gap look wider than it is.\n\nFor example, measure from the back of the chair to the wall at the narrowest point. Use the same two edges for both tape readings. These example measurements come from the room, not the photo. Neither number is a minimum for other rooms.",
+      "table": {
+        "caption": "Example: space behind the end chair",
+        "columns": ["Chair position", "Gap to wall"],
+        "rows": [
+          {"cells": ["Tucked in", "90 cm"]},
+          {"cells": ["Pulled out, diner seated", "55 cm"]},
+          {"cells": ["Space taken up by pulling out the chair", "90 cm − 55 cm = 35 cm"]}
+        ]
+      }
+    },
+    {
+      "id": "end-chair",
+      "title": "Keep the table, then test the chair at the end",
+      "body": "Before buying another chair, put one you own at the end of the table. Ask someone to sit as they would for dinner. Walk behind them with an empty tray on your usual route to the kitchen. Can you pass without turning sideways or asking them to scoot in?\n\nIf you have to squeeze through, move the chair to the long side and repeat the walk with the same person seated. If that clears the route, you can keep the table and leave the end open. If you still want an end seat, compare the new chair’s depth with the one you tested and try it in place before committing.\n\nUse the Upload your room photo link to open the homepage planner. Bring a photo showing the table and walkway and a goal: keep the table and make room to pass. Check the existing furniture list, correct any missing pieces and confirm it. Use the suggestions to decide what to keep, what to adjust, where to measure and whether to add anything at all."
+    },
+    {
       "id": "try",
       "title": "Run it on your own room",
       "body": "You have seen the whole path: measured inputs, a confirmed photo inventory, your goal, four sourced lists, then real numbers filled back in. The shortest way to understand it is to go through it once with your own room. Upload a photo on the home page and read the first list the way you now know it was built."
