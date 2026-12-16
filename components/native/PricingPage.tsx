@@ -33,7 +33,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <main className="rb-page rb-pricing" id="main">
         <div className="rb-container"><header className="rb-page-head">
-          <h1>{content.h1}</h1>
+          <div className="rb-guide-inner"><h1>{content.h1}</h1></div>
           {content.heroText ? <p className="rb-lede"><Copy text={content.heroText} /></p> : null}
         </header></div>
 
@@ -59,7 +59,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
         </section>
 
         <section className="rb-container rb-compare" aria-labelledby="rb-compare-h">
-          <h2 id="rb-compare-h">{t.pricingCompareTitle}</h2>
+          <div className="rb-guide-inner"><h2 id="rb-compare-h">{t.pricingCompareTitle}</h2></div>
           <div className="rb-table-wrap">
             <table className="rb-table rb-compare-table">
               <thead><tr><th scope="col">{t.pricingCompareFeature}</th><th scope="col">Free</th><th scope="col">Pro (coming soon)</th></tr></thead>
