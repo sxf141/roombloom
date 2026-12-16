@@ -8,7 +8,7 @@ import room from "../../lib/example-room.json";
 type S = PageContent["sections"][number];
 
 /** Renders content.<page>.sections in the array's order, each by its own shape. */
-export function Sections({ content, narrow = false, faqTitle = "Frequently asked questions" }: { content: PageContent; narrow?: boolean; faqTitle?: string }) {
+export function Sections({ content, narrow = false, alignText = false, faqTitle = "Frequently asked questions" }: { content: PageContent; narrow?: boolean; alignText?: boolean; faqTitle?: string }) {
   const faq = content.faq ?? [];
   return (
     <div className={narrow ? "rb-reading" : undefined}>
@@ -46,7 +46,7 @@ export function Sections({ content, narrow = false, faqTitle = "Frequently asked
           );
         }
         return (
-          <section key={s.id || i} id={s.id} className={"rb-section rb-container" + (i % 2 ? " rb-tone" : "")}>
+          <section key={s.id || i} id={s.id} className={"rb-section rb-container" + (alignText && !img ? " rb-legal-grid" : "") + (i % 2 ? " rb-tone" : "")}>
             {img?.src ? (
               <div className="rb-two">
                 <div>
