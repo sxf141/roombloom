@@ -524,6 +524,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 
 .rb-pricing > .rb-container{width:100%}
 .rb-pricing .rb-tiers-wrap > p{text-align:center;margin-block:0}
+.ss-hero-head h1{font-size:var(--text-display,var(--step-4))}
 .rb-pricing .rb-page-head h1,
 .rb-privacy .rb-page-head h1{font-size:var(--type-display,clamp(2.5rem,4vw,3.5rem))}
 

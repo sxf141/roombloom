@@ -42,7 +42,7 @@
     {
       "id": "goal",
       "title": "Your goal turns the inventory into four lists",
-      "body": "A room on its own doesn't need advice; a goal does. \"Keep the sofa\", \"make it feel more spacious\", \"rental, no drilling\" — you state what you want, and the goal is treated as a hard input, not a hint. Rental constraints like no drilling or buying nothing new are first-class here, not afterthoughts. With the inventory and the goal in hand, the suggestion is generated against three tests: the walking routes, the clear width of the passages between pieces, and the spacing between furniture. The output is four lists:",
+      "body": "A room on its own doesn't need advice; a goal does. \"Keep the sofa\", \"make it feel more spacious\", \"rental, no drilling\" — you state what you want, and the goal is treated as a hard input, not a hint. Rental constraints like no drilling or buying nothing new are first-class here, not afterthoughts. With the inventory and the goal in hand, the suggestion is generated against three tests: the walking routes, the clear width of the passages between pieces, and the spacing between furniture. If the sofa has to stay, the planner can base its room layout suggestions on smaller pieces that block the same path, such as a side table. The output is four lists:",
       "items": [
         {
           "title": "Keep",
