@@ -165,7 +165,7 @@ html{scroll-behavior:smooth}
 
 /* page header for inner pages */
 .rb-page-head{background:#F5C518;padding:40px clamp(16px,4vw,32px) 36px}
-.rb-page-head h1{font-size:36px;line-height:1.2;margin:0 0 10px;color:#1D2A24;text-wrap:balance}
+.rb-page-head h1,.rb-legal-grid > h1{font-size:36px;line-height:1.2;margin:0 0 10px;color:#1D2A24;text-wrap:balance}
 .rb-page-head p{font-size:18px;line-height:1.6;color:#2E3831;margin:0;max-width:44em}
 .rb-legal{padding:48px 0}
 .rb-legal-grid{display:grid;grid-template-columns:minmax(0,72ch);justify-content:center}
@@ -372,7 +372,7 @@ html{scroll-behavior:smooth}
   .rb-section{padding-bottom:40px}
   .rb-section h2{font-size:26px}
   .rb-section p,.rb-section li{font-size:16px}
-  .rb-page-head h1{font-size:30px}
+  .rb-page-head h1,.rb-legal-grid > h1{font-size:30px}
   .rb-footer-grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -441,7 +441,7 @@ html{scroll-behavior:smooth}
 /* the first screen stays the whole loop at 1440x900 */
 @media (min-width: 1101px){
   .rb-first{padding:12px 0 18px}
-  .rb-first h1{font-size:32px;margin-bottom:6px}
+  .rb-first h1{font-size:var(--text-display,var(--step-4));margin-bottom:6px}
   .rb-first p{margin-bottom:12px}
   .rb-measure-row{grid-template-columns:minmax(0,1fr) 80px;gap:2px 8px}
   .rb-measure-row .rb-measure-in input{width:44px}
@@ -537,6 +537,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 
 
 /* Keep the entry and confirmation side by side before a photo is selected. */
+.rb-inventory-options:not([open]) > details{display:none}
 .rb-inventory-options summary,.rb-example-details summary,.rb-credit-details summary{cursor:pointer;text-decoration:underline;color:#1f5a46;padding-block:8px}
 .rb-example-details{margin-top:12px}.rb-example-details .rb-layout-example{max-width:36rem}
 @media(min-width:901px){

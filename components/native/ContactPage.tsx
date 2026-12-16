@@ -12,19 +12,19 @@ export default function ContactPage({ config, content }: { config: SiteConfig; c
   return (
     <SiteShell config={config}>
       <main className="rb-page rb-legal" id="main">
-        <div className="rb-container rb-page-head">
+        <div className="rb-container rb-legal-grid">
           <h1>{content.h1}</h1>
           <p className="rb-lede"><Copy text={content.heroText?.replace("the form", "[the form](#contact-form)")} /></p>
         </div>
         <section lang="en" className="rb-tone" aria-labelledby="rb-contact-tool">
           <div className="rb-container">
-            <h2 id="rb-contact-tool">{t.contactToolTitle}</h2>
+            <div className="rb-legal-grid"><h2 id="rb-contact-tool">{t.contactToolTitle}</h2></div>
             <RoomTool strings={t} />
           </div>
         </section>
         <div className="rb-container rb-contact-grid">
           <div id="contact-form" className="rb-contact-form"><ContactForm language={config.language} /></div>
-          <div className="rb-contact-side"><Sections content={content} narrow /></div>
+          <div className="rb-contact-side"><Sections content={content} narrow alignText /></div>
         </div>
       </main>
     </SiteShell>
