@@ -7,9 +7,24 @@ export function activeChristmasGoal(names:string[], christmas:ChristmasGoal|null
   if (christmas !== 'tree' || names.some(n => /\btree\b/i.test(n))) return christmas;
   return null;
 }
-export function layoutTrials(names:string[], advice:Advice, goal:Goal, constraint:Constraint, christmas:ChristmasGoal|null) {
+export function layoutTrials(names:string[], advice:Advice, goal:Goal, constraint:Constraint, christmas:ChristmasGoal|null, isLivingRoom:boolean) {
   if (christmas && activeChristmasGoal(names, christmas)) return christmasTrials(names, christmas, constraint);
   const pieces = names.map(name => { const key = parseFurniture(name)[0] ?? name; return { name, key, category:categoryOf(key) }; });
+  if (isLivingRoom && goal === 'space' && !christmas) {
+    const sofa = pieces.find(p => p.category === 'sofa' && p.key !== 'Armchair');
+    const small = ['Coffee table', 'Side table', 'Dining chair', 'Office chair', 'Potted plant', 'Floor lamp']
+      .map(key => pieces.find(p => p.key === key)).find(Boolean);
+    if (sofa && small) {
+      const item = small.name.toLowerCase();
+      const seat = sofa.name.toLowerCase();
+      const measure = `Before and after the move, measure the narrowest clear gap from the ${item}’s route-facing edge to the opposite obstacle. Walk the same route from the doorway both times.`;
+      const decide = `If the walk feels comfortable and doors open fully, keep the ${seat} in place. Otherwise, undo the move and test the other layout before shifting the ${seat}.`;
+      return { mover: small, fixed: pieces.filter(p => p !== small), plans: [
+        ['Clear the middle', `Leave the ${seat} where it is. Try the ${item} along a free room edge, out of the path through the middle.`, measure, decide],
+        ['Group by use', `Leave the ${seat} where it is. Try the ${item} beside the ${seat}, with the walking route around the outside of the seating area.`, measure, decide]
+      ] };
+    }
+  }
   const priority = goal === 'desk' ? ['table','chair','lamp'] : goal === 'light' ? ['plant','storage','sofa','chair'] : ['table','chair','plant','lamp','rug'];
   const rank = (c:string) => priority.includes(c) ? priority.indexOf(c) : priority.length;
   const mover = pieces.filter(p => !(constraint === 'rental' && ['tv','storage'].includes(p.category))).sort((a,b) => rank(a.category)-rank(b.category) || Number(advice.move.some(x=>x.name===b.key))-Number(advice.move.some(x=>x.name===a.key)))[0];
