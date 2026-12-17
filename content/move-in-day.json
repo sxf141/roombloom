@@ -1,0 +1,34 @@
+{
+  "title": "Move-in day furniture placement: what goes where",
+  "description": "Plan what goes where before you unpack: keep exits clear, decide what movers should bring in first, and give them a sofa placement note with a fallback.",
+  "h1": "Move-in day furniture placement: what to put where before you unpack",
+  "heroText": "Before unloading, mark where the doors swing and walk the delivery route with the movers. Keep that route clear and leave every exit unobstructed, as the [U.S. Fire Administration’s home fire escape guidance](https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/) recommends. Pick a box zone outside the delivery route, exits, and door swings. Then agree on which heavy pieces go in first and where each one goes before any boxes come in.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "blank-placement-note",
+      "title": "Write a placement note for the movers",
+      "body": "Pick a fallback before lifting starts, and write down when the movers should stop rather than improvise.\n\nItem:  \nRoom:  \nOrientation:  \nFirst choice:  \nFallback:  \nStop condition:"
+    },
+    {
+      "id": "sofa-placement-note",
+      "title": "Example: a sofa beside the bedroom turn",
+      "body": "Item: Sofa  \nRoom: Living room  \nOrientation: Back to the wall, facing into the room  \nFirst choice: Wall beside the bedroom turn, where the sofa would narrow the delivery route  \nFallback: Opposite wall, after checking that the sofa can reach it and sit there without blocking a doorway  \nStop condition: If neither spot works, pause and agree on another spot before setting the sofa down."
+    },
+    {
+      "id": "unloading-order",
+      "title": "Bring in the bed frame before placing the sofa",
+      "body": "Take the bed frame into the bedroom while the movers still have room to turn. Once it’s in, use the sofa’s first spot only if you can still get in and out of the bedroom easily and all exits stay clear. Otherwise, use the checked fallback."
+    },
+    {
+      "id": "room-fit-and-delivery-fit",
+      "title": "Check the wall and the delivery turn separately",
+      "body": "**Room fit.** Here’s illustrative arithmetic, not a clearance standard or a tool result: a 300 cm wall minus the 120 cm taken up by the door swing leaves 180 cm for a 150 cm sofa. The sofa fits along the wall.\n\n**Delivery fit.** The sofa’s depth still cuts into the turn toward the bedroom. Check the clear openings and the space to pivot at each turn, as [Room & Board’s delivery fit guide](https://www.roomandboard.com/customer-service/delivery/fit-guide) advises. Use the [sofa measurement sheet](/measure/) to record the sofa’s widest points and the tight spots along your route."
+    },
+    {
+      "id": "check-the-settled-room",
+      "title": "Check the walkways once the furniture is in place",
+      "body": "Walk the routes you’ll use every day and measure tight spots by hand. Then open the [home photo planner](/#tool) and upload a photo for a qualitative walkway check. It can suggest where to look, but it doesn’t measure clearances from a photo.\n\nIf you want to try a different arrangement once you’ve lived with the room, use the [rental trial checklist](/rental/) for changes you can easily undo."
+    }
+  ]
+}
