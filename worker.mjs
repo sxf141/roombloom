@@ -361,6 +361,111 @@ async function handleApi(request, env, url) {
     return json({ ...answer, text: lines.join("\n"), remaining: after.remaining });
   }
 
+  if (pathname === "/api/redesign" && request.method === "POST") {
+    const s = await session(request, env);
+    // Allow 2 free daily AI previews per IP (Value First), or monthly Pro quota for signed-in accounts
+    if (!s) {
+      if (await limited(db, "ip:redesign:day:" + ip, 2, 86_400_000)) {
+        return json({ error: "free_limit_reached" }, 429);
+      }
+    } else {
+      if (await limited(db, "acc:redesign:" + s.accountId, 6, 60_000)) return json({ error: "rate_limited" }, 429);
+      const a = await allowance(env, s);
+      if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
+    }
+
+    const form = await request.formData().catch(() => null);
+    if (!form) return json({ error: "photo_invalid" }, 400);
+    const f = form.get("photo");
+    if (!(f instanceof File) || f.size < 100 || f.size > 8 * 1024 * 1024) return json({ error: "photo_invalid" }, 400);
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const b64 = btoa(Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, (i + 1) * 8192))).join(""));
+    const mime = b64.startsWith("/9j/") ? "image/jpeg" : b64.startsWith("iVBOR") ? "image/png" : "image/webp";
+
+    if (!env.LLM_API_KEY) return json({ error: "api_key_missing" }, 503);
+
+    const mode = String(form.get("mode") || "rearrange").slice(0, 32);
+    const style = String(form.get("style") || "warm-minimal").slice(0, 48);
+    const budget = String(form.get("budget") || "500").slice(0, 32);
+    const keepSofa = form.get("keep_sofa") !== "false";
+    const rental = form.get("rental") === "true";
+    const extra = String(form.get("prompt") || "").slice(0, 300);
+
+    const rules = [
+      mode === "rearrange"
+        ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
+        : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`,
+      keepSofa ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      rental ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
+      budget === "0" ? "Zero-cost rearrangement only." : `Target soft-furnishing budget tier: ${budget}.`,
+      extra ? `Visitor request: ${extra}` : "",
+    ].filter(Boolean).join(" ");
+
+    const visionModel = env.LLM_MODEL || "gemini-2.5-flash";
+    const imageModel = env.IMAGE_MODEL || "gemini-2.5-flash-image";
+    const keyParam = encodeURIComponent(env.LLM_API_KEY);
+
+    const critiquePrompt = `Review this real room photo as an interior layout specialist. ${rules} Return ONLY valid JSON with keys "furniture" (array of 3-8 visible furniture names), "keep", "move", "measure", and "buy" (each 1-2 actionable English sentences referring to this exact photo).`;
+
+    const [visionRes, imageRes] = await Promise.all([
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${visionModel}:generateContent?key=${keyParam}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: critiquePrompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          generationConfig: { responseMimeType: "application/json" },
+        }),
+      }),
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${imageModel}:generateContent?key=${keyParam}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Edit this real room photo realistically. ${rules} Maintain natural shadows, realistic proportions, and exact perspective.` }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+        }),
+      }),
+    ]);
+
+    let critique = {};
+    if (visionRes.ok) {
+      const vJson = await visionRes.json().catch(() => ({}));
+      const rawText = vJson?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      const match = rawText.match(/\{[\s\S]*\}/);
+      if (match) {
+        try { critique = JSON.parse(match[0]); } catch { critique = {}; }
+      }
+    }
+
+    let imageUrl = null;
+    if (imageRes.ok) {
+      const iJson = await imageRes.json().catch(() => ({}));
+      const parts = iJson?.candidates?.[0]?.content?.parts || [];
+      for (const part of parts) {
+        const inline = part.inlineData || part.inline_data;
+        if (inline?.data) {
+          imageUrl = `data:${inline.mimeType || inline.mime_type || "image/png"};base64,${inline.data}`;
+          break;
+        }
+      }
+    }
+
+    if (!imageUrl && !critique.keep) return json({ error: "vision_error" }, 502);
+
+    if (s) {
+      const month = new Date().toISOString().slice(0, 7);
+      await db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(s.accountId, month).run();
+    }
+
+    return json({
+      image_url: imageUrl,
+      furniture: Array.isArray(critique.furniture) ? critique.furniture.slice(0, 10).map(String) : [],
+      keep: String(critique.keep || "").slice(0, 1200),
+      move: String(critique.move || "").slice(0, 1200),
+      measure: String(critique.measure || "").slice(0, 1200),
+      buy: String(critique.buy || "").slice(0, 1200),
+    });
+  }
+
   if (pathname === "/api/pay/plan" && request.method === "GET") {
     const s = await session(request, env);
     if (!s) return json({ tier: "free", monthly_allowance: 0, used: 0, remaining: 0, renews_at: null });
