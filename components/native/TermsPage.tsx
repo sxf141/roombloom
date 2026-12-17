@@ -14,7 +14,7 @@ export default function TermsPage({ config, content }: { config: SiteConfig; con
           <h1>{content.h1}</h1>
           {content.heroText ? <p className="rb-lede"><Copy text={content.heroText} /></p> : null}
         </div>
-        <Sections content={content} narrow />
+        <Sections content={content} narrow splitText />
       </main>
     </SiteShell>
   );

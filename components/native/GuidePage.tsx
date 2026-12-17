@@ -1,3 +1,4 @@
+import { Points } from '../Layout';
 import type { NativePageProps } from './registry';
 import { SiteShell } from '../site/SiteChrome';
 import { Copy, CopyParagraphs } from './Copy';
@@ -32,7 +33,13 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
         <tbody>{section.table.rows.map(({cells}) => <tr key={cells[0]}><th scope="row">{cells[0]}</th>{cells.slice(1).map((cell,i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
       </table>}
       {section.image && <img className="rb-guide-diagram" src={section.image.src} alt={section.image.alt} />}
-      {section.steps && <ol>{section.steps.map(step => <li key={step.title}><strong>{step.title}{step.title.endsWith("?") ? "" : ":"}</strong>{" "}{step.body.includes("\n\n") ? <CopyParagraphs text={step.body}/> : <Copy text={step.body}/>}</li>)}</ol>}
+      {section.steps && section.id === 'trial' ? (
+        <Points ordered items={section.steps.map(step => ({
+          key: step.title,
+          title: `${step.title}:`,
+          text: <Copy text={step.body}/>,
+        }))}/>
+      ) : section.steps && <ol>{section.steps.map(step => <li key={step.title}><strong>{step.title}{step.title.endsWith("?") ? "" : ":"}</strong>{" "}{step.body.includes("\n\n") ? <CopyParagraphs text={step.body}/> : <Copy text={step.body}/>}</li>)}</ol>}
       {section.items && <ul>{section.items.map(item => <li key={item.title}><strong>{item.title}: </strong><Copy text={item.body}/></li>)}</ul>}
     </section>)}
       {content.faq && content.faq.length > 0 && <section className="rb-faq" id="faq">

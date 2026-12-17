@@ -8,7 +8,7 @@ import room from "../../lib/example-room.json";
 type S = PageContent["sections"][number];
 
 /** Renders content.<page>.sections in the array's order, each by its own shape. */
-export function Sections({ content, narrow = false, alignText = false, faqTitle = "Frequently asked questions" }: { content: PageContent; narrow?: boolean; alignText?: boolean; faqTitle?: string }) {
+export function Sections({ content, narrow = false, alignText = false, splitText = false, faqTitle = "Frequently asked questions" }: { content: PageContent; narrow?: boolean; alignText?: boolean; splitText?: boolean; faqTitle?: string }) {
   const faq = content.faq ?? [];
   return (
     <div className={narrow ? "rb-reading" : undefined}>
@@ -45,6 +45,12 @@ export function Sections({ content, narrow = false, alignText = false, faqTitle 
             </section>
           );
         }
+        const intro = img?.src ? null : (
+          <>
+            <h2>{s.title}</h2>
+            {s.body ? <p className="rb-body">{copy(s.body)}</p> : null}
+          </>
+        );
         return (
           <section key={s.id || i} id={s.id} className={"rb-section rb-container" + (alignText && !img ? " rb-legal-grid" : "") + (i % 2 ? " rb-tone" : "")}>
             {img?.src ? (
@@ -55,12 +61,7 @@ export function Sections({ content, narrow = false, alignText = false, faqTitle 
                 </div>
                 <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><a href="#rb-example-credit">About the example photo</a></figcaption>}</figure>
               </div>
-            ) : (
-              <>
-                <h2>{s.title}</h2>
-                {s.body ? <p className="rb-body">{copy(s.body)}</p> : null}
-              </>
-            )}
+            ) : splitText ? <div className="ss-switcher">{intro}</div> : intro}
             {steps?.length ? <ol className="rb-steps">{steps.map((st, k) => <li key={k}>{copy(text(st))}</li>)}</ol> : null}
             {items?.length ? <ul className="rb-items">{items.map((it, k) => <li key={k}>{copy(text(it))}</li>)}</ul> : null}
             {table?.rows?.length ? (
