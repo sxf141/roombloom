@@ -12,7 +12,11 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
     <div className="rb-guide-inner">{content.sections.map(section => <section key={section.id} id={section.id}>
       <h2>{section.title}</h2>
       <div className="ss-stack">{section.body.split("\n\n").map((paragraph, i) => (
-        <p key={i}><Copy text={paragraph}/></p>
+        paragraph.includes("  \n") ? (
+          <p key={i}>{paragraph.split(/  \n/).map((line, j) => (
+            <span key={j}>{j > 0 && <br/>}<Copy text={line}/></span>
+          ))}</p>
+        ) : <p key={i}><Copy text={paragraph}/></p>
       ))}</div>
       {section.id === 'verify' && section.title === 'Test both layouts with two people' && (
         <div className="ss-scroll"><table className="rb-measure-sheet">

@@ -243,6 +243,17 @@
       "navLabel": "Method",
       "lastModified": "2026-12-11",
       "canonical": "/methodology/"
+    },
+    {
+      "path": "/move-in-day/",
+      "contentKey": "move-in-day",
+      "role": "guide",
+      "title": "Move-in day furniture placement: what goes where",
+      "description": "Plan what goes where before you unpack: keep exits clear, decide what movers should bring in first, and give them a sofa placement note with a fallback.",
+      "index": true,
+      "navLabel": "Move-in day placement",
+      "lastModified": "2026-12-17",
+      "canonical": "/move-in-day/"
     }
   ],
   "nav": [
@@ -1814,6 +1825,10 @@
     {
       "title": "Help",
       "links": [
+        {
+          "label": "Move-in day placement",
+          "href": "/move-in-day/"
+        },
         {
           "label": "Method",
           "href": "/methodology/"
