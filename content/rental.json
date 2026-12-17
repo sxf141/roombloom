@@ -8,7 +8,7 @@
     {
       "id": "reset-map",
       "title": "Make a reset map before anything moves",
-      "body": "Stand in the doorway and sketch the pieces you already have, including anything that belongs to the landlord. Draw which way each piece faces. Keep installed or anchored furniture in place; choose one light, freestanding piece you can safely lift.",
+      "body": "If your furniture is still on the truck, first sketch only what was there at handover, including the landlord’s furniture and any fixed items. Then use the [move-in day guide](/move-in-day/) to plan the unloading order and pick a backup spot for the sofa.\n\nOnce you’ve moved in, stand in the doorway and sketch the pieces you already have, including anything that belongs to the landlord. Draw which way each piece faces. Keep installed or anchored furniture in place; choose one light, freestanding piece you can safely lift.",
       "items": [
         {
           "title": "Starting mark",
@@ -57,7 +57,7 @@
     {
       "id": "next",
       "title": "Choose the next trial",
-      "body": "If the chair passes but meals are still awkward, use the [small apartment guide](/small-apartment/) to check dining and storage space in use. For another arrangement using the same pieces, return to the [room layout planner](/).\n\nMoving into a rental? [Plan where furniture goes before you unpack](/move-in-day/)."
+      "body": "If the chair passes but meals are still awkward, use the [small apartment guide](/small-apartment/) to check dining and storage space in use. For another arrangement using the same pieces, return to the [room layout planner](/)."
     }
   ]
 }
