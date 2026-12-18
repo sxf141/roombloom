@@ -63,38 +63,44 @@ export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUp
   const s = uiStringsFor("en");
   return (
     <footer className="rb-footer">
-      <div className="rb-wrap rb-footer-grid">
-        <div className="rb-footer-brand">
-          <Link href="/" className="rb-brand" aria-label={s.brandHome}>
-            {config.brandLogo ? (
-              <img className="brand-logo" src={config.brandLogo} alt="" width={32} height={32} />
-            ) : null}
-            <span>{config.brandName}</span>
-          </Link>
-          <p>{config.footerNote}</p>
+      <div className="rb-container rb-footer-inner">
+        <div className="rb-footer-grid">
+          <div className="rb-footer-brand">
+            <Link href="/" className="rb-brand" aria-label={s.brandHome}>
+              {config.brandLogo ? (
+                <img className="brand-logo" src={config.brandLogo} alt="" width={32} height={32} />
+              ) : null}
+              <span>{config.brandName}</span>
+            </Link>
+            <p className="rb-footer-tagline">{config.footerNote}</p>
+          </div>
+          <nav className="rb-footer-groups" aria-label={s.footerNav}>
+            {(config.footerGroups ?? []).map((g: FooterGroup, i: number) => (
+              <div className="rb-footer-group" key={i}>
+                {g.title ? <h2>{g.title}</h2> : null}
+                <ul>
+                  {g.links.map((l) => (
+                    <li key={l.href + l.label}>
+                      <Link href={l.href}>{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
-        <nav className="rb-footer-groups" aria-label={s.footerNav}>
-          {(config.footerGroups ?? []).map((g: FooterGroup, i: number) => (
-            <div className="rb-footer-group" key={i}>
-              {g.title ? <h2>{g.title}</h2> : null}
-              <ul>
-                {g.links.map((l) => (
-                  <li key={l.href + l.label}>
-                    <Link href={l.href}>{l.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
+        <div className="rb-footer-bottom">
+          {lastUpdated ? (
+            <p className="rb-freshness">
+              {s.freshnessLabel ?? "Last reviewed: "}
+              <time dateTime={lastUpdated}>{lastUpdated}</time>
+            </p>
+          ) : null}
+          <p className="rb-builtby">
+            <a href="https://shipsite.ai" target="_blank" rel="noopener noreferrer">{s.builtBy}</a>
+          </p>
+        </div>
       </div>
-      {lastUpdated ? (
-        <p className="rb-freshness">
-          {s.freshnessLabel ?? "信息核对日期："}
-          <time dateTime={lastUpdated}>{lastUpdated}</time>
-        </p>
-      ) : null}
-      <p className="rb-builtby"><a href="https://shipsite.ai" target="_blank" rel="noopener noreferrer">{s.builtBy}</a></p>
     </footer>
   );
 }

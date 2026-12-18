@@ -7,10 +7,49 @@ export type RoomType = "living" | "bedroom" | "study" | "studio";
 export type Goal = "space" | "light" | "desk";
 export type Constraint = "none" | "rental" | "buynothing";
 export type Category = "sofa" | "bed" | "table" | "chair" | "storage" | "tv" | "lamp" | "plant" | "rug" | "other";
+export type MeasureUnit = "cm" | "in";
 
 export const ROOM_NAMES: Record<RoomType, string> = { living: "Living room", bedroom: "Bedroom", study: "Study", studio: "Studio" };
 export const GOAL_NAMES: Record<Goal, string> = { space: "More walking space", light: "Better daylight", desk: "A work corner" };
 export const CONSTRAINT_NAMES: Record<Constraint, string> = { none: "No restrictions", rental: "Renting: no drilling", buynothing: "No new furniture" };
+
+export const QUICK_PIECES_BY_ROOM: Record<RoomType, string[]> = {
+  living: ["Three-seat sofa", "Coffee table", "TV stand", "Armchair", "Side table", "Rug", "Floor lamp", "Potted plant", "Bookcase"],
+  bedroom: ["Bed", "Nightstand", "Wardrobe", "Dresser", "Desk", "Dressing table", "Rug", "Floor lamp", "Armchair"],
+  study: ["Desk", "Office chair", "Bookcase", "Shelving unit", "Floor lamp", "Side table", "Armchair", "Potted plant"],
+  studio: ["Bed", "Loveseat", "Coffee table", "Desk", "Dining table", "Wardrobe", "Shelving unit", "Rug", "TV stand"],
+};
+
+export function cmToIn(cm: number): number {
+  return Math.round((cm / 2.54) * 10) / 10;
+}
+
+export function inToCm(inches: number): number {
+  return Math.round(inches * 2.54 * 10) / 10;
+}
+
+export function formatLength(cm: number, unit: MeasureUnit): string {
+  if (unit === "in") return `${Math.round(cm / 2.54)} in`;
+  return `${Math.round(cm)} cm`;
+}
+
+/** Convert cm / m dimension strings in reference copy to inches / feet when imperial is selected. */
+export function formatRangeForUnit(text: string, unit: MeasureUnit): string {
+  if (unit === "cm") return text;
+  const toIn = (n: number) => Math.round(n / 2.54);
+  const toFt = (n: number) => Math.round(n * 3.28084 * 10) / 10;
+  return text
+    // 1) "1.6 × 2.3 m" or "2 × 3 m" -> feet
+    .replace(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*m\b/g, (_, a, b) => `${toFt(Number(a))} × ${toFt(Number(b))} ft`)
+    // 2) "3.6–5 m" or "3–6 m" -> feet
+    .replace(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*m\b/g, (_, a, b) => `${toFt(Number(a))}–${toFt(Number(b))} ft`)
+    // 3) "75–120 cm" -> inches (consumes "cm" so the upper bound is never converted twice)
+    .replace(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*cm\b/g, (_, a, b) => `${toIn(Number(a))}–${toIn(Number(b))} in`)
+    // 4) "L 180–240 × D 85–100 × ..." (ranges preceding "×")
+    .replace(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)(?=\s*×)/g, (_, a, b) => `${toIn(Number(a))}–${toIn(Number(b))}`)
+    // 5) single numbers followed directly by cm, e.g. "200 cm"
+    .replace(/(\d+(?:\.\d+)?)\s*cm\b/g, (_, a) => `${toIn(Number(a))} in`);
+}
 
 export interface Size {
   label: string; // shown to the visitor
@@ -55,7 +94,14 @@ export const CATALOGUE: Record<string, CatalogueEntry> = {
 };
 
 const ALIASES: Record<string, string> = {
-  "三人沙发": "Three-seat sofa", "双人沙发": "Loveseat", "单人沙发": "Armchair", "茶几": "Coffee table", "边几": "Side table", "餐桌": "Dining table", "书桌": "Desk", "梳妆台": "Dressing table", "床": "Bed", "床头柜": "Nightstand", "衣柜": "Wardrobe", "书柜": "Bookcase", "书架": "Shelving unit", "电视柜": "TV stand", "电视": "TV", "餐椅": "Dining chair", "办公椅": "Office chair", "斗柜": "Dresser", "鞋柜": "Shoe cabinet", "植物盆栽": "Potted plant", "地毯": "Rug", "落地灯": "Floor lamp", sofa:"Three-seat sofa", couch:"Three-seat sofa", chair:"Dining chair", bookshelf:"Shelving unit", lamp:"Floor lamp", plant:"Potted plant", 沙发: "Three-seat sofa", 大沙发: "Three-seat sofa", 双人床: "Bed", 单人床: "Bed", 桌子: "Dining table", 电脑桌: "Desk",
+  "三人沙发": "Three-seat sofa", "双人沙发": "Loveseat", "单人沙发": "Armchair", "茶几": "Coffee table", "边几": "Side table", "餐桌": "Dining table", "书桌": "Desk", "梳妆台": "Dressing table", "床": "Bed", "床头柜": "Nightstand", "衣柜": "Wardrobe", "书柜": "Bookcase", "书架": "Shelving unit", "电视柜": "TV stand", "电视": "TV", "餐椅": "Dining chair", "办公椅": "Office chair", "斗柜": "Dresser", "鞋柜": "Shoe cabinet", "植物盆栽": "Potted plant", "地毯": "Rug", "落地灯": "Floor lamp",
+  "sectional": "Three-seat sofa", "sectional sofa": "Three-seat sofa", "sofa": "Three-seat sofa", "couch": "Three-seat sofa", "settee": "Loveseat", "recliner": "Armchair", "accent chair": "Armchair", "lounge chair": "Armchair", "club chair": "Armchair", "armchair": "Armchair",
+  "end table": "Side table", "bedside table": "Nightstand", "night table": "Nightstand", "console table": "Side table", "kitchen table": "Dining table", "standing desk": "Desk", "computer desk": "Desk", "writing desk": "Desk", "vanity": "Dressing table", "vanity table": "Dressing table",
+  "queen bed": "Bed", "king bed": "Bed", "twin bed": "Bed", "full bed": "Bed", "double bed": "Bed", "bunk bed": "Bed", "daybed": "Bed", "futon": "Loveseat",
+  "closet": "Wardrobe", "armoire": "Wardrobe", "chest of drawers": "Dresser", "bureau": "Dresser", "sideboard": "Dresser", "credenza": "TV stand", "media console": "TV stand", "tv console": "TV stand", "entertainment center": "TV stand", "bookshelf": "Bookcase", "shelf": "Shelving unit", "shelves": "Shelving unit", "cabinet": "Dresser", "shoe rack": "Shoe cabinet",
+  "television": "TV", "chair": "Dining chair", "desk chair": "Office chair", "swivel chair": "Office chair", "ottoman": "Side table", "stool": "Dining chair", "bench": "Dining chair",
+  "lamp": "Floor lamp", "standing lamp": "Floor lamp", "plant": "Potted plant", "houseplant": "Potted plant", "area rug": "Rug", "carpet": "Rug", "runner": "Rug",
+  沙发: "Three-seat sofa", 大沙发: "Three-seat sofa", 双人床: "Bed", 单人床: "Bed", 桌子: "Dining table", 电脑桌: "Desk",
   柜子: "Dresser", 置物架: "Shelving unit", 展示架: "Shelving unit", 绿植: "Potted plant", 盆栽: "Potted plant", 植物: "Potted plant",
   椅子: "Dining chair", 凳子: "Dining chair", 边桌: "Side table", 角几: "Side table", 茶桌: "Coffee table", 电视墙: "TV stand",
 };
@@ -75,7 +121,8 @@ export function parseFurniture(text: string, preserveNames = false): string[] {
     const token = raw.trim().replace(/^\d+[.、)）]\s*/, "");
     if (!token) continue;
     let name = token;
-    const hit = names.find((n) => token.toLowerCase().includes(n.toLowerCase())) ?? Object.keys(ALIASES).find((a) => token.toLowerCase().includes(a.toLowerCase()));
+    const hit = names.find((n) => token.toLowerCase().includes(n.toLowerCase()))
+      ?? Object.keys(ALIASES).sort((a, b) => b.length - a.length).find((a) => token.toLowerCase().includes(a.toLowerCase()));
     if (hit && !preserveNames) name = CATALOGUE[hit] ? hit : ALIASES[hit];
     if (!out.includes(name)) out.push(name);
   }
@@ -84,15 +131,15 @@ export function parseFurniture(text: string, preserveNames = false): string[] {
 
 export function categoryOf(name: string): Category {
   if (CATALOGUE[name]) return CATALOGUE[name].category;
-  if (/沙发|坐榻/.test(name)) return "sofa";
-  if (/床/.test(name)) return "bed";
-  if (/椅|凳/.test(name)) return "chair";
-  if (/电视|投影|屏/.test(name)) return "tv";
-  if (/灯/.test(name)) return "lamp";
-  if (/植物|花/.test(name)) return "plant";
-  if (/毯/.test(name)) return "rug";
-  if (/柜|架|箱/.test(name)) return "storage";
-  if (/桌|几/.test(name)) return "table";
+  if (/sofa|couch|sectional|loveseat|recliner|settee|futon|daybed|沙发|坐榻/i.test(name)) return "sofa";
+  if (/\bbed\b|mattress|crib|bunk|床/i.test(name)) return "bed";
+  if (/chair|stool|bench|ottoman|pouf|seat|椅|凳/i.test(name)) return "chair";
+  if (/\btv\b|television|media\s*console|entertainment\s*center|monitor|screen|电视|投影|屏/i.test(name)) return "tv";
+  if (/lamp|light|sconce|chandelier|灯/i.test(name)) return "lamp";
+  if (/plant|tree|fern|monstera|palm|ficus|植物|花/i.test(name)) return "plant";
+  if (/rug|carpet|runner|\bmat\b|毯/i.test(name)) return "rug";
+  if (/wardrobe|closet|armoire|dresser|bookcase|bookshelf|shelf|shelving|cabinet|sideboard|credenza|nightstand|chest|rack|storage|drawer|柜|架|箱/i.test(name)) return "storage";
+  if (/table|desk|vanity|console|island|counter|桌|几/i.test(name)) return "table";
   return "other";
 }
 
@@ -190,19 +237,49 @@ export function measureList(items: Item[], room: RoomType, goal: Goal): MeasureR
   return rows;
 }
 
-/** What a filled-in measurement changes. */
-export function measureNotes(rows: MeasureRow[], measures: Record<string, number>): string[] {
-  const notes: string[] = [];
+export interface MeasureFeedback {
+  id: string;
+  what: string;
+  valueCm: number;
+  status: "tight" | "ok";
+  badge: string;
+  text: string;
+}
+
+/** Structured feedback for each entered measurement (values always in cm internally). */
+export function measureFeedback(rows: MeasureRow[], measuresCm: Record<string, number>, unit: MeasureUnit = "cm"): MeasureFeedback[] {
+  const out: MeasureFeedback[] = [];
   for (const r of rows) {
-    const v = measures[r.id];
+    const v = measuresCm[r.id];
     if (v === undefined || Number.isNaN(v)) continue;
+    const shown = formatLength(v, unit);
     if (r.min !== undefined && v < r.min) {
-      notes.push(`${r.what}: ${v} cm is tight. Try moving a smaller piece out of the way. ${r.decides}`);
+      const target = formatLength(r.min, unit);
+      out.push({
+        id: r.id,
+        what: r.what,
+        valueCm: v,
+        status: "tight",
+        badge: `Tight (< ${target})`,
+        text: `${r.what}: ${shown} is tight (aim for at least ${target}). Try moving a smaller piece out of the way. ${r.decides}`,
+      });
     } else {
-      notes.push(`${r.what}: ${v} cm recorded. ${r.decides}`);
+      out.push({
+        id: r.id,
+        what: r.what,
+        valueCm: v,
+        status: "ok",
+        badge: r.min !== undefined ? "Clearance OK" : "Recorded",
+        text: `${r.what}: ${shown} recorded. ${r.decides}`,
+      });
     }
   }
-  return notes;
+  return out;
+}
+
+/** What a filled-in measurement changes. */
+export function measureNotes(rows: MeasureRow[], measuresCm: Record<string, number>, unit: MeasureUnit = "cm"): string[] {
+  return measureFeedback(rows, measuresCm, unit).map((f) => f.text);
 }
 
 export function zeroCost(items: Item[], room: RoomType, goal: Goal, constraint: Constraint): string[] {
@@ -267,18 +344,31 @@ export function adviceLists(names: string[], room: RoomType, goal: Goal, constra
   };
 }
 
-export function exportText(names: string[], room: RoomType, goal: Goal, constraint: Constraint, measures: Record<string, number> = {}): string {
+export function exportText(
+  names: string[],
+  room: RoomType,
+  goal: Goal,
+  constraint: Constraint,
+  measuresCm: Record<string, number> = {},
+  unit: MeasureUnit = "cm",
+): string {
   const a = adviceLists(names, room, goal, constraint);
-  const notes = measureNotes(a.measure, measures);
-  const lines = ["Room Layout · Checklist", `Room: ${ROOM_NAMES[room]} | Goal: ${GOAL_NAMES[goal]} | Constraint: ${CONSTRAINT_NAMES[constraint]}`, `Furniture: ${names.join(", ")}`, "", "Keep and move"];
+  const notes = measureNotes(a.measure, measuresCm, unit);
+  const lines = [
+    "Room Layout · Checklist",
+    `Room: ${ROOM_NAMES[room]} | Goal: ${GOAL_NAMES[goal]} | Constraint: ${CONSTRAINT_NAMES[constraint]}`,
+    `Furniture: ${names.join(", ")}`,
+    "",
+    "Keep and move",
+  ];
   for (const k of a.keep) lines.push(`Keep ${k.name}: ${k.reason}`);
   for (const m of a.move) lines.push(`Move ${m.name}: ${m.reason}`);
-  lines.push("", "Measurements");
-  for (const r of a.measure) lines.push(`${r.priority === 1 ? "Measure first" : "Then measure"} | ${r.what}: ${r.where} Reference: ${r.range}`);
+  lines.push("", `Measurements (${unit})`);
+  for (const r of a.measure) lines.push(`${r.priority === 1 ? "Measure first" : "Then measure"} | ${r.what}: ${r.where} Reference: ${formatRangeForUnit(r.range, unit)}`);
   if (notes.length) lines.push("", "Your measurements", ...notes);
   lines.push("", "Try without spending", ...a.zero, "", "Before buying");
   if (!a.buy.length) lines.push("No new furniture needed.");
-  for (const b of a.buy) lines.push(`${b.what}: ${b.size} — ${b.reason}`);
+  for (const b of a.buy) lines.push(`${b.what}: ${formatRangeForUnit(b.size, unit)} — ${b.reason}`);
   lines.push("", "Reference dimensions are estimates. Measure your space before making changes.");
   return lines.join("\n");
 }
