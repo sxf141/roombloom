@@ -17,15 +17,17 @@ html{scroll-behavior:smooth}
 .rb-nav a:focus-visible{outline:3px solid #1F5A46;outline-offset:2px}
 .rb-nav a[aria-current="page"]{color:#1F5A46;font-weight:600}
 .rb-nav-spacer{flex:1}
-.rb-header-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:#1F5A46;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.rb-header-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--rb-button-radius);background:var(--rb-button-green);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
 .rb-header-cta:hover{background:#174838}
 .rb-menu{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:2px solid #1F5A46;border-radius:10px;background:#fff;color:#1F5A46;font-size:15px;font-weight:600;padding:0 12px}
 
 /* buttons */
-.rb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;border:2px solid transparent;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .12s,color .12s,transform .06s}
+:root{--rb-button-radius:10px;--rb-button-green:#14533C}
+.ss-primary{--accent:var(--rb-button-green);--radius-control:var(--rb-button-radius)}
+.rb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:var(--rb-button-radius);border:2px solid transparent;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .12s,color .12s,transform .06s}
 .rb-btn:focus-visible{outline:3px solid #1D2A24;outline-offset:2px}
 .rb-btn:active{transform:translateY(1px)}
-.rb-btn-primary{background:#1F5A46;color:#fff}
+.rb-btn-primary{background:var(--rb-button-green);color:#fff}
 .rb-btn-primary:hover{background:#174838}
 .rb-btn-primary:active{background:#123A2D}
 .rb-btn-primary[aria-disabled="true"],.rb-btn-primary:disabled{background:#B9CDC4;color:#F3F6F4;cursor:not-allowed;transform:none}
@@ -65,8 +67,8 @@ html{scroll-behavior:smooth}
 .rb-drop:hover{background:#EEF3F0;border-color:#1F5A46}
 .rb-drop:focus-within{outline:3px solid #1F5A46;outline-offset:2px}
 .rb-drop.is-drag{background:#E3EEE8;border-color:#1F5A46;border-style:solid}
-.rb-drop-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:#1D2A24;color:#fff;border-radius:8px;font-size:15px;font-weight:600}
-.rb-drop:hover .rb-drop-btn{background:#1F5A46}
+.rb-drop-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:#1D2A24;color:#fff;border-radius:var(--rb-button-radius);font-size:15px;font-weight:600}
+.rb-drop:hover .rb-drop-btn{background:var(--rb-button-green)}
 .rb-drop-hint{font-size:14px;color:#4A5550}
 .rb-example{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
 /* In the advice column the sample-checklist button matches the primary button's full-column width. */
@@ -97,9 +99,9 @@ html{scroll-behavior:smooth}
 .rb-chip-x{border:0;background:none;min-width:28px;min-height:28px;border-radius:50%;font-size:18px;line-height:1;color:#1D2A24;cursor:pointer}
 .rb-chip-x:hover{background:#F5C518}
 .rb-chip-x:focus-visible{outline:3px solid #1F5A46}
-.rb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;font:inherit;font-size:16px;font-weight:600;border-radius:8px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.rb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;font:inherit;font-size:16px;font-weight:600;border-radius:var(--rb-button-radius);border:1.5px solid transparent;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .rb-btn:focus-visible{outline:3px solid #1D2A24;outline-offset:2px}
-.rb-btn-primary{background:#1F5A46;color:#fff;width:100%}
+.rb-btn-primary{background:var(--rb-button-green);color:#fff;width:100%}
 .rb-btn-primary:hover{background:#174838}
 .rb-btn-primary:active{background:#0F3628}
 .rb-btn-primary[aria-disabled="true"]{background:#A9C4B8;color:#1D2A24;border-color:#8FB3A7;cursor:not-allowed}
@@ -489,7 +491,7 @@ html{scroll-behavior:smooth}
 .rb-layout-example h2{margin:0;font-size:clamp(1.3rem,2vw,2rem);line-height:1.13}
 .rb-layout-example p{margin:.55em 0;line-height:1.5}.rb-layout-example svg{width:100%;height:auto;display:block;margin:12px 0}
 .rb-layout-switch{display:flex;gap:4px;margin-top:12px}.rb-layout-switch button{font:inherit;padding:8px 18px;min-height:44px;cursor:pointer;border:1px solid #414b41;background:white;color:#202c22}.rb-layout-switch button[aria-pressed=true]{background:#2d362f;color:white}
-.rb-file:focus-visible ~ .rb-drop{outline:3px solid #173f34;outline-offset:4px}.rb-drop .rb-drop-btn{background:#1f5a46;color:white;padding:10px 24px;border-radius:4px;font-weight:700}
+.rb-file:focus-visible ~ .rb-drop{outline:3px solid #173f34;outline-offset:4px}.rb-drop .rb-drop-btn{background:var(--rb-button-green);color:white;padding:10px 24px;border-radius:var(--rb-button-radius);font-weight:700}
 .rb-first .rb-intro h1{font-size:clamp(32px,4vw,60px);line-height:1.05;text-wrap:balance;max-width:22ch}.rb-first .rb-intro{max-width:100%}
 @media(min-width:901px){.rb-awaiting-photo .rb-tool-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:24px}.rb-awaiting-photo .rb-tool-grid > .rb-layout-example{grid-column:2;grid-row:1}.rb-awaiting-photo .rb-tool-grid > .rb-advice{grid-column:1/-1}.rb-awaiting-photo .rb-drop{min-height:220px}}
 @media(max-width:900px){.rb-layout-example{margin:16px 0}}
@@ -1329,7 +1331,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 /* ==========================================================================
    ENGINE 1: Interactive To-Scale 2D Floor Planner
    ========================================================================== */
-.fp-root{display:grid;gap:14px}
+.fp-root{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 
 .fp-toolbar{
   display:flex;
@@ -1344,6 +1346,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 }
 .fp-tb-group{
   display:flex;
+  min-width:0;
   flex-wrap:wrap;
   align-items:center;
   gap:8px;
@@ -1373,6 +1376,8 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .fp-pill[aria-pressed="true"]{background:#14533C;border-color:#14533C;color:#FFFFFF}
 
 .fp-dim-inputs{
+  flex-wrap:wrap;
+  min-width:0;
   display:inline-flex;
   align-items:center;
   gap:6px;
@@ -1412,7 +1417,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .fp-ghost-btn{
   min-height:34px;
   padding:0 12px;
-  border-radius:8px;
+  border-radius:var(--rb-button-radius);
   border:1px solid #CFCBC0;
   background:#FFFFFF;
   color:#1F2E27;
@@ -1431,9 +1436,9 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .fp-auto-btn{
   min-height:36px;
   padding:0 15px;
-  border-radius:9px;
+  border-radius:var(--rb-button-radius);
   border:0;
-  background:#14533C;
+  background:var(--rb-button-green);
   color:#FFFFFF;
   font:inherit;
   font-size:13.5px;
@@ -1554,7 +1559,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   align-items:center;
   gap:8px;
   padding:7px 8px;
-  border-radius:9px;
+  border-radius:var(--rb-button-radius);
   border:1px solid #E1DDD2;
   background:#FFFFFF;
   text-align:left;
@@ -1600,7 +1605,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .fp-ai-promo-btn{
   justify-self:start;
   padding:6px 11px;
-  border-radius:7px;
+  border-radius:var(--rb-button-radius);
   border:0;
   background:#F5C518;
   color:#1A241E;
@@ -2111,9 +2116,9 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   justify-content:center;
   min-height:48px;
   padding:0 22px;
-  border-radius:11px;
+  border-radius:var(--rb-button-radius);
   border:0;
-  background:#14533C;
+  background:var(--rb-button-green);
   color:#FFFFFF;
   font:inherit;
   font-size:15.5px;
@@ -2129,7 +2134,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   justify-content:center;
   min-height:48px;
   padding:0 20px;
-  border-radius:11px;
+  border-radius:var(--rb-button-radius);
   border:1.5px solid #C8C4B8;
   background:#FFFFFF;
   color:#172B23;
@@ -2314,7 +2319,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 .hs-try-link{
   flex:none;
   padding:6px 12px;
-  border-radius:8px;
+  border-radius:var(--rb-button-radius);
   border:1px solid #14533C;
   background:#FFFFFF;
   color:#14533C;
@@ -2441,7 +2446,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   margin:0;
   padding:0 24px;
   min-height:46px;
-  border-radius:10px;
+  border-radius:var(--rb-button-radius);
   background:#F5C518;
   border-color:#F5C518;
   color:#14231C;
