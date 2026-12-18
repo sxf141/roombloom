@@ -335,6 +335,55 @@ async function handleApi(request, env, url) {
     } catch { return json({ error: "count_unavailable" }, 503); }
   }
 
+  if (pathname === "/api/redesign" && request.method === "POST") {
+    if (request.headers.get('origin') !== url.origin) return json({error:'origin'},403);
+    if (Number(request.headers.get('content-length')) > 9*1024*1024) return json({error:'photo_invalid'},413);
+    const form = await request.formData().catch(() => null);
+    const f = form?.get('photo');
+    if (form?.get('consent') !== 'true' || !(f instanceof File) || !['image/jpeg','image/png','image/webp'].includes(f.type) || f.size < 100 || f.size > 8*1024*1024) return json({error:'photo_invalid'},400);
+    if (!env.LLM_API_KEY) return json({error:'api_key_missing'},503);
+    if (await limited(db, 'ip:redesign:'+ip, 2, 86400000)) return json({error:'free_limit_reached'},429);
+    const mode = form.get('mode');
+    const style = String(form.get('style') || 'modern').slice(0,60);
+    const budget = String(form.get('budget') || '0').slice(0,32);
+    const keepSofa = form.get("keep_sofa") !== "false";
+    const rental = form.get("rental") === "true";
+    const extra = String(form.get("prompt") || "").slice(0, 300);
+
+    const rules = [
+      mode === "rearrange"
+        ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
+        : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`,
+      keepSofa ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      rental ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
+      budget === "0" ? "Zero-cost rearrangement only." : `Target soft-furnishing budget tier: ${budget}.`,
+      extra ? `Visitor request: ${extra}` : "",
+    ].filter(Boolean).join(" ");
+    const headers = {Authorization:`Bearer ${env.LLM_API_KEY}`};
+    const edit = new FormData();
+    edit.append('model','gpt-image-1');
+    edit.append('image', f, 'room.'+f.type.split('/')[1]);
+    edit.append('quality','low');
+    edit.append('prompt',rules);
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    let encoded = '';
+    for(let i=0;i<bytes.length;i+=24576) encoded+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
+    const [image, advice] = await Promise.all([
+      fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers,body:edit,signal:AbortSignal.timeout(78000)})
+        .then(res=>res.ok ? res.json():null).then(data=>data?.data?.[0]?.b64_json).catch(()=>null),
+      fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{...headers,'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify({model:'gpt-4o-mini',store:false,response_format:{type:'json_object'},max_tokens:800,messages:[
+        {role:'system',content:'Give practical room advice in English, no invented measurements. Return JSON with short strings keep, move, measure, buy and furniture (array of visible furniture names).'},
+        {role:'user',content:[{type:'text',text:rules},{type:'image_url',image_url:{url:`data:${f.type};base64,${encoded}`}}]}
+      ]})}).then(res=>res.json()).then(data=>JSON.parse(data.choices[0].message.content)).catch(()=>null)
+    ]);
+    const critique = {};
+    for (const key of ['keep','move','measure','buy']) if(typeof advice?.[key] === 'string') critique[key]=advice[key];
+    if(Array.isArray(advice?.furniture)) critique.furniture=advice.furniture.filter(v=>typeof v==='string').slice(0,24);
+    const imageUrl = image ? `data:image/png;base64,${image}` : null;
+    if (!imageUrl && !critique.keep) return json({error:'vision_error'},502);
+    return json({image_url:imageUrl,...critique});
+  }
+
   if (pathname === "/api/analyze" && request.method === "POST") {
     const s = await session(request, env);
     if (!s) return json({ error: "unauthorized" }, 401);
