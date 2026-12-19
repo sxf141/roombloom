@@ -40,7 +40,13 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
           text: <Copy text={step.body}/>,
         }))}/>
       ) : section.steps && <ol>{section.steps.map(step => <li key={step.title}><strong>{step.title}{step.title.endsWith("?") ? "" : ":"}</strong>{" "}{step.body.includes("\n\n") ? <CopyParagraphs text={step.body}/> : <Copy text={step.body}/>}</li>)}</ol>}
-      {section.items && <ul>{section.items.map(item => <li key={item.title}><strong>{item.title}: </strong><Copy text={item.body}/></li>)}</ul>}
+      {section.items && route.contentKey === 'small-apartment' && section.id === 'decision' ? (
+        <Points items={section.items.map(item => ({
+          key: item.title,
+          title: `${item.title}:`,
+          text: <Copy text={item.body}/>,
+        }))}/>
+      ) : section.items && <ul>{section.items.map(item => <li key={item.title}><strong>{item.title}: </strong><Copy text={item.body}/></li>)}</ul>}
     </section>)}
       {content.faq && content.faq.length > 0 && <section className="rb-faq" id="faq">
         <h2>Frequently asked questions</h2>
