@@ -86,7 +86,7 @@ export default function HeroShowcase({
             <span>AI Room Redesign + To-Scale 2D Fit Planner</span>
           </div>
 
-          <h1>{headline}</h1>
+          <h2>{headline}</h2>
           <p className="hs-lede">{subheadline}</p>
 
           <div className="hs-ctas">

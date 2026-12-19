@@ -11,12 +11,13 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
   const t = uiStringsFor("en");
   return (
     <SiteShell config={config} lastUpdated={config.routes.find(route => route.path === "/")?.lastModified}>
-      <HomeExperience strings={t} h1={content.h1} heroText={content.heroText} />
       <div className="rb-first">
-        <div className="rb-container"><h2>Christmas room photo checklist</h2>
-          <section aria-label="Room planner"><PhotoChecklist strings={t} /></section>
+        <div className="rb-container ss-hero">
+          <header className="ss-hero-head"><h1>{content.h1}</h1></header>
+          <section className="ss-hero-tool" aria-label="Christmas room photo checklist"><PhotoChecklist strings={t} /></section>
         </div>
       </div>
+      <HomeExperience strings={t} heroText={content.heroText} />
       <div className="rb-home-notes"><Sections faqTitle="Free planner FAQ" content={content} /></div>
       <section className="rb-section rb-closing">
         <div className="rb-container">

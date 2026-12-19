@@ -6,11 +6,9 @@ import RoomTool, { type ExternalRoomImport, type StudioMode } from "./RoomTool";
 
 export default function HomeExperience({
   strings,
-  h1,
   heroText,
 }: {
   strings: UiStrings;
-  h1: string;
   heroText: string;
 }) {
   const [studioMode, setStudioMode] = useState<StudioMode>("planner");
@@ -40,7 +38,7 @@ export default function HomeExperience({
   return (
     <>
       <HeroShowcase
-        headline={h1 || "See your room transformed before moving a single piece."}
+        headline="See your room transformed before moving a single piece."
         subheadline={
           heroText ||
           "Keep your sofa and walls intact. Preview realistic renter-friendly makeovers and verify walkways to scale — free, with no account needed."
