@@ -2082,7 +2082,7 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   background:#14533C;
   box-shadow:0 0 0 3px rgba(20,83,60,.18);
 }
-.hs-copy h1{
+.hs-copy h2{
   margin:0;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:clamp(30px,3.6vw,48px);
