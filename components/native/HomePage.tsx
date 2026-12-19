@@ -22,8 +22,7 @@ export default function HomePage({ config, content }: { config: SiteConfig; cont
       <section className="rb-section rb-closing">
         <div className="rb-container">
           <h2>{t.closingTitle}</h2>
-          <p>{t.closingBody}</p>
-          <a className="rb-btn rb-btn-primary" href="#tool">{t.closingBtn}</a>
+          <a className="rb-btn rb-btn-primary" href="#rb-tool">{t.closingBtn}</a>
         </div>
       </section>
     </SiteShell>
