@@ -78,7 +78,7 @@ export default function HeroShowcase({
 
   return (
     <section className="hs-hero" aria-label="Room transformation examples">
-      <div className="rb-container hs-grid">
+      <div className="hs-grid">
         {/* Left: Outcome-focused value proposition & clear CTAs */}
         <div className="hs-copy">
           <div className="hs-eyebrow">
@@ -195,7 +195,7 @@ export default function HeroShowcase({
       </div>
 
       {/* Concise 3-Outcome Proof Strip bridging Hero to Studio */}
-      <div role="group" className="rb-container hs-pillars" aria-label="What you get">
+      <div role="group" className="hs-pillars" aria-label="What you get">
         <div className="hs-pillar">
           <span className="hs-step-num">01</span>
           <div>
