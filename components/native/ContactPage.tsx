@@ -14,7 +14,7 @@ export default function ContactPage({ config, content }: { config: SiteConfig; c
       <main className="rb-page rb-legal" id="main">
         <div className="rb-container rb-legal-grid">
           <h1>{content.h1}</h1>
-          <p className="rb-lede"><Copy text={content.heroText?.replace("the form", "[the form](#contact-form)")} /></p>
+          <p className="rb-lede ss-container"><Copy text={content.heroText?.replace("the form", "[the form](#contact-form)")} /></p>
         </div>
         <section lang="en" className="rb-tone" aria-labelledby="rb-contact-tool">
           <div className="rb-container">

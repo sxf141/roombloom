@@ -61,7 +61,7 @@ export function Sections({ content, narrow = false, alignText = false, splitText
                 </div>
                 <figure className="rb-figure"><img src={img.src} alt={img.alt ?? ""} loading="lazy" />{img.src === room.src && <figcaption><a href="#rb-example-credit">About the example photo</a></figcaption>}</figure>
               </div>
-            ) : splitText ? <div className="ss-switcher">{intro}</div> : intro}
+            ) : splitText ? <div className="ss-switcher">{intro}</div> : alignText ? <div className="ss-container ss-lines">{intro}</div> : intro}
             {steps?.length ? <ol className="rb-steps">{steps.map((st, k) => <li key={k}>{copy(text(st))}</li>)}</ol> : null}
             {items?.length ? <ul className="rb-items">{items.map((it, k) => <li key={k}>{copy(text(it))}</li>)}</ul> : null}
             {table?.rows?.length ? (
