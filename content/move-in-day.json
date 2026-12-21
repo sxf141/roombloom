@@ -6,6 +6,21 @@
   "ctas": [],
   "sections": [
     {
+      "id": "sofa-route",
+      "title": "Can the sofa reach its spot before you unload?",
+      "body": "Trace the whole trip from the truck to the spot you marked. A sofa can fit the living room wall but still get stuck between the elevator and the apartment door."
+    },
+    {
+      "id": "route-measurements",
+      "title": "Check the narrowest opening and the tightest turn",
+      "body": "Measure the sofa’s length, depth and height including padding. With each door open, measure the clear width past handles and hinges and the height under the frame. At the tightest corner, measure both hallway widths, the space opposite the turn and the overhead clearance. Ask the movers to check whether the full length can swing around without hitting a rail or ceiling."
+    },
+    {
+      "id": "route-order",
+      "title": "Decide what to unload first",
+      "body": "If a turn is uncertain, leave that piece on the truck until you and the movers remeasure it. Start with a piece that has a confirmed route and won’t block the next delivery. Once the route is clear, use the [room photo planner](/#tool) to decide whether to keep the sofa, what to shift first and where to measure again."
+    },
+    {
       "id": "blank-placement-note",
       "title": "Write a placement note for the movers",
       "body": "Pick a fallback before lifting starts, and write down when the movers should stop rather than improvise.\n\nItem:  \nRoom:  \nOrientation:  \nFirst choice:  \nFallback:  \nStop condition:"
