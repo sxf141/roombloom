@@ -33,7 +33,7 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
         <tbody>{section.table.rows.map(({cells}) => <tr key={cells[0]}><th scope="row">{cells[0]}</th>{cells.slice(1).map((cell,i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
       </table>}
       {section.image && <img className="rb-guide-diagram" src={section.image.src} alt={section.image.alt} />}
-      {section.steps && section.id === 'trial' ? (
+      {section.steps && (section.id === 'trial' || (route.contentKey === 'living-room' && section.id === 'verify')) ? (
         <Points ordered items={section.steps.map(step => ({
           key: step.title,
           title: `${step.title}:`,
