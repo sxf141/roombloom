@@ -1,6 +1,6 @@
 {
-  "title": "Living room layout: two routes past the same sofa",
-  "description": "Compare a sofa against the wall with one pulled forward. Use tape, a measuring tape and a two-person walk-through to test the routes to your seat and the balcony.",
+  "title": "Living Room Layout: Should Your Sofa Go Against the Wall?",
+  "description": "Compare two sofa positions in a 3.4 × 4.6 m living room. Tape out each layout and test the walk to the balcony before moving your sofa.",
   "h1": "Can you keep the sofa and still reach the balcony?",
   "heroText": "Before moving the sofa, mark two destinations on the floor: your usual seat and the place your household walks to most. In this living room, that second stop is the balcony. Follow both routes with the sofa against the wall, then with it pulled forward.",
   "ctas": [],
@@ -17,7 +17,28 @@
     {
       "id": "wall",
       "title": "Against the west wall: a short walk to your seat",
-      "body": "Set the sofa against the west wall, clear of the door swing, with the long side of the coffee table parallel to the seat. From the entrance you can turn around the south arm and sit down without crossing the seating area. To reach the balcony, though, you pass between the sofa and table before turning back toward the west wall. Ask someone to sit as usual while you carry a laundry basket past. If they have to pull their feet in, mark that spot."
+      "body": "Set the sofa against the west wall, clear of the door swing, with the long side of the coffee table parallel to the seat. From the entrance you can turn around the south arm and sit down without crossing the seating area. To reach the balcony, though, you pass between the sofa and table before turning back toward the west wall. Ask someone to sit as usual while you carry a laundry basket past. If they have to pull their feet in, mark that spot.",
+      "table": {
+        "caption": "How much space stays in front of the sofa?",
+        "columns": [
+          "Sofa position",
+          "Room width minus sofa and rear gap"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Against the wall",
+              "3.4 − 0.9 = 2.5 m"
+            ]
+          },
+          {
+            "cells": [
+              "Pulled forward",
+              "3.4 − 0.9 − 0.9 = 1.6 m"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "away",
@@ -46,7 +67,34 @@
     {
       "id": "route-choice",
       "title": "Which route needs to stay clear?",
-      "body": "Look at who had to stop, not just which gap was widest. If you carry laundry past someone watching TV every evening, try the sofa away from the wall, provided you can still turn and sit down comfortably. If you rarely use the balcony and the turn around the arm is awkward, keep the sofa against the wall as long as you can still reach and open the balcony door."
+      "body": "Look at who had to stop, not just which gap was widest. If you carry laundry past someone watching TV every evening, try the sofa away from the wall, provided you can still turn and sit down comfortably. If you rarely use the balcony and the turn around the arm is awkward, keep the sofa against the wall as long as you can still reach and open the balcony door.",
+      "table": {
+        "caption": "Where did you have to stop?",
+        "columns": [
+          "What happened",
+          "What to test next"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "The seated person pulled their feet in.",
+              "Walk behind the sofa instead."
+            ]
+          },
+          {
+            "cells": [
+              "A knee hit the table on the turn.",
+              "Slide the table beside the arm."
+            ]
+          },
+          {
+            "cells": [
+              "The basket caught the sofa arm.",
+              "Repeat the walk without the table."
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "retry",
