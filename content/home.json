@@ -50,7 +50,11 @@
     {
       "id": "example",
       "title": "Walk through a living room example",
-      "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/#example). For a Christmas room layout, the [U.S. Fire Administration](https://www.usfa.fema.gov/downloads/pdf/publications/winter-holiday-fires-infographic.pdf) recommends keeping the tree clear of exits and at least 3 feet from heat sources. Before settling on a spot, trace the cord from the tree to the outlet. The [Electrical Safety Foundation](https://www.esfi.org/12-winter-holiday-safety-tips/) advises keeping cords out of walkways and away from the underside of rugs and furniture."
+      "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/#example).",
+      "items": [
+        {"title": "Tree placement", "body": "For a Christmas room layout, the [U.S. Fire Administration](https://www.usfa.fema.gov/downloads/pdf/publications/winter-holiday-fires-infographic.pdf) recommends keeping the tree clear of exits and at least 3 feet from heat sources."},
+        {"title": "Cord placement", "body": "Before settling on a spot, trace the cord from the tree to the outlet. The [Electrical Safety Foundation](https://www.esfi.org/12-winter-holiday-safety-tips/) advises keeping cords out of walkways and away from the underside of rugs and furniture."}
+      ]
     },
     {
       "id": "limits",
@@ -90,7 +94,7 @@
     {
       "id": "start",
       "title": "Make room before you buy",
-      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, use the [small apartment guide](/small-apartment/) to allow for chair backs and open doors. If you rent, follow the [reversible furniture trial](/rental/) before settling on a new spot."
+      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, allow for chair backs and open doors. If you rent, follow the [reversible furniture trial](/rental/) before settling on a new spot."
     },
     {
       "id": "free-steps",
@@ -114,8 +118,13 @@
     },
     {
       "id": "own-photo",
-      "title": "Try it with your own room photo",
-      "body": "[Choose your photo in the free room planner](#rb-tool). Include the doorway if the question is whether you can get around the sofa."
+      "title": "What should I show in my room photo?",
+      "body": "Show the route you want to keep clear. For a path past the sofa, include the doorway. For a small apartment furniture layout, show the furniture in use.",
+      "items": [
+        {"title": "", "body": "**Can I keep my table and still get to the bed when someone is seated?** Pull the chair out to its usual seated position. Frame the table edge, chair back, bed edge and walking route together."},
+        {"title": "", "body": "**Test the short end first.** Leave the table in place. Have someone sit at the short end while you walk past to the bed. Use a tape measure to check the narrowest gap. Move the table only if the route is still blocked."},
+        {"title": "", "body": "**Never estimate centimeters from a photo.** See the [small apartment guide](/small-apartment/) for how to measure around furniture."}
+      ]
     },
     {
       "id": "pro-fit",
