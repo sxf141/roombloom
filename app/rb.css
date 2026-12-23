@@ -1229,6 +1229,9 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
   line-height:1.45;
   color:#4A5952;
   margin:0;
+}
+.rb-first .rb-intro .rb-lede,
+.rb-short-prose p:not(.rb-guide-ctas){
   max-width:54ch;
 }
 
