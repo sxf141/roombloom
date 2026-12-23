@@ -4,7 +4,8 @@ import { SiteShell } from '../site/SiteChrome';
 import { Copy, CopyParagraphs } from './Copy';
 
 export default function GuidePage({ config, content, route }: NativePageProps) {
-  return <SiteShell config={config}><article className="rb-guide">
+  const shortMeasure = route.contentKey === 'living-room' || route.contentKey === 'measure';
+  return <SiteShell config={config}><article className={shortMeasure ? 'rb-guide rb-short-prose' : 'rb-guide'}>
     <header className="rb-guide-head"><div className="rb-guide-inner">
       <h1>{content.h1}</h1><p>{renderCopy(content.heroText)}</p>
       <small>Updated: <time dateTime={route.lastModified}>{route.lastModified}</time></small>
