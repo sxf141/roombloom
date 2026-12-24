@@ -6,15 +6,15 @@ import { Copy } from "./Copy";
 import { SiteShell } from "../site/SiteChrome";
 import { latestCheckedAt } from "../../lib/last-checked";
 
-// The pricing contract (.shipsite/plan/pricing.md), as the page shows it.
 type Tier = {
-  id: "free" | "pro" | "pro-annual";
+  id: "free" | "room-pass" | "pro" | "pro-annual";
   name: string;
-  period: "none" | "month" | "year";
+  period: "none" | "once" | "month" | "year";
   price: number;
-  popular?: boolean;
+  tag?: string;
   items: string[];
 };
+
 const TIERS: Tier[] = [
   {
     id: "free",
@@ -22,11 +22,25 @@ const TIERS: Tier[] = [
     period: "none",
     price: 0,
     items: [
-      "Identify major furniture from a photo on your device",
-      "Add pieces the detector missed",
-      "Choose a goal and constraints, such as keeping your sofa",
-      "Get a basic layout checklist on your device",
-      "Update your checklist after measuring",
+      "Unlimited to-scale 2D Floor Planner (cm & in)",
+      "L-shape rooms, draggable doors & live clearance lines",
+      "One-click Auto-Arrange + Blueprint PNG export",
+      "Auto-save locally & shareable room URL links",
+      "2 free daily AI photo redesign previews",
+    ],
+  },
+  {
+    id: "room-pass",
+    name: "Room Pass",
+    period: "once",
+    price: 9,
+    tag: "No subscription",
+    items: [
+      "30 AI photo redesign credits — never expire",
+      "Keep & Rearrange, Full Restyle & Declutter modes",
+      "Brush Mask Edit to swap a single item or wall",
+      "Multi-turn refinement + version history strip",
+      "Actionable upgrade shortlist with target sizes",
     ],
   },
   {
@@ -34,13 +48,13 @@ const TIERS: Tier[] = [
     name: "Pro",
     period: "month",
     price: 6.99,
-    popular: true,
+    tag: "Best value",
     items: [
-      "60 cloud photo analyses per month",
-      "Keep, move, measure and add lists for each room",
-      "Run another analysis after entering measurements",
-      "Size ranges for suggested additions",
-      "No-cost improvements using what you own",
+      "60 AI photo redesigns every month",
+      "All modes: Rearrange, Restyle, Declutter & Mask Edit",
+      "Multi-turn conversational refinement & history",
+      "Full upgrade shortlists + 1-click 2D size verification",
+      "High-resolution downloads · Cancel anytime",
     ],
   },
   {
@@ -48,24 +62,24 @@ const TIERS: Tier[] = [
     name: "Pro",
     period: "year",
     price: 69,
+    tag: "Save 17%",
     items: [
-      "All the features of Pro monthly",
-      "Same monthly allowance, refreshed each month",
-      "Price fixed for the paid year",
-      "Cancel and keep access until the paid year ends",
+      "Everything in Pro monthly (60 AI runs / month)",
+      "Monthly allowance refreshes automatically",
+      "Price locked for the full year ($5.75/mo)",
+      "Cancel anytime & keep access through year end",
     ],
   },
 ];
 
-const COMPARE: { feature: string; free: string; pro: string }[] = [
-  { feature: "Price", free: "$0", pro: "$6.99/month or $69/year ($5.75/month)" },
-  { feature: "Furniture recognition", free: "Major pieces, on your device", pro: "Whole-room cloud review" },
-  { feature: "Checklists", free: "Basic layout advice", pro: "Keep, move, measure and add" },
-  { feature: "Monthly cloud analyses", free: "Not included", pro: "60 analyses" },
-  { feature: "Update after measuring", free: "Yes", pro: "Yes, with another analysis" },
-  { feature: "Suggested sizes", free: "Categories and size ranges", pro: "Range for each item" },
-  { feature: "No-cost improvements", free: "—", pro: "Yes" },
-  { feature: "Account needed", free: "No", pro: "Yes" },
+const COMPARE: { feature: string; free: string; pass: string; pro: string }[] = [
+  { feature: "Price", free: "$0 forever", pass: "$9 one-time", pro: "$6.99/mo or $69/yr" },
+  { feature: "2D To-Scale Floor Planner", free: "Unlimited", pass: "Unlimited", pro: "Unlimited" },
+  { feature: "L-shape, Auto-Arrange & Share Link", free: "Included", pass: "Included", pro: "Included" },
+  { feature: "AI Photo Redesign & Declutter", free: "2 previews / day", pass: "30 credits (never expire)", pro: "60 credits / month" },
+  { feature: "Brush Mask Edit & Multi-turn Refine", free: "Preview", pass: "Included", pro: "Included" },
+  { feature: "Upgrade Shortlist + Target Sizes", free: "Basic", pass: "Full shortlist", pro: "Full shortlist" },
+  { feature: "Account needed", free: "No", pass: "Email receipt", pro: "Yes" },
 ];
 
 function usd(n: number) {
@@ -75,7 +89,8 @@ function usd(n: number) {
 export default function PricingPage({ config, content }: { config: SiteConfig; content: PageContent }) {
   const t = uiStringsFor(config.language);
   const legal = (config.footerGroups ?? []).flatMap((g) => g.links ?? []).find((l) => /refund/.test(l.href));
-  const rest = content.sections.filter((s) => s.id !== content.sections[0]?.id);
+  const rest = content.sections.filter((s) => s.id !== "plans" && s.id !== "comparison");
+
   return (
     <SiteShell config={config} lastUpdated={latestCheckedAt(content)}>
       <main className="rb-page rb-pricing" id="main">
@@ -98,7 +113,7 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
             </label>
           </div>
 
-          <div className="rb-tiers">
+          <div className="rb-tiers rb-tiers-3">
             {TIERS.map((tier) => (
               <TierCard key={tier.id} tier={tier} t={t} />
             ))}
@@ -106,13 +121,25 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
         </section>
 
         <section className="rb-container rb-compare" aria-labelledby="rb-compare-h">
-          <h2 id="rb-compare-h">{t.pricingCompareTitle}</h2>
+          <h2 id="rb-compare-h">Compare all plans</h2>
           <div className="rb-table-wrap">
             <table className="rb-table">
-              <thead><tr><th scope="col">{t.pricingCompareFeature}</th><th scope="col">Free</th><th scope="col">Pro (coming soon)</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">{t.pricingCompareFeature}</th>
+                  <th scope="col">Free</th>
+                  <th scope="col">Room Pass</th>
+                  <th scope="col">Pro</th>
+                </tr>
+              </thead>
               <tbody>
                 {COMPARE.map((r) => (
-                  <tr key={r.feature}><th scope="row">{r.feature}</th><td>{r.free}</td><td>{r.pro}</td></tr>
+                  <tr key={r.feature}>
+                    <th scope="row">{r.feature}</th>
+                    <td>{r.free}</td>
+                    <td>{r.pass}</td>
+                    <td>{r.pro}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -128,30 +155,41 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
 
 function TierCard({ tier, t }: { tier: Tier; t: ReturnType<typeof uiStringsFor> }) {
   const free = tier.period === "none";
+  const once = tier.period === "once";
   const annual = tier.period === "year";
   const price = usd(annual ? tier.price / 12 : tier.price);
-  const billing = annual
-    ? `${t.billedYearly.replace("{y}", usd(tier.price))} · ${t.saveTwoMonths}`
-    : free ? t.freeForever : t.renewsMonthly;
+  const billing = once
+    ? "One-time payment · 30 credits never expire"
+    : annual
+      ? `${t.billedYearly.replace("{y}", usd(tier.price))} · ${t.saveTwoMonths}`
+      : free
+        ? t.freeForever
+        : t.renewsMonthly;
 
   return (
-    <article className="rb-tier" data-period={tier.period} aria-label={tier.name + (annual ? " " + t.billingYearly : "")}>
+    <article
+      className={"rb-tier" + (tier.id === "room-pass" ? " rb-tier-highlight" : "")}
+      data-period={tier.period}
+      aria-label={tier.name + (annual ? " " + t.billingYearly : "")}
+    >
       <header className="rb-tier-heading">
         <h2>{tier.name}</h2>
-        {tier.popular ? <p className="rb-tier-tag">{t.mostPopular}</p> : null}
+        {tier.tag ? <p className="rb-tier-tag">{tier.tag}</p> : null}
       </header>
       <p className="rb-tier-price">
         <span className="rb-tier-amount">{price}</span>
-        {free ? null : <span>{t.perMonth}</span>}
+        {free ? null : once ? <span> one-time</span> : <span>{t.perMonth}</span>}
       </p>
       <p className="rb-tier-bill">{billing}</p>
       <ul className="rb-tier-items">
         {tier.items.map((it) => <li key={it}>{it}</li>)}
       </ul>
       {free ? (
-        <a className="rb-btn rb-btn-primary" href="/#rb-tool">{t.startFree}</a>
+        <a className="rb-btn rb-btn-secondary" href="/#tool">{t.startFree}</a>
       ) : (
-        <p className="rb-tier-paused">{annual ? t.pricingPausedYear : t.pricingPaused}</p>
+        <a className="rb-btn rb-btn-primary" href={`/api/pay/checkout?plan=${tier.id}`}>
+          {once ? "Get Room Pass ($9)" : annual ? "Start Pro Annual" : "Start Pro Monthly"}
+        </a>
       )}
     </article>
   );

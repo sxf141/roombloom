@@ -195,6 +195,14 @@ async function handleApi(request, env, url) {
     return json({ ok: true });
   }
 
+  if (pathname === "/api/capabilities" && request.method === "GET") {
+    return json({
+      ai_ready: Boolean(env.LLM_API_KEY),
+      auth_ready: authReady(env),
+      checkout_ready: Boolean(env.STRIPE_SECRET_KEY && (env.STRIPE_PRICE_PASS || env.STRIPE_PRICE_PRO_MONTHLY)),
+    });
+  }
+
   const db = env.DB;
   if (!db) return json({ error: "database_missing" }, 503);
   const ip = clientIp(request);
@@ -391,11 +399,26 @@ async function handleApi(request, env, url) {
     const rental = form.get("rental") === "true";
     const extra = String(form.get("prompt") || "").slice(0, 300);
 
+    // Optional brush inpainting mask PNG
+    let maskB64 = null;
+    const maskFile = form.get("mask");
+    if (maskFile instanceof File && maskFile.size > 50 && maskFile.size <= 4 * 1024 * 1024) {
+      const mBytes = new Uint8Array(await maskFile.arrayBuffer());
+      maskB64 = btoa(Array.from({ length: Math.ceil(mBytes.length / 8192) }, (_, i) => String.fromCharCode(...mBytes.subarray(i * 8192, (i + 1) * 8192))).join(""));
+    }
+
+    const modeRule =
+      mode === "declutter"
+        ? "Remove clutter, boxes, loose cables, messy papers, and small stray items while keeping major furniture and exact room architecture identical."
+        : mode === "mask" && maskB64
+          ? "Edit ONLY the white highlighted region in the accompanying mask image. Keep all unmasked areas strictly pixel-identical to the original photo."
+          : mode === "rearrange"
+            ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
+            : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`;
+
     const rules = [
-      mode === "rearrange"
-        ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
-        : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`,
-      keepSofa ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      modeRule,
+      keepSofa && mode !== "mask" ? "Keep the main existing sofa / largest seating piece recognizable." : "",
       rental ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
       budget === "0" ? "Zero-cost rearrangement only." : `Target soft-furnishing budget tier: ${budget}.`,
       extra ? `Visitor request: ${extra}` : "",
@@ -405,7 +428,13 @@ async function handleApi(request, env, url) {
     const imageModel = env.IMAGE_MODEL || "gemini-2.5-flash-image";
     const keyParam = encodeURIComponent(env.LLM_API_KEY);
 
-    const critiquePrompt = `Review this real room photo as an interior layout specialist. ${rules} Return ONLY valid JSON with keys "furniture" (array of 3-8 visible furniture names), "keep", "move", "measure", and "buy" (each 1-2 actionable English sentences referring to this exact photo).`;
+    const critiquePrompt = `Review this real room photo as an interior layout specialist. ${rules} Return ONLY valid JSON with keys "furniture" (array of 3-8 visible furniture names), "keep", "move", "measure", "buy" (each 1-2 actionable English sentences referring to this exact photo), and "shortlist" (array of 2-4 objects { "item", "size", "estBudget", "reason" }).`;
+
+    const imgParts = [
+      { text: `Edit this real room photo realistically. ${rules} Maintain natural shadows, realistic proportions, and exact perspective.` },
+      { inline_data: { mime_type: mime, data: b64 } },
+    ];
+    if (maskB64) imgParts.push({ inline_data: { mime_type: "image/png", data: maskB64 } });
 
     const [visionRes, imageRes] = await Promise.all([
       fetch(`https://generativelanguage.googleapis.com/v1beta/models/${visionModel}:generateContent?key=${keyParam}`, {
@@ -420,7 +449,7 @@ async function handleApi(request, env, url) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Edit this real room photo realistically. ${rules} Maintain natural shadows, realistic proportions, and exact perspective.` }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          contents: [{ parts: imgParts }],
           generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
         }),
       }),
@@ -459,6 +488,7 @@ async function handleApi(request, env, url) {
     return json({
       image_url: imageUrl,
       furniture: Array.isArray(critique.furniture) ? critique.furniture.slice(0, 10).map(String) : [],
+      shortlist: Array.isArray(critique.shortlist) ? critique.shortlist.slice(0, 4) : [],
       keep: String(critique.keep || "").slice(0, 1200),
       move: String(critique.move || "").slice(0, 1200),
       measure: String(critique.measure || "").slice(0, 1200),
@@ -474,8 +504,39 @@ async function handleApi(request, env, url) {
   }
 
   if (pathname === "/api/pay/checkout" && request.method === "GET") {
-    if (salesOn() === false || !env.PAYMENT_MERCHANT_ID) return json({ error: "sales_paused" }, 503);
-    return json({ error: "sales_paused" }, 503);
+    const plan = url.searchParams.get("plan") || "room-pass";
+    const priceMap = {
+      "room-pass": { price: env.STRIPE_PRICE_PASS, mode: "payment" },
+      pro: { price: env.STRIPE_PRICE_PRO_MONTHLY, mode: "subscription" },
+      "pro-annual": { price: env.STRIPE_PRICE_PRO_ANNUAL, mode: "subscription" },
+    };
+    const chosen = priceMap[plan] || priceMap["room-pass"];
+    if (!env.STRIPE_SECRET_KEY || !chosen.price) {
+      return isScript
+        ? json({ error: "checkout_not_configured", plan }, 503)
+        : page("/contact/", `checkout_pending_${plan}`);
+    }
+    const body = new URLSearchParams({
+      mode: chosen.mode,
+      "line_items[0][price]": chosen.price,
+      "line_items[0][quantity]": "1",
+      success_url: `${url.origin}/pricing/?notice=checkout_success`,
+      cancel_url: `${url.origin}/pricing/?notice=checkout_cancelled`,
+      "metadata[plan]": plan,
+    });
+    const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body,
+    });
+    const sessionData = await stripeRes.json().catch(() => ({}));
+    if (!stripeRes.ok || !sessionData.url) {
+      return isScript ? json({ error: "checkout_failed" }, 502) : page("/pricing/", "checkout_failed");
+    }
+    return isScript ? json({ url: sessionData.url }) : new Response(null, { status: 302, headers: { Location: sessionData.url } });
   }
   if (pathname === "/api/pay/webhook" && request.method === "POST") return json({ error: "sales_paused" }, 503);
   if (pathname === "/api/pay/return" || pathname === "/api/pay/portal") return page("/pricing/", "sales_paused");

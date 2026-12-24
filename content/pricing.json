@@ -1,121 +1,120 @@
 {
-  "title": "Room Layout Tool Pricing — Free and Pro Plans for the Room Refit Planner",
-  "description": "Plans and pricing for the room layout tool: upload a photo of your real room, keep your sofa, get furniture arrangement advice. Free to start; Pro for full layouts.",
-  "h1": "Room Layout pricing",
-  "heroText": "Try the [free room planner](/) with your own furniture. No account or payment is needed. Pro is coming soon for people who want a more detailed photo review, with a choice of monthly or annual billing.",
+  "title": "Room Layout Pricing — Free 2D Planner, $9 Room Pass & Pro Plans",
+  "description": "Free to-scale 2D floor planner with auto-arrange and shareable links, a one-time $9 Room Pass for 30 AI photo redesigns, or Pro for 60 monthly AI redesigns and brush edits.",
+  "h1": "Simple pricing for real room projects",
+  "heroText": "Use the [to-scale 2D Floor Planner](/#tool) free forever with no account required. Need more AI photo redesigns, decluttering or brush edits? Pick a one-time Room Pass or monthly Pro.",
   "ctas": [],
   "sections": [
     {
       "id": "plans",
       "title": "Plan options",
-      "body": "Use Free now. Pro monthly and annual plans are coming soon.",
+      "body": "Start free with unlimited 2D floor planning and 2 daily AI photo previews. Upgrade anytime with a one-time pass or monthly Pro.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Identify major furniture on your device, correct the list and confirm your goal and constraints. Get reasons to keep or move pieces, prioritized measurements and optional purchases with size ranges. Enter your measurements to update the advice. No account needed."
+          "body": "$0 forever. Full interactive 2D Floor Planner (L-shape rooms, drag doors & windows, live walkway clearance lines, Auto-Arrange, local save, share links, blueprint PNG) plus 2 free daily AI photo previews."
         },
         {
-          "title": "Pro monthly",
-          "body": "$6.99 per month for 60 cloud photo analyses. Get keep, move, measure and add lists for each room, no-cost ideas and size ranges. Run another analysis after measuring to compare arrangements."
+          "title": "Room Pass",
+          "body": "$9 one-time payment (no subscription). Includes 30 AI redesign, declutter or brush-mask credits that never expire — ideal for finishing a single apartment or weekend makeover."
         },
         {
-          "title": "Pro annual",
-          "body": "$69 per year ($5.75 per month), about 17% less than paying monthly. Includes the same features and monthly allowance."
+          "title": "Pro",
+          "body": "$6.99/month or $69/year ($5.75/month). Includes 60 AI photo redesigns per month, multi-turn refinement history, brush masking, upgrade shortlists and priority high-resolution downloads."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "How the plans work",
-      "body": "To see if furniture blocks a route, try the [living room walk-through](/living-room/#verify) or the [small apartment door and chair tests](/small-apartment/#test) before choosing a plan.",
+      "title": "Compare plans",
+      "body": "Test your room clearances in the [2D Floor Planner](/#tool) before purchasing any furniture or upgrading.",
       "table": {
-        "caption": "Free and Pro planning",
+        "caption": "Free, Room Pass and Pro compared",
         "columns": [
           "Feature",
-          "Free",
-          "Pro (coming soon)"
+          "Free ($0)",
+          "Room Pass ($9 once)",
+          "Pro ($6.99/mo)"
         ],
         "rows": [
           {
             "cells": [
-              "Where it runs",
-              "Your phone or computer",
-              "Cloud model via our server"
+              "To-scale 2D Floor Planner",
+              "Unlimited",
+              "Unlimited",
+              "Unlimited"
             ],
             "recordKey": "where-it-runs",
-            "observedAt": "2026-12-01T14:48:14.288Z"
+            "observedAt": "2026-12-23T00:00:00.000Z"
           },
           {
             "cells": [
-              "Photo detail",
-              "Identifies major furniture for you to confirm",
-              "Reviews the whole room and explains suggestions"
-            ],
-            "recordKey": "reading-detail",
-            "observedAt": "2026-12-01T14:48:14.288Z"
-          },
-          {
-            "cells": [
-              "Checklists",
-              "On-device rules use your confirmed furniture, goal and constraints for keep, move, measure and add lists",
-              "Four lists: keep, move, measure and add"
+              "L-shape rooms, Auto-Arrange & blueprint PNG",
+              "Included",
+              "Included",
+              "Included"
             ],
             "recordKey": "list-count",
-            "observedAt": "2026-12-01T14:48:14.288Z"
+            "observedAt": "2026-12-23T00:00:00.000Z"
           },
           {
             "cells": [
-              "After measuring",
-              "Recalculate on your device",
-              "Run another cloud analysis to update the lists"
+              "Local auto-save & shareable URL links",
+              "Included",
+              "Included",
+              "Included"
             ],
             "recordKey": "after-measure",
-            "observedAt": "2026-12-01T14:48:14.288Z"
+            "observedAt": "2026-12-23T00:00:00.000Z"
           },
           {
             "cells": [
-              "Suggested sizes",
-              "Categories and size ranges based on your goal, calculated in your browser",
-              "Size range for each suggested item"
-            ],
-            "recordKey": "size-range",
-            "observedAt": "2026-12-01T14:48:14.288Z"
-          },
-          {
-            "cells": [
-              "Where your photo goes",
-              "Stays on your device",
-              "Sent to the cloud model for review"
-            ],
-            "recordKey": "photo-destination",
-            "observedAt": "2026-12-01T14:48:14.288Z"
-          },
-          {
-            "cells": [
-              "Cloud analyses per month",
-              "Not included",
-              "60"
+              "AI Photo Redesign & Declutter",
+              "2 free previews / day",
+              "30 credits (never expire)",
+              "60 credits / month"
             ],
             "recordKey": "quota",
-            "observedAt": "2026-12-01T14:48:14.288Z"
+            "observedAt": "2026-12-23T00:00:00.000Z"
           },
           {
             "cells": [
-              "Account",
-              "Not needed",
-              "Uses the email associated with the purchase"
+              "Brush Mask Inpainting & Multi-turn Refine",
+              "Preview",
+              "Included",
+              "Included"
+            ],
+            "recordKey": "reading-detail",
+            "observedAt": "2026-12-23T00:00:00.000Z"
+          },
+          {
+            "cells": [
+              "Actionable Upgrade Shortlist & Sizes",
+              "Basic",
+              "Full shortlist",
+              "Full shortlist"
+            ],
+            "recordKey": "size-range",
+            "observedAt": "2026-12-23T00:00:00.000Z"
+          },
+          {
+            "cells": [
+              "Account required",
+              "No",
+              "Email receipt",
+              "Yes (cancel anytime)"
             ],
             "recordKey": "account",
-            "observedAt": "2026-12-01T14:48:14.288Z"
+            "observedAt": "2026-12-23T00:00:00.000Z"
           }
         ],
-        "lastCheckedAt": "2026-12-01"
+        "lastCheckedAt": "2026-12-23"
       }
     },
     {
       "id": "faq-list",
       "title": "Billing, cancellation and refunds",
-      "body": "These rules apply to paid plans when available. Free use does not involve checkout.",
+      "body": "Transparent rules with zero surprise lock-in.",
       "table": {
         "caption": "Cancellation and refund summary",
         "columns": [
@@ -125,20 +124,20 @@
         "rows": [
           {
             "cells": [
-              "Cancel at any time",
-              "Renewal stops. Access continues until the end of the paid month or year."
+              "Room Pass ($9 one-time)",
+              "No recurring billing. Your 30 AI credits stay valid until you use them."
             ]
           },
           {
             "cells": [
-              "No paid analyses used",
-              "After the first charge you can request a refund to your original payment method."
+              "Cancel Pro anytime",
+              "Renewal stops immediately. Access continues until the end of your paid period."
             ]
           },
           {
             "cells": [
-              "Monthly allowance used up",
-              "Cloud analysis pauses until the next cycle. Free planning still works."
+              "No paid credits used",
+              "Request a full refund to your original payment method via our contact form."
             ]
           }
         ]
@@ -147,24 +146,20 @@
   ],
   "faq": [
     {
-      "question": "What if I use my monthly allowance?",
-      "answer": "Cloud analysis pauses and the page shows the reset date. It resumes in the new month. On-device planning remains free."
+      "question": "Is the 2D Floor Planner really free forever?",
+      "answer": "Yes. Drawing your room to scale (cm or inches), dragging furniture, checking door swings, running Auto-Arrange, saving locally, sharing links, and exporting PNG blueprints are 100% free with no account required."
     },
     {
-      "question": "Would I still be able to use Free with Pro?",
-      "answer": "Yes. Identifying furniture on your device stays free and needs no account."
+      "question": "What is the difference between Room Pass and Pro?",
+      "answer": "Room Pass is a one-time $9 purchase for 30 AI redesign credits that never expire — ideal if you are refreshing one apartment and don't want a monthly subscription. Pro is for ongoing multi-room projects, landlords, and frequent redesigns with 60 credits every month."
     },
     {
-      "question": "Could I cancel at any time?",
-      "answer": "Yes. Renewal stops, but access continues through the paid month or year. See the [refund and cancellation policy](/refund/)."
+      "question": "Can I cancel Pro at any time?",
+      "answer": "Yes. Renewal stops immediately and you keep access through the end of your paid month or year. See our [refund and cancellation policy](/refund/)."
     },
     {
-      "question": "Could I get a refund if I haven’t used Pro?",
-      "answer": "After the first charge, you can request a refund if you have not used any paid analyses. Include your billing email in the [contact form](/contact/). Refunds go to the original payment method."
-    },
-    {
-      "question": "Where would my photo go for a Pro review?",
-      "answer": "Cloud review sends your photo to our server and then to the model. The [privacy policy](/privacy/) explains processing and retention."
+      "question": "Do you store my room photos?",
+      "answer": "On-device detection and 2D floor planning stay right in your browser. Optional AI photo redesign sends your image solely to generate your preview and critique. See the [privacy policy](/privacy/)."
     }
   ],
   "schema": {
@@ -183,29 +178,23 @@
             "name": "Free",
             "price": "0",
             "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Room Pass (30 AI credits)",
+            "price": "9",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro Monthly",
+            "price": "6.99",
+            "priceCurrency": "USD"
           }
         ],
         "publisher": {
-          "@type": "Organization",
-          "name": "Room Layout"
+          "@id": "https://site.example/#organization"
         }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Room Layout",
-            "item": "https://site.example/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Pricing",
-            "item": "https://site.example/pricing/"
-          }
-        ]
       }
     ]
   }

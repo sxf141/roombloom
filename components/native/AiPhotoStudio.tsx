@@ -4,7 +4,14 @@ import { detectFurniture } from "../../lib/detect";
 import exampleRoom from "../../lib/example-room.json";
 import { detectionsFromCoco, parseFurniture } from "../../lib/room-engine";
 
-export type RedesignMode = "rearrange" | "restyle";
+export type RedesignMode = "rearrange" | "restyle" | "declutter" | "mask";
+
+export interface ShortlistItem {
+  item: string;
+  size: string;
+  estBudget: string;
+  reason: string;
+}
 
 export interface AiCritique {
   keep: string;
@@ -12,19 +19,34 @@ export interface AiCritique {
   measure: string;
   buy: string;
   furniture?: string[];
+  shortlist?: ShortlistItem[];
+}
+
+interface HistoryVersion {
+  id: string;
+  label: string;
+  mode: RedesignMode;
+  style: string;
+  afterUrl: string;
+  critique: AiCritique | null;
 }
 
 export interface AiPhotoStudioProps {
   onSendToFloorPlanner: (furnitureNames: string[], sourceNote: string) => void;
+  onAddSinglePieceToPlanner?: (itemName: string) => void;
 }
 
 const STYLES = [
-  { id: "keep", label: "Keep Current", swatch: ["#D6CFC2", "#6E7F75"] },
-  { id: "warm-minimal", label: "Warm Minimal", swatch: ["#EFE7D8", "#A37B56"] },
-  { id: "scandi", label: "Scandinavian", swatch: ["#F4F2EC", "#6E8B82"] },
-  { id: "japandi", label: "Japandi", swatch: ["#E6DEC8", "#5E503F"] },
-  { id: "modern-cozy", label: "Modern Cozy", swatch: ["#E9DDD0", "#B56A43"] },
-  { id: "mid-century", label: "Mid-Century", swatch: ["#E8D5B7", "#2F5D50"] },
+  { id: "keep", label: "Keep Current", swatch: ["#DDD6C8", "#5E7268", "#F7F5F0"] },
+  { id: "warm-minimal", label: "Warm Minimal", swatch: ["#EFE7D8", "#A37B56", "#FAF6EE"] },
+  { id: "scandi", label: "Scandinavian", swatch: ["#F4F2EC", "#6E8B82", "#D9CCB8"] },
+  { id: "japandi", label: "Japandi", swatch: ["#E6DEC8", "#5E503F", "#B6A68E"] },
+  { id: "modern-cozy", label: "Modern Cozy", swatch: ["#E9DDD0", "#B56A43", "#3D4B44"] },
+  { id: "mid-century", label: "Mid-Century", swatch: ["#E8D5B7", "#2F5D50", "#C86D3B"] },
+  { id: "coastal", label: "Coastal Light", swatch: ["#EEF4F6", "#6D94A1", "#D8C8AE"] },
+  { id: "organic", label: "Organic Modern", swatch: ["#EAE4D7", "#6B7C5E", "#9C7B5B"] },
+  { id: "industrial", label: "Soft Loft", swatch: ["#DCD9D2", "#474D52", "#9A623C"] },
+  { id: "contemporary", label: "Contemporary", swatch: ["#F2F1ED", "#2B3A35", "#C4A874"] },
 ] as const;
 
 const BUDGETS = [
@@ -33,6 +55,13 @@ const BUDGETS = [
   { id: "1500", label: "$500–$1,500" },
   { id: "open", label: "Flexible" },
 ] as const;
+
+const FOLLOW_UP_CHIPS = [
+  "Make lighting warmer & softer",
+  "Use a smaller coffee table for wider walkway",
+  "Remove extra floor clutter",
+  "Add a tall plant in the bare corner",
+];
 
 function isHeicLike(file: File): boolean {
   return /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
@@ -77,7 +106,13 @@ async function fileToBase64(file: File): Promise<{ b64: string; mime: string }> 
   return { b64: btoa(binary), mime: file.type || "image/jpeg" };
 }
 
-/** Interactive Before/After split-screen slider (mouse, touch, and keyboard accessible). */
+async function dataUrlToFile(dataUrl: string, name: string): Promise<File> {
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type || "image/png" });
+}
+
+/** Interactive Before/After split-screen slider. */
 function BeforeAfterSlider({
   beforeUrl,
   afterUrl,
@@ -88,7 +123,7 @@ function BeforeAfterSlider({
   afterLabel?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [split, setSplit] = useState(52);
+  const [split, setSplit] = useState(50);
   const [dragging, setDragging] = useState(false);
 
   const updateFromClientX = (clientX: number) => {
@@ -112,11 +147,7 @@ function BeforeAfterSlider({
       }}
       onPointerUp={(e) => {
         setDragging(false);
-        try {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        } catch {
-          /* ignore */
-        }
+        try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
       }}
     >
       <img src={afterUrl} alt="Redesigned room preview" className="ai-slider-img ai-slider-after" draggable={false} />
@@ -124,9 +155,7 @@ function BeforeAfterSlider({
         <img src={beforeUrl} alt="Original uploaded room photo" className="ai-slider-img" draggable={false} />
       </div>
       <div className="ai-slider-line" style={{ left: `${split}%` }}>
-        <span className="ai-slider-knob" aria-hidden="true">
-          ⇄
-        </span>
+        <span className="ai-slider-knob" aria-hidden="true">⇄</span>
       </div>
       <span className="ai-tag ai-tag-left">Original</span>
       <span className="ai-tag ai-tag-right">{afterLabel}</span>
@@ -143,8 +172,11 @@ function BeforeAfterSlider({
   );
 }
 
-export default function AiPhotoStudio({ onSendToFloorPlanner }: AiPhotoStudioProps) {
+export default function AiPhotoStudio({ onSendToFloorPlanner, onAddSinglePieceToPlanner }: AiPhotoStudioProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const maskCanvasRef = useRef<HTMLCanvasElement>(null);
+  const photoImgRef = useRef<HTMLImageElement>(null);
+
   const [photo, setPhoto] = useState<{ file: File; url: string; sample: boolean } | null>(null);
   const [drag, setDrag] = useState(false);
 
@@ -155,26 +187,129 @@ export default function AiPhotoStudio({ onSendToFloorPlanner }: AiPhotoStudioPro
   const [keepSofa, setKeepSofa] = useState(true);
   const [rentalOnly, setRentalOnly] = useState(true);
   const [prompt, setPrompt] = useState("");
+  const [followUp, setFollowUp] = useState("");
 
-  // Optional browser-side Gemini API key for immediate local testing without Cloudflare deployment
+  // Brush masking state (Targeted Inpainting)
+  const [brushSize, setBrushSize] = useState(34);
+  const [hasMask, setHasMask] = useState(false);
+  const [painting, setPainting] = useState(false);
+  const strokesRef = useRef<{ x: number; y: number; r: number }[][]>([]);
+  const curStrokeRef = useRef<{ x: number; y: number; r: number }[]>([]);
+
+  // Optional browser-side Gemini API key for immediate local testing
   const [byokKey, setByokKey] = useState("");
 
-  // Output states
+  // Output & Multi-turn Version History
   const [status, setStatus] = useState<"idle" | "working" | "done" | "needs-key" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState("");
-  const [afterUrl, setAfterUrl] = useState<string | null>(null);
-  const [critique, setCritique] = useState<AiCritique | null>(null);
+  const [history, setHistory] = useState<HistoryVersion[]>([]);
+  const [activeVersionId, setActiveVersionId] = useState<string | null>(null);
   const [detectedNames, setDetectedNames] = useState<string[]>([]);
+
+  const activeVersion = history.find((h) => h.id === activeVersionId) ?? history[history.length - 1] ?? null;
+  const afterUrl = activeVersion?.afterUrl ?? null;
+  const critique = activeVersion?.critique ?? null;
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
 
+  const redrawMask = () => {
+    const cv = maskCanvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const stroke of strokesRef.current) {
+      if (!stroke.length) continue;
+      ctx.strokeStyle = "rgba(217, 107, 59, 0.56)";
+      ctx.fillStyle = "rgba(217, 107, 59, 0.56)";
+      ctx.lineWidth = stroke[0].r * 2;
+      if (stroke.length === 1) {
+        ctx.beginPath();
+        ctx.arc(stroke[0].x, stroke[0].y, stroke[0].r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+        ctx.stroke();
+      }
+    }
+    setHasMask(strokesRef.current.length > 0);
+  };
+
+  const clearMask = () => {
+    strokesRef.current = [];
+    curStrokeRef.current = [];
+    redrawMask();
+  };
+
+  const undoMaskStroke = () => {
+    strokesRef.current = strokesRef.current.slice(0, -1);
+    redrawMask();
+  };
+
+  const syncMaskCanvasSize = () => {
+    const cv = maskCanvasRef.current;
+    const img = photoImgRef.current;
+    if (!cv || !img) return;
+    const w = img.clientWidth || 720;
+    const h = img.clientHeight || 480;
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+      redrawMask();
+    }
+  };
+
+  const maskPointerPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / (rect.width || 1)) * e.currentTarget.width,
+      y: ((e.clientY - rect.top) / (rect.height || 1)) * e.currentTarget.height,
+    };
+  };
+
+  const exportMaskBinaryPng = (): string | null => {
+    const cv = maskCanvasRef.current;
+    if (!cv || !strokesRef.current.length) return null;
+    const out = document.createElement("canvas");
+    out.width = cv.width;
+    out.height = cv.height;
+    const ctx = out.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.fillStyle = "#FFFFFF";
+    for (const stroke of strokesRef.current) {
+      if (!stroke.length) continue;
+      ctx.lineWidth = stroke[0].r * 2;
+      if (stroke.length === 1) {
+        ctx.beginPath();
+        ctx.arc(stroke[0].x, stroke[0].y, stroke[0].r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+        ctx.stroke();
+      }
+    }
+    return out.toDataURL("image/png");
+  };
+
   const handlePhotoFile = async (raw: File | undefined | null, sample = false) => {
     if (!raw) return;
-    setAfterUrl(null);
-    setCritique(null);
+    setHistory([]);
+    setActiveVersionId(null);
     setStatus("idle");
     setStatusMsg("");
     setDetectedNames([]);
+    clearMask();
     try {
       const file = await normalizePhotoFile(raw);
       const url = URL.createObjectURL(file);
@@ -203,42 +338,79 @@ export default function AiPhotoStudio({ onSendToFloorPlanner }: AiPhotoStudioPro
 
   const loadSampleBeforeAfter = async () => {
     await loadSamplePhoto();
-    setAfterUrl("/images/showcase-living-after.jpg");
-    setDetectedNames(["Three-seat sofa", "Coffee table", "TV stand", "Potted plant", "Floor lamp", "Rug"]);
-    setCritique({
-      keep: "Keep the brown leather sofa, wall-mounted TV, and floorstanding speakers in place so you avoid heavy lifting or new wall holes.",
+    const sampleCritique: AiCritique = {
+      keep: "Keep the brown leather sofa, wall-mounted TV, and floorstanding speakers in place so you avoid heavy lifting or drilling new holes.",
       move: "Swap the bulky center ottoman for a lighter round oak coffee table shifted closer to the sofa to open a straight 95+ cm route to the hallway door.",
-      measure: "Check the gap from the sofa front to the new round table (aim for 40–45 cm) and confirm at least 85 cm clear walking space past the table toward the open door.",
-      buy: "Round oak coffee table (75–90 cm diameter), low slatted oak media console (150–180 cm wide), warm linen cushions, and an arc floor lamp — all renter-safe.",
-    });
+      measure: "Check the gap from the sofa front to the new round table (aim for 40–45 cm) and confirm at least 85 cm clear walking space past the table.",
+      buy: "Round oak coffee table (75–90 cm), slatted oak media console (150–180 cm), warm linen cushions, and an arc floor lamp.",
+      furniture: ["Three-seat sofa", "Coffee table", "TV stand", "Potted plant", "Floor lamp", "Rug"],
+      shortlist: [
+        { item: "Round oak coffee table", size: "80–90 cm dia · H 42 cm", estBudget: "$140–$240", reason: "Replaces the bulky ottoman and opens +42 cm to the hallway" },
+        { item: "Low slatted oak TV console", size: "W 160–180 × D 40 cm", estBudget: "$180–$320", reason: "Hides cables and balances the wall-mounted TV" },
+        { item: "Warm brass arc floor lamp", size: "H 165–180 cm · Base 30 cm", estBudget: "$75–$130", reason: "Replaces harsh ceiling spotlight glare with warm seating light" },
+        { item: "Olive tree + woven basket", size: "H 150–170 cm · Pot 35 cm", estBudget: "$65–$110", reason: "Softens the bare corner beside the hallway without blocking flow" },
+      ],
+    };
+    const v1: HistoryVersion = {
+      id: "sample_v1",
+      label: "v1 · Warm Minimal",
+      mode: "rearrange",
+      style: "warm-minimal",
+      afterUrl: "/images/showcase-living-after.jpg",
+      critique: sampleCritique,
+    };
+    setDetectedNames(sampleCritique.furniture ?? []);
+    setHistory([v1]);
+    setActiveVersionId(v1.id);
     setStatus("done");
-    setStatusMsg("Sample Before/After result loaded — drag the slider to compare, or upload your own room photo.");
+    setStatusMsg("Sample Before/After loaded — drag the slider to compare, inspect the shortlist, or upload your own photo.");
   };
 
-  /** Direct client-side Gemini test when user enters their own API key in the optional drawer. */
-  const runWithDirectGeminiKey = async (file: File, apiKey: string) => {
-    const { b64, mime } = await fileToBase64(file);
+  /** Direct browser-side Gemini API execution when user supplies a temporary test key. */
+  const runWithDirectGeminiKey = async (
+    baseFile: File,
+    apiKey: string,
+    extraPrompt: string,
+    maskPngDataUrl: string | null,
+  ) => {
+    const { b64, mime } = await fileToBase64(baseFile);
     const styleLabel = STYLES.find((s) => s.id === styleId)?.label ?? "Warm Minimal";
+    const modeRule =
+      mode === "declutter"
+        ? "Remove clutter, boxes, loose cables, messy papers, and unwanted small items from the room so it looks spotless and spacious while keeping major furniture and exact room architecture intact."
+        : mode === "mask" && maskPngDataUrl
+          ? "Edit ONLY the white highlighted region indicated by the accompanying mask image. Keep everything outside the masked region strictly identical to the original photo."
+          : mode === "rearrange"
+            ? "Rearrange existing furniture to open walking space and improve room flow while keeping walls, floor, windows, and doors strictly identical."
+            : `Restyle this exact room into a cohesive ${styleLabel} aesthetic while keeping exact walls, windows, ceiling, and camera angle unchanged.`;
+
     const rules = [
-      mode === "rearrange"
-        ? "Rearrange the existing furniture to open up walking space and improve room flow while keeping the room architecture, walls, floor, windows, and doors strictly identical."
-        : `Restyle this exact room into a cohesive ${styleLabel} aesthetic while preserving the exact walls, windows, ceiling, and room geometry.`,
-      keepSofa ? "Keep the main existing sofa / largest seating piece recognizable." : "",
-      rentalOnly ? "Renter-friendly changes only: no drilling, no structural renovations, no permanent built-ins." : "",
-      budget === "0" ? "Zero-cost layout improvement using only existing items." : `Target soft-furnishing budget: ${BUDGETS.find((b) => b.id === budget)?.label}.`,
-      prompt.trim() ? `Specific user request: ${prompt.trim()}` : "",
+      modeRule,
+      keepSofa && mode !== "mask" ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      rentalOnly ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
+      budget === "0" ? "Zero-cost improvement using existing items." : `Target budget tier: ${BUDGETS.find((b) => b.id === budget)?.label}.`,
+      extraPrompt.trim() ? `Specific user request: ${extraPrompt.trim()}` : "",
     ]
       .filter(Boolean)
       .join(" ");
 
-    // 1) Parallel: Gemini Vision critique + Gemini Image Generation redesign
     const critiquePrompt = `You are a practical interior layout specialist reviewing this real room photo. ${rules}
 Return ONLY valid JSON with keys:
-- "furniture": array of 3-8 furniture names visible in this room (e.g. ["Three-seat sofa", "Coffee table", "TV stand"])
-- "keep": 1-2 sentences on what to keep in place and why, referencing this exact photo
-- "move": 1-2 sentences on the highest-impact move to test in this specific room
-- "measure": 1-2 sentences on the exact tightest clearance to measure in this photo
-- "buy": 1-2 sentences on one optional addition with target cm/in dimensions (or "No new purchases needed.")`;
+- "furniture": array of 3-8 furniture names visible in this room
+- "keep": 1-2 sentences on what to keep in place
+- "move": 1-2 sentences on the highest-impact layout move
+- "measure": 1-2 sentences on the exact tightest clearance to measure
+- "buy": 1-2 sentences on optional additions
+- "shortlist": array of 2-4 objects { "item": string, "size": string, "estBudget": string, "reason": string }`;
+
+    const imgParts: Record<string, unknown>[] = [
+      { text: `Edit this real room photograph realistically. ${rules} Maintain realistic lighting, shadows, perspective, and exact camera angle.` },
+      { inline_data: { mime_type: mime, data: b64 } },
+    ];
+    if (maskPngDataUrl) {
+      const maskB64 = maskPngDataUrl.split(",")[1];
+      if (maskB64) imgParts.push({ inline_data: { mime_type: "image/png", data: maskB64 } });
+    }
 
     const [visionRes, imgRes] = await Promise.all([
       fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -253,16 +425,7 @@ Return ONLY valid JSON with keys:
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: `Edit this real room photograph realistically. ${rules} Maintain realistic lighting, shadows, perspective, and exact camera angle. Photorealistic interior photography.`,
-                },
-                { inline_data: { mime_type: mime, data: b64 } },
-              ],
-            },
-          ],
+          contents: [{ parts: imgParts }],
           generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
         }),
       }),
@@ -281,6 +444,7 @@ Return ONLY valid JSON with keys:
           measure: String(obj.measure || ""),
           buy: String(obj.buy || ""),
           furniture: Array.isArray(obj.furniture) ? obj.furniture.map(String) : undefined,
+          shortlist: Array.isArray(obj.shortlist) ? obj.shortlist.slice(0, 4) : undefined,
         };
       }
     }
@@ -296,109 +460,121 @@ Return ONLY valid JSON with keys:
           break;
         }
       }
-    } else {
+    } else if (!parsedCritique) {
       const errData = await imgRes.json().catch(() => ({}));
-      if (!parsedCritique) {
-        throw new Error(errData?.error?.message || `Gemini API returned ${imgRes.status}`);
-      }
+      throw new Error(errData?.error?.message || `Gemini API returned ${imgRes.status}`);
     }
 
     return { imageUrl: generatedDataUrl, critique: parsedCritique };
   };
 
-  const generateRedesign = async () => {
+  const generateRedesign = async (refinePrompt?: string, refineFromCurrent = false) => {
     if (!photo) {
       fileRef.current?.click();
       return;
     }
 
-    setStatus("working");
-    setStatusMsg(byokKey.trim() ? "Generating AI redesign & room critique via Gemini…" : "Analyzing your room and generating redesign…");
+    const effectivePrompt = refinePrompt ?? prompt;
+    const maskPng = mode === "mask" ? exportMaskBinaryPng() : null;
+    const baseFile =
+      refineFromCurrent && afterUrl && afterUrl.startsWith("data:image/")
+        ? await dataUrlToFile(afterUrl, "refined-base.png")
+        : photo.file;
 
-    // Path 1: User supplied a temporary Gemini API key for immediate direct testing
+    setStatus("working");
+    setStatusMsg(
+      mode === "declutter"
+        ? "Clearing clutter and opening up your room…"
+        : mode === "mask"
+          ? "Applying targeted brush edit to the highlighted area…"
+          : refineFromCurrent
+            ? "Refining your latest redesign with your follow-up request…"
+            : "Analyzing your room and generating Before/After redesign…",
+    );
+
+    const recordResult = (imageUrl: string | null, newCritique: AiCritique | null) => {
+      if (newCritique?.furniture?.length) setDetectedNames(newCritique.furniture);
+      const nextNum = history.length + 1;
+      const modeTag =
+        mode === "declutter"
+          ? "Decluttered"
+          : mode === "mask"
+            ? "Masked Edit"
+            : STYLES.find((s) => s.id === styleId)?.label ?? "Redesign";
+      if (imageUrl || newCritique) {
+        const entry: HistoryVersion = {
+          id: `v_${Date.now()}`,
+          label: `v${nextNum} · ${refineFromCurrent ? "Refined" : modeTag}`,
+          mode,
+          style: styleId,
+          afterUrl: imageUrl || afterUrl || photo.url,
+          critique: newCritique || critique,
+        };
+        setHistory((prev) => [...prev.slice(-7), entry]);
+        setActiveVersionId(entry.id);
+      }
+    };
+
     if (byokKey.trim()) {
       try {
-        const out = await runWithDirectGeminiKey(photo.file, byokKey.trim());
-        if (out.imageUrl) setAfterUrl(out.imageUrl);
-        if (out.critique) {
-          setCritique(out.critique);
-          if (out.critique.furniture?.length) setDetectedNames(out.critique.furniture);
-        }
+        const out = await runWithDirectGeminiKey(baseFile, byokKey.trim(), effectivePrompt, maskPng);
+        recordResult(out.imageUrl, out.critique);
         setStatus("done");
         setStatusMsg(
           out.imageUrl
-            ? "AI redesign ready! Drag the slider to compare Before & After."
-            : "AI room critique ready (image model did not return an image for this key/region).",
+            ? "AI redesign ready! Drag the slider to compare or switch versions below."
+            : "AI critique ready (image output was unavailable for this key/region).",
         );
+        if (refineFromCurrent) setFollowUp("");
         return;
       } catch (e) {
         setStatus("error");
-        setStatusMsg(e instanceof Error ? e.message : "Gemini request failed. Check your API key and network.");
+        setStatusMsg(e instanceof Error ? e.message : "Gemini request failed. Check your API key.");
         return;
       }
     }
 
-    // Path 2: Production Cloudflare Worker endpoint `/api/redesign`
     try {
       const fd = new FormData();
-      fd.append("photo", photo.file);
+      fd.append("photo", baseFile);
       fd.append("consent", "true");
       fd.append("mode", mode);
       fd.append("style", styleId);
       fd.append("budget", budget);
       fd.append("keep_sofa", String(keepSofa));
       fd.append("rental", String(rentalOnly));
-      fd.append("prompt", prompt);
+      fd.append("prompt", effectivePrompt);
+      if (maskPng) fd.append("mask", await dataUrlToFile(maskPng, "mask.png"));
 
       const res = await fetch("/api/redesign", { method: "POST", body: fd, signal: AbortSignal.timeout(90000) });
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && (data.image_url || data.keep)) {
-        if (data.image_url) setAfterUrl(data.image_url);
-        if (data.keep) {
-          setCritique({
-            keep: data.keep,
-            move: data.move || "",
-            measure: data.measure || "",
-            buy: data.buy || "",
-            furniture: Array.isArray(data.furniture) ? data.furniture : undefined,
-          });
-          if (Array.isArray(data.furniture) && data.furniture.length) setDetectedNames(data.furniture);
-        }
+        const parsedCrit: AiCritique | null = data.keep
+          ? {
+              keep: data.keep,
+              move: data.move || "",
+              measure: data.measure || "",
+              buy: data.buy || "",
+              furniture: Array.isArray(data.furniture) ? data.furniture : undefined,
+              shortlist: Array.isArray(data.shortlist) ? data.shortlist : undefined,
+            }
+          : null;
+        recordResult(data.image_url || null, parsedCrit);
         setStatus("done");
         setStatusMsg(data.image_url ? "AI redesign ready! Drag the slider to compare Before & After." : "AI room analysis ready.");
-        return;
-      }
-
-      // If running on static preview or server LLM_API_KEY not yet configured,
-      // fall back gracefully to real on-device furniture scan + clear setup instructions!
-      if (res.status === 404 || res.status === 503 || data?.error === "api_key_missing") {
-        setStatusMsg("Cloud AI key not connected yet — running on-device furniture detection so you can test in 2D Planner…");
-        const controller = new AbortController();
-        try {
-          const raw = await detectFurniture(photo.file, () => {}, controller.signal);
-          const found = detectionsFromCoco(raw, 0.38);
-          const names = [...new Set(found.map((d) => d.name))];
-          setDetectedNames(names.length ? names : photo.sample ? parseFurniture(exampleRoom.furniture.join("\n")) : []);
-        } catch {
-          if (photo.sample) setDetectedNames(parseFurniture(exampleRoom.furniture.join("\n")));
-        }
-        setStatus("needs-key");
-        setStatusMsg(
-          "Cloud AI image generation needs LLM_API_KEY configured on Cloudflare (or paste a Gemini API key in the Test Key box below to run live AI Before/After right now).",
-        );
+        if (refineFromCurrent) setFollowUp("");
         return;
       }
 
       if (res.status === 429) {
         setStatus("error");
-        setStatusMsg("Free daily AI preview limit reached. Try the unlimited 2D Floor Planner or upgrade to Pro.");
+        setStatusMsg("Free daily AI preview limit reached. Grab a $9 Room Pass (30 credits) or Pro plan to keep going.");
         return;
       }
 
-      throw new Error(data?.error || `Server responded ${res.status}`);
-    } catch (e) {
-      // Local static server without Worker backend: also run on-device scan + show clean test key option
+      throw new Error(data?.error || `HTTP_${res.status}`);
+    } catch {
       try {
         const controller = new AbortController();
         const raw = await detectFurniture(photo.file, () => {}, controller.signal);
@@ -410,9 +586,8 @@ Return ONLY valid JSON with keys:
       }
       setStatus("needs-key");
       setStatusMsg(
-        "Live AI redesign requires /api/redesign with LLM_API_KEY (or paste a Gemini API key below to test real AI Before/After directly in your browser).",
+        "Live AI generation activates as soon as LLM_API_KEY is added to Cloudflare (or paste a temporary Gemini API key in the box on the left to test live right now).",
       );
-      console.warn("AI redesign fallback:", e);
     }
   };
 
@@ -448,35 +623,79 @@ Return ONLY valid JSON with keys:
           <div className="ai-mode-grid">
             <button type="button" className="ai-mode-btn" aria-pressed={mode === "rearrange"} onClick={() => setMode("rearrange")}>
               <strong>Keep &amp; Rearrange</strong>
-              <small>Improve layout using what you own</small>
+              <small>Better flow with your pieces</small>
             </button>
             <button type="button" className="ai-mode-btn" aria-pressed={mode === "restyle"} onClick={() => setMode("restyle")}>
               <strong>Full Restyle</strong>
-              <small>Test a new look with budget limits</small>
+              <small>New aesthetic + budget cap</small>
+            </button>
+            <button type="button" className="ai-mode-btn" aria-pressed={mode === "declutter"} onClick={() => setMode("declutter")}>
+              <strong>Declutter Room</strong>
+              <small>1-click clear boxes &amp; mess</small>
+            </button>
+            <button
+              type="button"
+              className="ai-mode-btn"
+              aria-pressed={mode === "mask"}
+              onClick={() => {
+                setMode("mask");
+                setTimeout(syncMaskCanvasSize, 40);
+              }}
+            >
+              <strong>Brush Mask Edit</strong>
+              <small>Paint 1 object or wall to swap</small>
             </button>
           </div>
         </div>
 
-        <div className="ai-ctrl-section">
-          <span className="fp-tb-label">Style Vibe</span>
-          <div className="ai-style-grid">
-            {STYLES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="ai-style-card"
-                aria-pressed={styleId === s.id}
-                onClick={() => setStyleId(s.id)}
-              >
-                <span className="ai-swatch" aria-hidden="true">
-                  <i style={{ background: s.swatch[0] }} />
-                  <i style={{ background: s.swatch[1] }} />
-                </span>
-                <span>{s.label}</span>
+        {/* Brush Masking Controls when in Mask mode */}
+        {mode === "mask" && (
+          <div className="ai-mask-controls">
+            <div className="ai-mask-row">
+              <span>Brush size ({brushSize}px)</span>
+              <input
+                type="range"
+                min={14}
+                max={64}
+                value={brushSize}
+                onChange={(e) => setBrushSize(Number(e.target.value))}
+              />
+            </div>
+            <div className="ai-mask-btns">
+              <button type="button" className="fp-ghost-btn" onClick={undoMaskStroke} disabled={!hasMask}>
+                Undo stroke
               </button>
-            ))}
+              <button type="button" className="fp-ghost-btn is-danger" onClick={clearMask} disabled={!hasMask}>
+                Clear mask
+              </button>
+            </div>
+            <p className="rb-small">Paint directly over the item or wall you want to swap on the photo, then describe the replacement below.</p>
           </div>
-        </div>
+        )}
+
+        {mode !== "declutter" && (
+          <div className="ai-ctrl-section">
+            <span className="fp-tb-label">Style Vibe (10 curated palettes)</span>
+            <div className="ai-style-grid">
+              {STYLES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="ai-style-card"
+                  aria-pressed={styleId === s.id}
+                  onClick={() => setStyleId(s.id)}
+                >
+                  <span className="ai-swatch" aria-hidden="true">
+                    <i style={{ background: s.swatch[0] }} />
+                    <i style={{ background: s.swatch[1] }} />
+                    <i style={{ background: s.swatch[2] }} />
+                  </span>
+                  <span>{s.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="ai-ctrl-section">
           <span className="fp-tb-label">Constraints &amp; Budget</span>
@@ -499,14 +718,18 @@ Return ONLY valid JSON with keys:
 
         <div className="ai-ctrl-section">
           <label className="fp-tb-label" htmlFor="ai-prompt">
-            Custom instruction (optional)
+            {mode === "mask" ? "What should replace the painted area?" : "Custom instruction (optional)"}
           </label>
           <textarea
             id="ai-prompt"
             className="ai-textarea"
             rows={2}
             value={prompt}
-            placeholder="e.g. Move the coffee table aside to clear the walkway and add warm floor lighting"
+            placeholder={
+              mode === "mask"
+                ? "e.g. Replace the bulky dark ottoman with a slim round light-oak coffee table"
+                : "e.g. Move the coffee table aside to clear the walkway and add warm floor lighting"
+            }
             onChange={(e) => setPrompt(e.target.value)}
           />
         </div>
@@ -515,15 +738,23 @@ Return ONLY valid JSON with keys:
           type="button"
           className="ai-generate-btn"
           disabled={status === "working"}
-          onClick={generateRedesign}
+          onClick={() => generateRedesign()}
         >
-          {status === "working" ? "Generating AI Redesign…" : photo ? "Generate AI Redesign & Critique" : "Upload Photo to Start"}
+          {status === "working"
+            ? "Generating AI Result…"
+            : !photo
+              ? "Upload Photo to Start"
+              : mode === "declutter"
+                ? "Declutter My Room →"
+                : mode === "mask"
+                  ? "Apply Masked Edit →"
+                  : "Generate AI Redesign →"}
         </button>
 
         <details className="ai-byok">
           <summary>Test live right now with your own Gemini API key</summary>
           <p className="rb-small">
-            Optional for local testing before configuring Cloudflare secrets. Sent directly from your browser to Google Gemini — never stored.
+            Optional for local testing before adding Cloudflare secrets. Sent directly from your browser to Gemini — never saved.
           </p>
           <input
             type="password"
@@ -543,10 +774,7 @@ Return ONLY valid JSON with keys:
               type="button"
               className={"ai-dropzone" + (drag ? " is-drag" : "")}
               onClick={() => fileRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDrag(true);
-              }}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
               onDragLeave={() => setDrag(false)}
               onDrop={(e) => {
                 e.preventDefault();
@@ -559,7 +787,7 @@ Return ONLY valid JSON with keys:
                 <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
               </svg>
               <strong>Drop your room photo here</strong>
-              <span>Get a Before / After AI redesign + real spatial critique of your exact space</span>
+              <span>Rearrange existing furniture, declutter, brush-edit a single item, or preview a full style makeover</span>
               <span className="ai-drop-cta">Choose photo</span>
             </button>
 
@@ -576,7 +804,13 @@ Return ONLY valid JSON with keys:
         ) : (
           <div className="ai-visual-wrap">
             <div className="ai-stage-head">
-              <strong>{afterUrl ? "Before & After Comparison" : "Uploaded Room Photo"}</strong>
+              <strong>
+                {mode === "mask"
+                  ? "Brush Mask Editor — Paint the item or wall to change"
+                  : afterUrl
+                    ? `Before & After Comparison (${activeVersion?.label ?? "Latest"})`
+                    : "Uploaded Room Photo"}
+              </strong>
               <div className="ai-stage-acts">
                 <button type="button" className="fp-ghost-btn" onClick={() => fileRef.current?.click()}>
                   Change photo
@@ -589,8 +823,46 @@ Return ONLY valid JSON with keys:
               </div>
             </div>
 
-            {afterUrl ? (
-              <BeforeAfterSlider beforeUrl={photo.url} afterUrl={afterUrl} afterLabel={mode === "rearrange" ? "Rearranged" : STYLES.find((s) => s.id === styleId)?.label} />
+            {mode === "mask" ? (
+              <div className="ai-mask-stage">
+                <img
+                  ref={photoImgRef}
+                  src={afterUrl || photo.url}
+                  alt="Room photo ready for brush masking"
+                  onLoad={syncMaskCanvasSize}
+                  draggable={false}
+                />
+                <canvas
+                  ref={maskCanvasRef}
+                  className="ai-mask-canvas"
+                  onPointerDown={(e) => {
+                    syncMaskCanvasSize();
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    setPainting(true);
+                    const pt = maskPointerPos(e);
+                    curStrokeRef.current = [{ x: pt.x, y: pt.y, r: brushSize / 2 }];
+                    strokesRef.current = [...strokesRef.current, curStrokeRef.current];
+                    redrawMask();
+                  }}
+                  onPointerMove={(e) => {
+                    if (!painting) return;
+                    const pt = maskPointerPos(e);
+                    curStrokeRef.current.push({ x: pt.x, y: pt.y, r: brushSize / 2 });
+                    redrawMask();
+                  }}
+                  onPointerUp={(e) => {
+                    setPainting(false);
+                    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+                  }}
+                />
+                {!hasMask && <span className="ai-mask-tip">Drag brush over any furniture piece or wall</span>}
+              </div>
+            ) : afterUrl ? (
+              <BeforeAfterSlider
+                beforeUrl={photo.url}
+                afterUrl={afterUrl}
+                afterLabel={activeVersion?.label.replace(/^v\d+\s*·\s*/, "") || "Redesign"}
+              />
             ) : (
               <div className="ai-single-photo">
                 <img src={photo.url} alt="Uploaded room" />
@@ -598,9 +870,68 @@ Return ONLY valid JSON with keys:
                   <div className="ai-loading-overlay" role="status" aria-live="polite">
                     <div className="ai-spinner" aria-hidden="true" />
                     <strong>{statusMsg}</strong>
-                    <span>Preserving your room walls, doors, and windows…</span>
+                    <span>Preserving your walls, doors, and perspective…</span>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Multi-Turn Version History Strip */}
+            {history.length > 0 && (
+              <div className="ai-history-strip" aria-label="Generated versions">
+                <span className="fp-tb-label">Versions ({history.length})</span>
+                <div className="ai-history-thumbs">
+                  {history.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className="ai-hist-btn"
+                      aria-pressed={activeVersion?.id === v.id}
+                      onClick={() => {
+                        setActiveVersionId(v.id);
+                        if (mode === "mask") setMode("rearrange");
+                      }}
+                    >
+                      <img src={v.afterUrl} alt={v.label} />
+                      <span>{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Conversational Multi-Turn Refinement Bar */}
+            {afterUrl && (
+              <div className="ai-refine-box">
+                <div className="ai-refine-chips">
+                  {FOLLOW_UP_CHIPS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      className="fp-cat-pill"
+                      onClick={() => generateRedesign(chip, true)}
+                    >
+                      + {chip}
+                    </button>
+                  ))}
+                </div>
+                <form
+                  className="ai-refine-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (followUp.trim()) void generateRedesign(followUp.trim(), true);
+                  }}
+                >
+                  <input
+                    type="text"
+                    value={followUp}
+                    placeholder="Refine this redesign: e.g. 'Make the rug lighter' or 'Swap lamp to black'"
+                    onChange={(e) => setFollowUp(e.target.value)}
+                  />
+                  <button type="submit" className="fp-auto-btn" disabled={status === "working" || !followUp.trim()}>
+                    Refine
+                  </button>
+                </form>
               </div>
             )}
 
@@ -610,14 +941,14 @@ Return ONLY valid JSON with keys:
               </div>
             )}
 
-            {/* Bridge straight into 2D To-Scale Floor Planner! */}
+            {/* Bridge straight into 2D To-Scale Floor Planner */}
             {(detectedNames.length > 0 || critique) && (
               <div className="ai-bridge-card">
                 <div>
                   <strong>Verify whether this layout actually fits to scale</strong>
                   <p className="rb-small">
                     {detectedNames.length
-                      ? `Spotted pieces: ${detectedNames.join(", ")}. Send them straight to the 2D Floor Planner to drag & check exact walkways.`
+                      ? `Spotted pieces: ${detectedNames.join(", ")}. Send them to the 2D Floor Planner to drag & verify exact walkways.`
                       : "Open the 2D Floor Planner to verify clearances and door swings with real dimensions."}
                   </p>
                 </div>
@@ -633,6 +964,37 @@ Return ONLY valid JSON with keys:
                 >
                   Open in 2D Floor Planner →
                 </button>
+              </div>
+            )}
+
+            {/* Shoppable / Actionable Upgrade Shortlist */}
+            {critique?.shortlist && critique.shortlist.length > 0 && (
+              <div className="ai-shortlist">
+                <div className="ai-shortlist-head">
+                  <strong>Actionable Upgrade Shortlist</strong>
+                  <span>Target sizes &amp; renter-friendly estimates</span>
+                </div>
+                <div className="ai-shortlist-grid">
+                  {critique.shortlist.map((s) => (
+                    <div key={s.item} className="ai-short-card">
+                      <div className="ai-short-top">
+                        <strong>{s.item}</strong>
+                        <span className="ai-short-price">{s.estBudget}</span>
+                      </div>
+                      <span className="ai-short-size">{s.size}</span>
+                      <p>{s.reason}</p>
+                      {onAddSinglePieceToPlanner && (
+                        <button
+                          type="button"
+                          className="fp-import-btn"
+                          onClick={() => onAddSinglePieceToPlanner(s.item)}
+                        >
+                          + Test size in 2D Planner
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

@@ -5,7 +5,9 @@ import {
   ROOM_PRESETS,
   analyzeFloorPlan,
   clampPieceToRoom,
+  cutoutRect,
   doorClearanceRect,
+  encodePlanToHash,
   findOpenSpot,
   formatDim,
   formatRoomSpan,
@@ -13,10 +15,13 @@ import {
   nextPieceId,
   pieceFootprint,
   type AutoLayoutOption,
+  type CornerId,
+  type DoorSpec,
   type FloorPiece,
   type FurnitureTemplate,
   type RoomSpec,
   type WallSide,
+  type WindowSpec,
 } from "../../lib/floor-plan-engine";
 import { cmToIn, inToCm, type MeasureUnit } from "../../lib/room-engine";
 
@@ -27,17 +32,63 @@ export interface FloorPlannerProps {
   onPiecesChange: (next: FloorPiece[]) => void;
   unit: MeasureUnit;
   onUnitChange: (next: MeasureUnit) => void;
+  savedLocally?: boolean;
   onSwitchToAi?: () => void;
   onImportFromPhoto?: () => void;
   importNotice?: string;
 }
 
+type Snapshot = { room: RoomSpec; pieces: FloorPiece[] };
+type SelectedOpening = { kind: "door" | "window"; id: string } | null;
+
 const WALLS: WallSide[] = ["top", "right", "bottom", "left"];
+const CORNERS: CornerId[] = ["bottom-right", "bottom-left", "top-right", "top-left"];
 const GROUPS: ("All" | FurnitureTemplate["group"])[] = ["All", "Seating", "Tables", "Storage", "Bedroom & Decor"];
 
 /** Render architectural top-down detail inside a piece's local (0,0,w,d) coordinate box. */
 function PieceDetails({ piece }: { piece: FloorPiece }) {
   const { w, d, templateId, category } = piece;
+
+  if (piece.isLShape) {
+    // True L-Shaped Sectional Sofa (main backrest bar along top + chaise lounge on right)
+    const armD = Math.min(d * 0.54, 92);
+    const chaiseW = Math.min(w * 0.4, 95);
+    const back = 20;
+    const pathD = `M 10 0 H ${w - 10} Q ${w} 0 ${w} 10 V ${d - 10} Q ${w} ${d} ${w - 10} ${d} H ${w - chaiseW + 10} Q ${w - chaiseW} ${d} ${w - chaiseW} ${d - 10} V ${armD} H 10 Q 0 ${armD} 0 ${armD - 10} V 10 Q 0 0 10 0 Z`;
+    return (
+      <>
+        <path d={pathD} fill={piece.fill} stroke={piece.stroke} strokeWidth={2.5} />
+        {/* Backrest along top + right chaise arm */}
+        <rect x={4} y={4} width={w - 8} height={back} rx={6} fill={piece.stroke} opacity={0.38} />
+        <rect x={4} y={back} width={14} height={armD - back - 4} rx={4} fill={piece.stroke} opacity={0.28} />
+        <rect x={w - 18} y={back} width={14} height={d - back - 4} rx={4} fill={piece.stroke} opacity={0.28} />
+        {/* Cushion seams */}
+        <line x1={(w - chaiseW) * 0.52} y1={back + 3} x2={(w - chaiseW) * 0.52} y2={armD - 4} stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={1.6} />
+        <line x1={w - chaiseW} y1={back + 3} x2={w - chaiseW} y2={armD - 4} stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={1.6} />
+        <line x1={w - chaiseW + 4} y1={armD} x2={w - 18} y2={armD} stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={1.6} />
+      </>
+    );
+  }
+
+  if (templateId === "dining-set") {
+    const padY = 24;
+    const tw = w - 16;
+    const td = d - padY * 2;
+    return (
+      <>
+        {/* 4 tucked dining chairs (2 top, 2 bottom) */}
+        {[w * 0.28, w * 0.72].map((cx, idx) => (
+          <g key={idx}>
+            <rect x={cx - 20} y={2} width={40} height={22} rx={6} fill="#6D9685" stroke="#2D5243" strokeWidth={1.6} />
+            <rect x={cx - 20} y={d - 24} width={40} height={22} rx={6} fill="#6D9685" stroke="#2D5243" strokeWidth={1.6} />
+          </g>
+        ))}
+        {/* Dining table */}
+        <rect x={8} y={padY} width={tw} height={td} rx={8} fill={piece.fill} stroke={piece.stroke} strokeWidth={2.4} />
+      </>
+    );
+  }
+
   if (category === "rug") {
     return (
       <>
@@ -54,12 +105,9 @@ function PieceDetails({ piece }: { piece: FloorPiece }) {
     return (
       <>
         <rect x={0} y={0} width={w} height={d} rx={10} fill={piece.fill} stroke={piece.stroke} strokeWidth={2.5} />
-        {/* Backrest */}
         <rect x={4} y={4} width={w - 8} height={back} rx={6} fill={piece.stroke} opacity={0.35} />
-        {/* Armrests */}
         <rect x={4} y={back} width={arm - 4} height={d - back - 4} rx={5} fill={piece.stroke} opacity={0.28} />
         <rect x={w - arm} y={back} width={arm - 4} height={d - back - 4} rx={5} fill={piece.stroke} opacity={0.28} />
-        {/* Cushion seams */}
         {Array.from({ length: seats - 1 }).map((_, idx) => (
           <line
             key={idx}
@@ -144,13 +192,29 @@ function PieceDetails({ piece }: { piece: FloorPiece }) {
   );
 }
 
-/** Architectural door opening + quarter-circle swing arc on any of the 4 walls. */
-function DoorGraphic({ room, blocked }: { room: RoomSpec; blocked: boolean }) {
-  const { wall, offsetCm: o, widthCm: s } = room.door;
+/** Draggable architectural door opening + quarter-circle swing arc on any of the 4 walls. */
+function DoorGraphic({
+  room,
+  door,
+  blocked,
+  selected,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+}: {
+  room: RoomSpec;
+  door: DoorSpec;
+  blocked: boolean;
+  selected: boolean;
+  onPointerDown: (e: React.PointerEvent<SVGGElement>) => void;
+  onPointerMove: (e: React.PointerEvent<SVGGElement>) => void;
+  onPointerUp: (e: React.PointerEvent<SVGGElement>) => void;
+}) {
+  const { wall, offsetCm: o, widthCm: s } = door;
   const W = room.widthCm;
   const D = room.depthCm;
-  const stroke = blocked ? "#C83E2B" : "#1F5A46";
-  const fill = blocked ? "rgba(200, 62, 43, 0.14)" : "rgba(31, 90, 70, 0.08)";
+  const stroke = blocked ? "#C83E2B" : selected ? "#0B6E4F" : "#1F5A46";
+  const fill = blocked ? "rgba(200, 62, 43, 0.15)" : selected ? "rgba(20, 83, 60, 0.16)" : "rgba(31, 90, 70, 0.08)";
 
   let leaf: [number, number, number, number];
   let arcD: string;
@@ -174,67 +238,93 @@ function DoorGraphic({ room, blocked }: { room: RoomSpec; blocked: boolean }) {
     arcD = `M ${o} ${D} L ${o} ${D - s} A ${s} ${s} 0 0 1 ${o + s} ${D} Z`;
   }
 
-  const dz = doorClearanceRect(room);
+  const dz = doorClearanceRect(room, door);
+  const cursor = wall === "left" || wall === "right" ? "ns-resize" : "ew-resize";
+
   return (
-    <g className="fp-door">
+    <g
+      className="fp-door"
+      style={{ cursor }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+    >
       <line x1={gapLine[0]} y1={gapLine[1]} x2={gapLine[2]} y2={gapLine[3]} stroke="#FCFBF7" strokeWidth={11} />
-      <path d={arcD} fill={fill} stroke={stroke} strokeWidth={2} strokeDasharray="6 4" />
+      <path d={arcD} fill={fill} stroke={stroke} strokeWidth={selected ? 2.6 : 2} strokeDasharray="6 4" />
       <line x1={leaf[0]} y1={leaf[1]} x2={leaf[2]} y2={leaf[3]} stroke={stroke} strokeWidth={4} strokeLinecap="round" />
       <text
         x={dz.x + dz.w / 2}
         y={dz.y + dz.d / 2 + 4}
         textAnchor="middle"
-        fontSize={12}
+        fontSize={11.5}
         fontWeight={700}
         fill={stroke}
+        pointerEvents="none"
       >
-        {blocked ? "Door blocked!" : "Door"}
+        {blocked ? "Blocked!" : "Door"}
       </text>
     </g>
   );
 }
 
-/** Architectural window glass + soft daylight cone. */
-function WindowGraphic({ room }: { room: RoomSpec }) {
-  const { wall, offsetCm: o, widthCm: s } = room.window;
+/** Draggable architectural window glass + soft daylight cone. */
+function WindowGraphic({
+  room,
+  win,
+  selected,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+}: {
+  room: RoomSpec;
+  win: WindowSpec;
+  selected: boolean;
+  onPointerDown: (e: React.PointerEvent<SVGGElement>) => void;
+  onPointerMove: (e: React.PointerEvent<SVGGElement>) => void;
+  onPointerUp: (e: React.PointerEvent<SVGGElement>) => void;
+}) {
+  const { wall, offsetCm: o, widthCm: s } = win;
   const W = room.widthCm;
   const D = room.depthCm;
+  const stroke = selected ? "#14533C" : "#5B9EA6";
+  const cursor = wall === "left" || wall === "right" ? "ns-resize" : "ew-resize";
 
-  if (wall === "top") {
-    return (
-      <g>
-        <polygon points={`${o},0 ${o + s},0 ${Math.min(W, o + s + 35)},110 ${Math.max(0, o - 35)},110`} fill="#F5C518" opacity={0.1} />
-        <line x1={o} y1={0} x2={o + s} y2={0} stroke="#5B9EA6" strokeWidth={10} />
-        <line x1={o} y1={0} x2={o + s} y2={0} stroke="#D9F2F5" strokeWidth={3} />
-        <text x={o + s / 2} y={16} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#366B72">
-          Window
-        </text>
-      </g>
-    );
-  }
-  if (wall === "bottom") {
-    return (
-      <g>
-        <polygon points={`${o},${D} ${o + s},${D} ${Math.min(W, o + s + 35)},${D - 110} ${Math.max(0, o - 35)},${D - 110}`} fill="#F5C518" opacity={0.1} />
-        <line x1={o} y1={D} x2={o + s} y2={D} stroke="#5B9EA6" strokeWidth={10} />
-        <line x1={o} y1={D} x2={o + s} y2={D} stroke="#D9F2F5" strokeWidth={3} />
-      </g>
-    );
-  }
-  if (wall === "left") {
-    return (
-      <g>
-        <polygon points={`0,${o} 0,${o + s} 110,${Math.min(D, o + s + 35)} 110,${Math.max(0, o - 35)}`} fill="#F5C518" opacity={0.1} />
-        <line x1={0} y1={o} x2={0} y2={o + s} stroke="#5B9EA6" strokeWidth={10} />
-        <line x1={0} y1={o} x2={0} y2={o + s} stroke="#D9F2F5" strokeWidth={3} />
-      </g>
-    );
-  }
   return (
-    <g>
-      <polygon points={`${W},${o} ${W},${o + s} ${W - 110},${Math.min(D, o + s + 35)} ${W - 110},${Math.max(0, o - 35)}`} fill="#F5C518" opacity={0.1} />
-      <line x1={W} y1={o} x2={W} y2={o + s} stroke="#5B9EA6" strokeWidth={10} />
-      <line x1={W} y1={o} x2={W} y2={o + s} stroke="#D9F2F5" strokeWidth={3} />
+    <g style={{ cursor }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
+      {wall === "top" && (
+        <>
+          <polygon points={`${o},0 ${o + s},0 ${Math.min(W, o + s + 30)},95 ${Math.max(0, o - 30)},95`} fill="#F5C518" opacity={0.09} pointerEvents="none" />
+          <line x1={o} y1={0} x2={o + s} y2={0} stroke={stroke} strokeWidth={selected ? 13 : 10} />
+          <line x1={o} y1={0} x2={o + s} y2={0} stroke="#D9F2F5" strokeWidth={3} />
+          <text x={o + s / 2} y={16} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#366B72" pointerEvents="none">
+            Window
+          </text>
+        </>
+      )}
+      {wall === "bottom" && (
+        <>
+          <polygon points={`${o},${D} ${o + s},${D} ${Math.min(W, o + s + 30)},${D - 95} ${Math.max(0, o - 30)},${D - 95}`} fill="#F5C518" opacity={0.09} pointerEvents="none" />
+          <line x1={o} y1={D} x2={o + s} y2={D} stroke={stroke} strokeWidth={selected ? 13 : 10} />
+          <line x1={o} y1={D} x2={o + s} y2={D} stroke="#D9F2F5" strokeWidth={3} />
+          <text x={o + s / 2} y={D - 10} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#366B72" pointerEvents="none">
+            Window
+          </text>
+        </>
+      )}
+      {wall === "left" && (
+        <>
+          <polygon points={`0,${o} 0,${o + s} 95,${Math.min(D, o + s + 30)} 95,${Math.max(0, o - 30)}`} fill="#F5C518" opacity={0.09} pointerEvents="none" />
+          <line x1={0} y1={o} x2={0} y2={o + s} stroke={stroke} strokeWidth={selected ? 13 : 10} />
+          <line x1={0} y1={o} x2={0} y2={o + s} stroke="#D9F2F5" strokeWidth={3} />
+        </>
+      )}
+      {wall === "right" && (
+        <>
+          <polygon points={`${W},${o} ${W},${o + s} ${W - 95},${Math.min(D, o + s + 30)} ${W - 95},${Math.max(0, o - 30)}`} fill="#F5C518" opacity={0.09} pointerEvents="none" />
+          <line x1={W} y1={o} x2={W} y2={o + s} stroke={stroke} strokeWidth={selected ? 13 : 10} />
+          <line x1={W} y1={o} x2={W} y2={o + s} stroke="#D9F2F5" strokeWidth={3} />
+        </>
+      )}
     </g>
   );
 }
@@ -246,38 +336,107 @@ export default function FloorPlanner({
   onPiecesChange,
   unit,
   onUnitChange,
+  savedLocally,
   onSwitchToAi,
   onImportFromPhoto,
   importNotice,
 }: FloorPlannerProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const traceFileRef = useRef<HTMLInputElement>(null);
+
   const [selectedId, setSelectedId] = useState<string | null>(pieces.find((p) => !p.isFloorLayer)?.id ?? null);
+  const [selectedOpening, setSelectedOpening] = useState<SelectedOpening>(null);
   const [groupFilter, setGroupFilter] = useState<(typeof GROUPS)[number]>("All");
   const [autoOptions, setAutoOptions] = useState<AutoLayoutOption[] | null>(null);
   const [activeAutoId, setActiveAutoId] = useState<string | null>(null);
-  const [undoSnapshot, setUndoSnapshot] = useState<FloorPiece[] | null>(null);
+
+  // Multi-step Undo / Redo stacks
+  const [past, setPast] = useState<Snapshot[]>([]);
+  const [future, setFuture] = useState<Snapshot[]>([]);
+
+  // Floorplan Trace Underlay (semi-transparent reference blueprint)
+  const [traceUrl, setTraceUrl] = useState<string | null>(null);
+  const [traceOpacity, setTraceOpacity] = useState(0.35);
+
   const [exportStatus, setExportStatus] = useState("");
-  const [dragging, setDragging] = useState<{
+  const [shareStatus, setShareStatus] = useState("");
+
+  const [draggingPiece, setDraggingPiece] = useState<{
     id: string;
     startClientX: number;
     startClientY: number;
     origX: number;
     origY: number;
+    snapshot: Snapshot;
+    moved: boolean;
   } | null>(null);
+
+  const [draggingOpening, setDraggingOpening] = useState<{
+    kind: "door" | "window";
+    id: string;
+    wall: WallSide;
+    startClientX: number;
+    startClientY: number;
+    origOffset: number;
+    widthCm: number;
+    snapshot: Snapshot;
+    moved: boolean;
+  } | null>(null);
+
+  useEffect(() => () => { if (traceUrl) URL.revokeObjectURL(traceUrl); }, [traceUrl]);
 
   const analysis = useMemo(() => analyzeFloorPlan(room, pieces), [room, pieces]);
   const selectedPiece = useMemo(() => pieces.find((p) => p.id === selectedId) ?? null, [pieces, selectedId]);
+  const activeOpeningObj = useMemo(() => {
+    if (!selectedOpening) return null;
+    if (selectedOpening.kind === "door") return room.doors.find((d) => d.id === selectedOpening.id) ?? null;
+    return room.windows.find((w) => w.id === selectedOpening.id) ?? null;
+  }, [selectedOpening, room]);
 
   const filteredTemplates = useMemo(
     () => (groupFilter === "All" ? FURNITURE_TEMPLATES : FURNITURE_TEMPLATES.filter((t) => t.group === groupFilter)),
     [groupFilter],
   );
 
+  const pushHistory = useCallback((snap?: Snapshot) => {
+    const entry = snap ?? { room, pieces };
+    setPast((prev) => [...prev.slice(-39), { room: structuredClone(entry.room), pieces: entry.pieces.map((p) => ({ ...p })) }]);
+    setFuture([]);
+  }, [room, pieces]);
+
+  const commitChange = useCallback(
+    (nextRoom: RoomSpec, nextPieces: FloorPiece[]) => {
+      pushHistory();
+      onRoomChange(nextRoom);
+      onPiecesChange(nextPieces);
+    },
+    [pushHistory, onRoomChange, onPiecesChange],
+  );
+
+  const undo = useCallback(() => {
+    if (!past.length) return;
+    const prev = past[past.length - 1];
+    setPast((p) => p.slice(0, -1));
+    setFuture((f) => [{ room: structuredClone(room), pieces: pieces.map((x) => ({ ...x })) }, ...f.slice(0, 39)]);
+    onRoomChange(prev.room);
+    onPiecesChange(prev.pieces);
+    setActiveAutoId(null);
+  }, [past, room, pieces, onRoomChange, onPiecesChange]);
+
+  const redo = useCallback(() => {
+    if (!future.length) return;
+    const next = future[0];
+    setFuture((f) => f.slice(1));
+    setPast((p) => [...p.slice(-39), { room: structuredClone(room), pieces: pieces.map((x) => ({ ...x })) }]);
+    onRoomChange(next.room);
+    onPiecesChange(next.pieces);
+    setActiveAutoId(null);
+  }, [future, room, pieces, onRoomChange, onPiecesChange]);
+
   const margin = 46;
   const vbW = room.widthCm + margin * 2;
   const vbH = room.depthCm + margin * 2;
 
-  // Convert screen delta pixels into room centimeters using the SVG's real CTM
   const clientDeltaToCm = useCallback(
     (dxPx: number, dyPx: number): { dx: number; dy: number } => {
       const svg = svgRef.current;
@@ -290,50 +449,104 @@ export default function FloorPlanner({
     [vbW, vbH],
   );
 
+  // Piece Dragging
   const handlePiecePointerDown = (e: React.PointerEvent<SVGGElement>, piece: FloorPiece) => {
     e.stopPropagation();
+    setSelectedOpening(null);
     setSelectedId(piece.id);
     setActiveAutoId(null);
     if (piece.locked) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging({
+    setDraggingPiece({
       id: piece.id,
       startClientX: e.clientX,
       startClientY: e.clientY,
       origX: piece.x,
       origY: piece.y,
+      snapshot: { room: structuredClone(room), pieces: pieces.map((p) => ({ ...p })) },
+      moved: false,
     });
   };
 
   const handlePiecePointerMove = (e: React.PointerEvent<SVGGElement>) => {
-    if (!dragging) return;
-    const { dx, dy } = clientDeltaToCm(e.clientX - dragging.startClientX, e.clientY - dragging.startClientY);
+    if (!draggingPiece) return;
+    const { dx, dy } = clientDeltaToCm(e.clientX - draggingPiece.startClientX, e.clientY - draggingPiece.startClientY);
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) draggingPiece.moved = true;
     onPiecesChange(
       pieces.map((p) =>
-        p.id === dragging.id ? clampPieceToRoom({ ...p, x: dragging.origX + dx, y: dragging.origY + dy }, room, 5) : p,
+        p.id === draggingPiece.id ? clampPieceToRoom({ ...p, x: draggingPiece.origX + dx, y: draggingPiece.origY + dy }, room, 5) : p,
       ),
     );
   };
 
   const handlePiecePointerUp = (e: React.PointerEvent<SVGGElement>) => {
-    if (!dragging) return;
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      /* already released */
-    }
-    setDragging(null);
+    if (!draggingPiece) return;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (draggingPiece.moved) pushHistory(draggingPiece.snapshot);
+    setDraggingPiece(null);
   };
 
+  // Opening (Door/Window) Dragging Along Wall
+  const handleOpeningPointerDown = (
+    e: React.PointerEvent<SVGGElement>,
+    kind: "door" | "window",
+    item: DoorSpec | WindowSpec,
+  ) => {
+    e.stopPropagation();
+    setSelectedId(null);
+    setSelectedOpening({ kind, id: item.id });
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDraggingOpening({
+      kind,
+      id: item.id,
+      wall: item.wall,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      origOffset: item.offsetCm,
+      widthCm: item.widthCm,
+      snapshot: { room: structuredClone(room), pieces: pieces.map((p) => ({ ...p })) },
+      moved: false,
+    });
+  };
+
+  const handleOpeningPointerMove = (e: React.PointerEvent<SVGGElement>) => {
+    if (!draggingOpening) return;
+    const { dx, dy } = clientDeltaToCm(e.clientX - draggingOpening.startClientX, e.clientY - draggingOpening.startClientY);
+    const delta = draggingOpening.wall === "left" || draggingOpening.wall === "right" ? dy : dx;
+    if (Math.abs(delta) > 2) draggingOpening.moved = true;
+    const span = draggingOpening.wall === "left" || draggingOpening.wall === "right" ? room.depthCm : room.widthCm;
+    const nextOffset = Math.max(10, Math.min(span - draggingOpening.widthCm - 10, Math.round((draggingOpening.origOffset + delta) / 5) * 5));
+    if (draggingOpening.kind === "door") {
+      onRoomChange({
+        ...room,
+        doors: room.doors.map((d) => (d.id === draggingOpening.id ? { ...d, offsetCm: nextOffset } : d)),
+      });
+    } else {
+      onRoomChange({
+        ...room,
+        windows: room.windows.map((w) => (w.id === draggingOpening.id ? { ...w, offsetCm: nextOffset } : w)),
+      });
+    }
+  };
+
+  const handleOpeningPointerUp = (e: React.PointerEvent<SVGGElement>) => {
+    if (!draggingOpening) return;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (draggingOpening.moved) pushHistory(draggingOpening.snapshot);
+    setDraggingOpening(null);
+  };
+
+  // Piece actions
   const updateSelected = useCallback(
     (patch: Partial<FloorPiece>) => {
       if (!selectedId) return;
       setActiveAutoId(null);
-      onPiecesChange(
+      commitChange(
+        room,
         pieces.map((p) => (p.id === selectedId ? clampPieceToRoom({ ...p, ...patch }, room, 5) : p)),
       );
     },
-    [selectedId, pieces, onPiecesChange, room],
+    [selectedId, pieces, room, commitChange],
   );
 
   const rotateSelected = useCallback(() => {
@@ -341,7 +554,6 @@ export default function FloorPlanner({
     const nextRot = ((selectedPiece.rotation + 90) % 360) as 0 | 90 | 180 | 270;
     const oldFp = pieceFootprint(selectedPiece);
     const nextFp = pieceFootprint({ ...selectedPiece, rotation: nextRot });
-    // Rotate around center so it feels natural
     const cx = selectedPiece.x + oldFp.w / 2;
     const cy = selectedPiece.y + oldFp.d / 2;
     updateSelected({ rotation: nextRot, x: cx - nextFp.w / 2, y: cy - nextFp.d / 2 });
@@ -351,9 +563,9 @@ export default function FloorPlanner({
     if (!selectedId) return;
     setActiveAutoId(null);
     const remaining = pieces.filter((p) => p.id !== selectedId);
-    onPiecesChange(remaining);
+    commitChange(room, remaining);
     setSelectedId(remaining[remaining.length - 1]?.id ?? null);
-  }, [selectedId, pieces, onPiecesChange]);
+  }, [selectedId, pieces, room, commitChange]);
 
   const duplicateSelected = () => {
     if (!selectedPiece) return;
@@ -367,24 +579,87 @@ export default function FloorPlanner({
       },
       room,
     );
-    onPiecesChange([...pieces, copy]);
+    commitChange(room, [...pieces, copy]);
     setSelectedId(copy.id);
   };
 
   const addFromLibrary = (tpl: FurnitureTemplate) => {
     const placed = findOpenSpot(room, pieces, tpl.id);
     const next = placed.isFloorLayer ? [placed, ...pieces] : [...pieces, placed];
-    onPiecesChange(next);
+    commitChange(room, next);
+    setSelectedOpening(null);
     setSelectedId(placed.id);
     setActiveAutoId(null);
   };
 
+  // Multi-Door / Window / L-Shape Cutout Controls
+  const addOpening = (kind: "door" | "window") => {
+    if (kind === "door" && room.doors.length >= 3) return;
+    if (kind === "window" && room.windows.length >= 3) return;
+    const usedWalls = new Set((kind === "door" ? room.doors : room.windows).map((x) => x.wall));
+    const wall = WALLS.find((w) => !usedWalls.has(w)) ?? (kind === "door" ? "bottom" : "right");
+    const span = wall === "left" || wall === "right" ? room.depthCm : room.widthCm;
+    const widthCm = kind === "door" ? 80 : Math.min(140, span - 40);
+    const offsetCm = Math.max(15, Math.round((span - widthCm) / 2));
+    const id = nextPieceId(kind === "door" ? "d" : "w");
+    const nextRoom: RoomSpec =
+      kind === "door"
+        ? { ...room, doors: [...room.doors, { id, wall, offsetCm, widthCm }] }
+        : { ...room, windows: [...room.windows, { id, wall, offsetCm, widthCm }] };
+    commitChange(nextRoom, pieces);
+    setSelectedId(null);
+    setSelectedOpening({ kind, id });
+  };
+
+  const updateSelectedOpening = (patch: Partial<DoorSpec>) => {
+    if (!selectedOpening || !activeOpeningObj) return;
+    const nextWall = patch.wall ?? activeOpeningObj.wall;
+    const span = nextWall === "left" || nextWall === "right" ? room.depthCm : room.widthCm;
+    const nextW = Math.max(50, Math.min(span - 30, patch.widthCm ?? activeOpeningObj.widthCm));
+    const nextOff = Math.max(10, Math.min(span - nextW - 10, patch.offsetCm ?? (patch.wall ? Math.round((span - nextW) / 2) : activeOpeningObj.offsetCm)));
+    const nextRoom: RoomSpec =
+      selectedOpening.kind === "door"
+        ? { ...room, doors: room.doors.map((d) => (d.id === selectedOpening.id ? { ...d, wall: nextWall, widthCm: nextW, offsetCm: nextOff } : d)) }
+        : { ...room, windows: room.windows.map((w) => (w.id === selectedOpening.id ? { ...w, wall: nextWall, widthCm: nextW, offsetCm: nextOff } : w)) };
+    commitChange(nextRoom, pieces);
+  };
+
+  const removeSelectedOpening = () => {
+    if (!selectedOpening) return;
+    if (selectedOpening.kind === "door" && room.doors.length <= 1) return;
+    const nextRoom: RoomSpec =
+      selectedOpening.kind === "door"
+        ? { ...room, doors: room.doors.filter((d) => d.id !== selectedOpening.id) }
+        : { ...room, windows: room.windows.filter((w) => w.id !== selectedOpening.id) };
+    commitChange(nextRoom, pieces);
+    setSelectedOpening(null);
+  };
+
+  const toggleLShape = () => {
+    const nextRoom: RoomSpec = room.cutout
+      ? { ...room, cutout: null }
+      : {
+          ...room,
+          cutout: {
+            corner: "bottom-right",
+            widthCm: Math.max(90, Math.round(room.widthCm * 0.3)),
+            depthCm: Math.max(85, Math.round(room.depthCm * 0.32)),
+          },
+        };
+    commitChange(nextRoom, pieces);
+  };
+
+  const cycleCutoutCorner = () => {
+    if (!room.cutout) return;
+    const nextCorner = CORNERS[(CORNERS.indexOf(room.cutout.corner) + 1) % CORNERS.length];
+    commitChange({ ...room, cutout: { ...room.cutout, corner: nextCorner } }, pieces);
+  };
+
   const runAutoArrange = () => {
     if (!pieces.length) return;
-    setUndoSnapshot(pieces.map((p) => ({ ...p })));
+    pushHistory();
     const options = generateAutoLayouts(room, pieces);
     setAutoOptions(options);
-    // Apply highest-scoring layout first!
     const best = [...options].sort((a, b) => b.score - a.score)[0] ?? options[0];
     setActiveAutoId(best.id);
     onPiecesChange(best.pieces);
@@ -394,47 +669,78 @@ export default function FloorPlanner({
     const preset = ROOM_PRESETS.find((r) => r.id === presetId);
     if (!preset) return;
     const freshPieces = preset.pieces();
-    setUndoSnapshot(null);
     setAutoOptions(null);
     setActiveAutoId(null);
-    onRoomChange({ ...preset.room });
-    onPiecesChange(freshPieces);
+    setSelectedOpening(null);
+    commitChange(structuredClone(preset.room), freshPieces);
     setSelectedId(freshPieces.find((p) => !p.isFloorLayer)?.id ?? null);
   };
 
   const resizeRoom = (nextW: number, nextD: number) => {
     const w = Math.max(220, Math.min(800, Math.round(nextW)));
     const d = Math.max(200, Math.min(700, Math.round(nextD)));
-    const doorMax = (room.door.wall === "left" || room.door.wall === "right" ? d : w) - room.door.widthCm - 10;
-    const winMax = (room.window.wall === "left" || room.window.wall === "right" ? d : w) - room.window.widthCm - 10;
+    const clampOpenings = <T extends DoorSpec | WindowSpec>(list: T[]): T[] =>
+      list.map((o) => {
+        const span = o.wall === "left" || o.wall === "right" ? d : w;
+        const widthCm = Math.min(o.widthCm, span - 30);
+        return { ...o, widthCm, offsetCm: Math.max(10, Math.min(span - widthCm - 10, o.offsetCm)) };
+      });
     const nextRoom: RoomSpec = {
       ...room,
       widthCm: w,
       depthCm: d,
-      door: { ...room.door, offsetCm: Math.max(10, Math.min(doorMax, room.door.offsetCm)) },
-      window: { ...room.window, offsetCm: Math.max(10, Math.min(winMax, room.window.offsetCm)) },
+      doors: clampOpenings(room.doors),
+      windows: clampOpenings(room.windows),
+      cutout: room.cutout
+        ? { ...room.cutout, widthCm: Math.min(room.cutout.widthCm, w - 130), depthCm: Math.min(room.cutout.depthCm, d - 130) }
+        : null,
     };
-    onRoomChange(nextRoom);
-    onPiecesChange(pieces.map((p) => clampPieceToRoom(p, nextRoom, 5)));
+    commitChange(nextRoom, pieces.map((p) => clampPieceToRoom(p, nextRoom, 5)));
   };
 
-  const cycleWall = (which: "door" | "window") => {
-    const cur = room[which].wall;
-    const nextWall = WALLS[(WALLS.indexOf(cur) + 1) % WALLS.length];
-    const span = nextWall === "left" || nextWall === "right" ? room.depthCm : room.widthCm;
-    const size = Math.min(room[which].widthCm, span - 30);
-    const offsetCm = Math.max(15, Math.round((span - size) / 2));
-    onRoomChange({
-      ...room,
-      [which]: { wall: nextWall, widthCm: size, offsetCm },
-    });
+  const sharePlanLink = () => {
+    const encoded = encodePlanToHash({ v: 2, unit, room, pieces });
+    if (!encoded) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#plan=${encoded}`;
+    try {
+      window.history.replaceState(null, "", `#plan=${encoded}`);
+    } catch { /* ignore */ }
+    const done = () => {
+      setShareStatus("Link copied!");
+      setTimeout(() => setShareStatus(""), 2500);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(done, () => {
+        setShareStatus("URL updated!");
+        setTimeout(() => setShareStatus(""), 2500);
+      });
+    } else {
+      done();
+    }
   };
 
-  // Keyboard shortcuts when canvas or planner has focus (R = rotate, Arrow keys = nudge, Del = delete)
+  const handleTraceUpload = (file: File | undefined | null) => {
+    if (!file) return;
+    if (traceUrl) URL.revokeObjectURL(traceUrl);
+    setTraceUrl(URL.createObjectURL(file));
+  };
+
+  // Keyboard shortcuts: Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo, R rotate, Arrows nudge, Del remove
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+        return;
+      }
       if (!selectedPiece) return;
       if (e.key === "r" || e.key === "R") {
         e.preventDefault();
@@ -452,7 +758,7 @@ export default function FloorPlanner({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedPiece, rotateSelected, deleteSelected, updateSelected]);
+  }, [selectedPiece, rotateSelected, deleteSelected, updateSelected, undo, redo]);
 
   // Export architectural blueprint PNG directly from the SVG
   const exportBlueprintPng = () => {
@@ -460,6 +766,8 @@ export default function FloorPlanner({
     if (!svg) return;
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    // Remove external blob trace image from serialized SVG export to avoid tainted canvas
+    clone.querySelectorAll(".fp-trace-img").forEach((n) => n.remove());
     const outW = 1280;
     const outH = Math.round((vbH / vbW) * outW);
     clone.setAttribute("width", String(outW));
@@ -488,7 +796,7 @@ export default function FloorPlanner({
       ctx.fillStyle = "#4A5A52";
       ctx.font = "600 16px system-ui, -apple-system, sans-serif";
       ctx.fillText(
-        `Room: ${formatRoomSpan(room.widthCm, unit)} × ${formatRoomSpan(room.depthCm, unit)}  ·  Fit score: ${analysis.score}/100  ·  Open floor: ${analysis.openFloorPct}%  ·  ${pieces.length} pieces`,
+        `Room: ${formatRoomSpan(room.widthCm, unit)} × ${formatRoomSpan(room.depthCm, unit)}${room.cutout ? " (L-Shape)" : ""}  ·  Fit score: ${analysis.score}/100  ·  Open floor: ${analysis.openFloorPct}%  ·  ${pieces.length} pieces`,
         32,
         72,
       );
@@ -513,18 +821,30 @@ export default function FloorPlanner({
     img.src = url;
   };
 
-  // Render rugs first, then unlocked pieces, then selected piece on top
-  const orderedPieces = useMemo(() => {
-    const rugs = pieces.filter((p) => p.isFloorLayer);
+  const floorPieces = useMemo(() => pieces.filter((p) => p.isFloorLayer), [pieces]);
+  const solidPieces = useMemo(() => {
     const solids = pieces.filter((p) => !p.isFloorLayer && p.id !== selectedId);
     const sel = pieces.find((p) => !p.isFloorLayer && p.id === selectedId);
-    return sel ? [...rugs, ...solids, sel] : [...rugs, ...solids];
+    return sel ? [...solids, sel] : solids;
   }, [pieces, selectedId]);
 
+  const cz = cutoutRect(room);
   const scoreTone = analysis.score >= 85 ? "ok" : analysis.score >= 60 ? "warn" : "bad";
 
   return (
     <div className="fp-root">
+      <input
+        ref={traceFileRef}
+        type="file"
+        accept="image/*"
+        className="rb-file"
+        aria-label="Upload floorplan image to trace"
+        onChange={(e) => {
+          handleTraceUpload(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+
       {/* Top Studio Toolbar */}
       <div className="fp-toolbar">
         <div className="fp-tb-group">
@@ -535,7 +855,7 @@ export default function FloorPlanner({
                 key={pr.id}
                 type="button"
                 className="fp-pill"
-                aria-pressed={room.type === pr.room.type && room.widthCm === pr.room.widthCm && room.depthCm === pr.room.depthCm}
+                aria-pressed={room.type === pr.room.type && room.widthCm === pr.room.widthCm && room.depthCm === pr.room.depthCm && Boolean(room.cutout) === Boolean(pr.room.cutout)}
                 onClick={() => applyPreset(pr.id)}
               >
                 {pr.label}
@@ -545,7 +865,7 @@ export default function FloorPlanner({
         </div>
 
         <div className="fp-tb-group fp-dims-group">
-          <span className="fp-tb-label">Room Size</span>
+          <span className="fp-tb-label">Room</span>
           <div className="fp-dim-inputs">
             <label className="fp-dim-box">
               <span>W</span>
@@ -590,22 +910,70 @@ export default function FloorPlanner({
         </div>
 
         <div className="fp-tb-actions">
-          <button type="button" className="fp-ghost-btn" onClick={() => cycleWall("door")} title="Move door to next wall">
-            Door: {room.door.wall}
+          <button type="button" className={`fp-ghost-btn ${room.cutout ? "is-active" : ""}`} onClick={toggleLShape} title="Toggle L-shaped corner cutout">
+            {room.cutout ? "L-Shape ✓" : "L-Shape"}
           </button>
-          <button type="button" className="fp-ghost-btn" onClick={() => cycleWall("window")} title="Move window to next wall">
-            Window: {room.window.wall}
+          {room.cutout && (
+            <button type="button" className="fp-ghost-btn" onClick={cycleCutoutCorner} title="Move L-shape corner">
+              Corner: {room.cutout.corner}
+            </button>
+          )}
+          <button type="button" className="fp-ghost-btn" onClick={() => addOpening("door")} disabled={room.doors.length >= 3} title="Add another door">
+            + Door
+          </button>
+          <button type="button" className="fp-ghost-btn" onClick={() => addOpening("window")} disabled={room.windows.length >= 3} title="Add another window">
+            + Window
+          </button>
+          <button type="button" className="fp-ghost-btn" onClick={() => traceFileRef.current?.click()} title="Upload floorplan photo to trace underneath">
+            {traceUrl ? "Change trace" : "Trace floorplan"}
+          </button>
+          <button type="button" className="fp-ghost-btn" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">
+            ↩ Undo
+          </button>
+          <button type="button" className="fp-ghost-btn" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Y)">
+            ↪ Redo
           </button>
           <button type="button" className="fp-auto-btn" onClick={runAutoArrange}>
             Auto-Arrange
           </button>
+          <button type="button" className="fp-ghost-btn" onClick={sharePlanLink}>
+            {shareStatus || "Share link"}
+          </button>
           <button type="button" className="fp-ghost-btn" onClick={exportBlueprintPng}>
             {exportStatus || "Export PNG"}
           </button>
+          {savedLocally && <span className="fp-saved-tag">Saved</span>}
         </div>
       </div>
 
-      {/* Auto-Arrange Options Strip (appears right when clicked!) */}
+      {/* Floorplan Trace Opacity Bar (when a trace underlay is loaded) */}
+      {traceUrl && (
+        <div className="fp-trace-bar">
+          <strong>Floorplan trace underlay</strong>
+          <label className="fp-trace-slider">
+            <span>Opacity {Math.round(traceOpacity * 100)}%</span>
+            <input
+              type="range"
+              min={10}
+              max={80}
+              value={Math.round(traceOpacity * 100)}
+              onChange={(e) => setTraceOpacity(Number(e.target.value) / 100)}
+            />
+          </label>
+          <button
+            type="button"
+            className="fp-ghost-btn is-danger"
+            onClick={() => {
+              URL.revokeObjectURL(traceUrl);
+              setTraceUrl(null);
+            }}
+          >
+            Remove trace
+          </button>
+        </div>
+      )}
+
+      {/* Auto-Arrange Options Strip */}
       {autoOptions && (
         <div className="fp-auto-strip" role="region" aria-label="Auto-arranged layout options">
           <span className="fp-auto-title">3 solved layouts (respects locked pieces):</span>
@@ -627,22 +995,13 @@ export default function FloorPlanner({
               </button>
             ))}
           </div>
-          {undoSnapshot && (
-            <button
-              type="button"
-              className="fp-ghost-btn"
-              onClick={() => {
-                onPiecesChange(undoSnapshot);
-                setActiveAutoId(null);
-              }}
-            >
-              Revert original
-            </button>
-          )}
+          <button type="button" className="fp-ghost-btn" onClick={undo} disabled={!past.length}>
+            Undo
+          </button>
         </div>
       )}
 
-      {/* Main 2-Column Studio Grid: Library Sidebar + Interactive Canvas Stage */}
+      {/* Main 2-Column Studio Grid */}
       <div className="fp-body">
         <aside className="fp-library" aria-label="Furniture catalog">
           <div className="fp-lib-head">
@@ -686,7 +1045,7 @@ export default function FloorPlanner({
           {onSwitchToAi && (
             <div className="fp-ai-promo">
               <strong>Want to see your real room restyled?</strong>
-              <p>Upload a room photo in AI Photo Redesign for a Before/After makeover.</p>
+              <p>Upload a room photo in AI Photo Redesign for Before/After visuals &amp; brush editing.</p>
               <button type="button" className="fp-ai-promo-btn" onClick={onSwitchToAi}>
                 Open AI Photo Redesign →
               </button>
@@ -696,7 +1055,6 @@ export default function FloorPlanner({
 
         {/* Interactive Canvas + Live Metrics HUD + Selected Inspector */}
         <div className="fp-stage-col">
-          {/* Live Spatial Metrics HUD */}
           <div className="fp-hud" aria-label="Live room clearance metrics">
             <div className={`fp-metric is-${scoreTone}`}>
               <span>Fit score</span>
@@ -711,22 +1069,23 @@ export default function FloorPlanner({
               <strong>{analysis.tightestGapCm !== null ? formatDim(analysis.tightestGapCm, unit) : "Open"}</strong>
             </div>
             <div className={`fp-metric ${analysis.doorBlockedIds.size > 0 ? "is-bad" : "is-ok"}`}>
-              <span>Door swing</span>
+              <span>Door swings ({room.doors.length})</span>
               <strong>{analysis.doorBlockedIds.size > 0 ? "Blocked" : "Clear"}</strong>
             </div>
           </div>
 
-          {/* Interactive SVG Drafting Canvas */}
           <div className="fp-canvas-shell">
             <svg
               ref={svgRef}
               className="fp-svg"
               viewBox={`${-margin} ${-margin} ${vbW} ${vbH}`}
               role="application"
-              aria-label="Interactive to-scale 2D room floor plan. Drag furniture to test clearances."
-              onPointerDown={() => setSelectedId(null)}
+              aria-label="Interactive to-scale 2D room floor plan. Drag furniture, doors, or windows to test clearances."
+              onPointerDown={() => {
+                setSelectedId(null);
+                setSelectedOpening(null);
+              }}
             >
-              {/* Subtle drafting grid */}
               <defs>
                 <pattern id="fp-grid-minor" width="25" height="25" patternUnits="userSpaceOnUse">
                   <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#EFECE3" strokeWidth="0.9" />
@@ -735,11 +1094,30 @@ export default function FloorPlanner({
                   <rect width="100" height="100" fill="url(#fp-grid-minor)" />
                   <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#E2DDD0" strokeWidth="1.4" />
                 </pattern>
+                <pattern id="fp-cutout-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="14" height="14" fill="#E6E3DA" />
+                  <line x1="0" y1="0" x2="0" y2="14" stroke="#CCC7B9" strokeWidth="3" />
+                </pattern>
               </defs>
 
               {/* Floor */}
               <rect x={0} y={0} width={room.widthCm} height={room.depthCm} fill="#FCFBF7" />
               <rect x={0} y={0} width={room.widthCm} height={room.depthCm} fill="url(#fp-grid-major)" />
+
+              {/* Optional Semi-Transparent Trace Blueprint Underlay */}
+              {traceUrl && (
+                <image
+                  className="fp-trace-img"
+                  href={traceUrl}
+                  x={0}
+                  y={0}
+                  width={room.widthCm}
+                  height={room.depthCm}
+                  preserveAspectRatio="xMidYMid meet"
+                  opacity={traceOpacity}
+                  pointerEvents="none"
+                />
+              )}
 
               {/* Outer wall dimension rulers */}
               <g fill="#4E5E56" fontSize={12} fontWeight={700}>
@@ -767,24 +1145,97 @@ export default function FloorPlanner({
               {/* Perimeter walls */}
               <rect x={0} y={0} width={room.widthCm} height={room.depthCm} fill="none" stroke="#1F2B25" strokeWidth={8} />
 
-              {/* Window & Door */}
-              <WindowGraphic room={room} />
-              <DoorGraphic room={room} blocked={analysis.doorBlockedIds.size > 0} />
+              {/* L-Shape Structural Wall Cutout */}
+              {cz && (
+                <g pointerEvents="none">
+                  <rect x={cz.x} y={cz.y} width={cz.w} height={cz.d} fill="url(#fp-cutout-hatch)" stroke="#1F2B25" strokeWidth={6} />
+                  <text x={cz.x + cz.w / 2} y={cz.y + cz.d / 2 + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="#5C635D">
+                    Wall Cutout
+                  </text>
+                </g>
+              )}
 
-              {/* Interactive Furniture Pieces */}
-              {orderedPieces.map((piece) => {
+              {/* Floor Layer Pieces (Rugs render underneath door swings & furniture) */}
+              {floorPieces.map((piece) => {
                 const fp = pieceFootprint(piece);
                 const isSelected = piece.id === selectedId;
-                const hasError = analysis.collidingIds.has(piece.id) || analysis.doorBlockedIds.has(piece.id);
+                const cx = piece.x + fp.w / 2;
+                const cy = piece.y + fp.d / 2;
+                return (
+                  <g
+                    key={piece.id}
+                    className={`fp-piece ${isSelected ? "is-selected" : ""} ${piece.locked ? "is-locked" : ""}`}
+                    style={{ cursor: piece.locked ? "pointer" : draggingPiece?.id === piece.id ? "grabbing" : "grab" }}
+                    onPointerDown={(e) => handlePiecePointerDown(e, piece)}
+                    onPointerMove={handlePiecePointerMove}
+                    onPointerUp={handlePiecePointerUp}
+                  >
+                    <g transform={`translate(${cx}, ${cy}) rotate(${piece.rotation}) translate(${-piece.w / 2}, ${-piece.d / 2})`}>
+                      <PieceDetails piece={piece} />
+                    </g>
+                    {isSelected && (
+                      <rect
+                        x={fp.x - 4}
+                        y={fp.y - 4}
+                        width={fp.w + 8}
+                        height={fp.d + 8}
+                        rx={9}
+                        fill="none"
+                        stroke="#14533C"
+                        strokeWidth={3}
+                        strokeDasharray="7 4"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Draggable Windows & Doors */}
+              {room.windows.map((win) => (
+                <WindowGraphic
+                  key={win.id}
+                  room={room}
+                  win={win}
+                  selected={selectedOpening?.kind === "window" && selectedOpening.id === win.id}
+                  onPointerDown={(e) => handleOpeningPointerDown(e, "window", win)}
+                  onPointerMove={handleOpeningPointerMove}
+                  onPointerUp={handleOpeningPointerUp}
+                />
+              ))}
+              {room.doors.map((door) => (
+                <DoorGraphic
+                  key={door.id}
+                  room={room}
+                  door={door}
+                  blocked={analysis.blockedDoorIds.has(door.id)}
+                  selected={selectedOpening?.kind === "door" && selectedOpening.id === door.id}
+                  onPointerDown={(e) => handleOpeningPointerDown(e, "door", door)}
+                  onPointerMove={handleOpeningPointerMove}
+                  onPointerUp={handleOpeningPointerUp}
+                />
+              ))}
+
+              {/* Interactive Solid Furniture Pieces */}
+              {solidPieces.map((piece) => {
+                const fp = pieceFootprint(piece);
+                const isSelected = piece.id === selectedId;
+                const hasError =
+                  analysis.collidingIds.has(piece.id) ||
+                  analysis.doorBlockedIds.has(piece.id) ||
+                  analysis.cutoutBlockedIds.has(piece.id);
                 const hasWarn = analysis.windowBlockedIds.has(piece.id);
                 const cx = piece.x + fp.w / 2;
                 const cy = piece.y + fp.d / 2;
+                let labelX = cx;
+                let labelY = cy;
+                if (piece.isLShape) {
+                  if (piece.rotation === 0) labelY = piece.y + fp.d * 0.28;
+                  else if (piece.rotation === 180) labelY = piece.y + fp.d * 0.72;
+                  else if (piece.rotation === 90) labelX = piece.x + fp.w * 0.72;
+                  else if (piece.rotation === 270) labelX = piece.x + fp.w * 0.28;
+                }
                 const shortDisplay =
-                  piece.templateId === "plant"
-                    ? "Plant"
-                    : piece.templateId === "floor-lamp"
-                      ? "Lamp"
-                      : piece.name;
+                  piece.templateId === "plant" ? "Plant" : piece.templateId === "floor-lamp" ? "Lamp" : piece.name;
                 const maxChars = Math.max(5, Math.floor(fp.w / 7.5));
                 const labelText = shortDisplay.length > maxChars ? shortDisplay.slice(0, maxChars - 1).trimEnd() + "…" : shortDisplay;
 
@@ -792,17 +1243,15 @@ export default function FloorPlanner({
                   <g
                     key={piece.id}
                     className={`fp-piece ${isSelected ? "is-selected" : ""} ${piece.locked ? "is-locked" : ""}`}
-                    style={{ cursor: piece.locked ? "pointer" : dragging?.id === piece.id ? "grabbing" : "grab" }}
+                    style={{ cursor: piece.locked ? "pointer" : draggingPiece?.id === piece.id ? "grabbing" : "grab" }}
                     onPointerDown={(e) => handlePiecePointerDown(e, piece)}
                     onPointerMove={handlePiecePointerMove}
                     onPointerUp={handlePiecePointerUp}
                   >
-                    {/* Rotated piece geometry around center */}
                     <g transform={`translate(${cx}, ${cy}) rotate(${piece.rotation}) translate(${-piece.w / 2}, ${-piece.d / 2})`}>
                       <PieceDetails piece={piece} />
                     </g>
 
-                    {/* Error / selection outline in axis-aligned box */}
                     {hasError && (
                       <rect
                         x={fp.x - 2}
@@ -842,39 +1291,29 @@ export default function FloorPlanner({
                       />
                     )}
 
-                    {/* Upright readable label */}
-                    {!piece.isFloorLayer && (
-                      <g pointerEvents="none">
-                        <text
-                          x={cx}
-                          y={cy + (fp.d >= 52 ? -1 : 4)}
-                          textAnchor="middle"
-                          fontSize={fp.w < 58 ? 9.5 : 11.5}
-                          fontWeight={700}
-                          fill="#FFFFFF"
-                          style={{ textShadow: "0 1px 2px rgba(0,0,0,0.45)" }}
-                        >
-                          {piece.locked ? `🔒 ${labelText}` : labelText}
+                    <g pointerEvents="none">
+                      <text
+                        x={labelX}
+                        y={labelY + (fp.d >= 52 ? -1 : 4)}
+                        textAnchor="middle"
+                        fontSize={fp.w < 58 ? 9.5 : 11.5}
+                        fontWeight={700}
+                        fill="#FFFFFF"
+                        style={{ textShadow: "0 1px 2px rgba(0,0,0,0.45)" }}
+                      >
+                        {piece.locked ? `🔒 ${labelText}` : labelText}
+                      </text>
+                      {fp.d >= 52 && fp.w >= 65 && (
+                        <text x={labelX} y={labelY + 13} textAnchor="middle" fontSize={9.5} fontWeight={600} fill="rgba(255,255,255,0.88)">
+                          {formatDim(fp.w, unit)}×{formatDim(fp.d, unit)}
                         </text>
-                        {fp.d >= 52 && fp.w >= 65 && (
-                          <text
-                            x={cx}
-                            y={cy + 13}
-                            textAnchor="middle"
-                            fontSize={9.5}
-                            fontWeight={600}
-                            fill="rgba(255,255,255,0.88)"
-                          >
-                            {formatDim(fp.w, unit)}×{formatDim(fp.d, unit)}
-                          </text>
-                        )}
-                      </g>
-                    )}
+                      )}
+                    </g>
                   </g>
                 );
               })}
 
-              {/* Real-Time Walkway Clearance Lines drawn directly on the floor plan! */}
+              {/* Real-Time Walkway Clearance Lines */}
               {analysis.clearances.map((line) => {
                 const color = line.status === "tight" ? "#C83E2B" : line.status === "snug" ? "#B87A14" : "#14533C";
                 const bg = line.status === "tight" ? "#FDEAE6" : line.status === "snug" ? "#FEF5DF" : "#E5F4EC";
@@ -883,15 +1322,7 @@ export default function FloorPlanner({
                 const txt = formatDim(line.gapCm, unit);
                 return (
                   <g key={line.id} pointerEvents="none">
-                    <line
-                      x1={line.x1}
-                      y1={line.y1}
-                      x2={line.x2}
-                      y2={line.y2}
-                      stroke={color}
-                      strokeWidth={2}
-                      strokeDasharray="4 3"
-                    />
+                    <line x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} stroke={color} strokeWidth={2} strokeDasharray="4 3" />
                     <circle cx={line.x1} cy={line.y1} r={3.5} fill={color} />
                     <circle cx={line.x2} cy={line.y2} r={3.5} fill={color} />
                     <rect x={mx - 26} y={my - 10} width={52} height={20} rx={10} fill={bg} stroke={color} strokeWidth={1.3} />
@@ -902,15 +1333,17 @@ export default function FloorPlanner({
                 );
               })}
             </svg>
-            <p className="fp-canvas-tip">Drag any piece to test fit · Snaps to walls · Keys: R rotate, Arrows nudge, Del remove</p>
+            <p className="fp-canvas-tip">
+              Drag furniture, doors, or windows along walls · Snaps automatically · Shortcuts: R rotate, Ctrl+Z undo, Arrows nudge, Del remove
+            </p>
           </div>
 
-          {/* Selected Piece Inspector Bar */}
+          {/* Context-Sensitive Inspector Bar (Furniture OR Door/Window) */}
           {selectedPiece ? (
             <div className="fp-inspector" role="region" aria-label="Selected furniture controls">
               <div className="fp-insp-name">
                 <strong>{selectedPiece.name}</strong>
-                <span>{selectedPiece.locked ? "Locked in place" : "Movable"}</span>
+                <span>{selectedPiece.locked ? "Locked" : "Movable"}</span>
               </div>
               <div className="fp-insp-dims">
                 <label className="fp-dim-box">
@@ -965,13 +1398,55 @@ export default function FloorPlanner({
                 </button>
               </div>
             </div>
+          ) : selectedOpening && activeOpeningObj ? (
+            <div className="fp-inspector" role="region" aria-label="Selected door or window controls">
+              <div className="fp-insp-name">
+                <strong>{selectedOpening.kind === "door" ? "Door" : "Window"}</strong>
+                <span>Drag along wall or switch side</span>
+              </div>
+              <div className="fp-insp-dims">
+                <label className="fp-dim-box">
+                  <span>Width</span>
+                  <input
+                    type="number"
+                    min={unit === "in" ? 20 : 50}
+                    max={unit === "in" ? 120 : 300}
+                    step={unit === "in" ? 2 : 5}
+                    aria-label="Opening width"
+                    value={unit === "in" ? Math.round(cmToIn(activeOpeningObj.widthCm)) : activeOpeningObj.widthCm}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      if (Number.isFinite(v) && v >= 20) updateSelectedOpening({ widthCm: unit === "in" ? Math.round(inToCm(v)) : Math.round(v) });
+                    }}
+                  />
+                </label>
+                <span className="fp-insp-unit">{unit}</span>
+              </div>
+              <div className="fp-insp-btns">
+                {WALLS.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    className={`fp-ghost-btn ${activeOpeningObj.wall === w ? "is-active" : ""}`}
+                    onClick={() => updateSelectedOpening({ wall: w })}
+                  >
+                    {w}
+                  </button>
+                ))}
+                {(selectedOpening.kind === "window" || room.doors.length > 1) && (
+                  <button type="button" className="fp-ghost-btn is-danger" onClick={removeSelectedOpening}>
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
           ) : (
             <div className="fp-inspector fp-inspector-idle">
-              <span>Click any furniture piece on the floor plan to resize, rotate, lock in place, or remove it.</span>
+              <span>Click any furniture piece, door, or window to resize, rotate, switch walls, lock, or remove it.</span>
             </div>
           )}
 
-          {/* Real-Time Geometry Diagnosis Alerts */}
+          {/* Live Geometry Alerts */}
           <ul className="fp-issues" aria-live="polite">
             {analysis.issues.map((issue, idx) => (
               <li key={idx} className={`fp-issue is-${issue.severity}`}>

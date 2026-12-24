@@ -1,10 +1,12 @@
-// True to-scale 2D room layout physics, clearance measurement, collision checking,
-// and constraint-aware auto-arrangement engine. All geometry is in centimeters (cm).
+// True to-scale 2D room layout physics, L-shape cutout geometry, multi-door/window
+// clearance checking, constraint-aware auto-arrangement, and URL/localStorage persistence.
 import { categoryOf, parseFurniture, type Category, type MeasureUnit, type RoomType } from "./room-engine";
 
 export type WallSide = "top" | "bottom" | "left" | "right";
+export type CornerId = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 export interface DoorSpec {
+  id: string;
   wall: WallSide;
   /** Distance from the wall's start corner (top for left/right walls, left for top/bottom walls) in cm. */
   offsetCm: number;
@@ -12,17 +14,25 @@ export interface DoorSpec {
 }
 
 export interface WindowSpec {
+  id: string;
   wall: WallSide;
   offsetCm: number;
   widthCm: number;
+}
+
+export interface CutoutSpec {
+  corner: CornerId;
+  widthCm: number;
+  depthCm: number;
 }
 
 export interface RoomSpec {
   type: RoomType;
   widthCm: number;
   depthCm: number;
-  door: DoorSpec;
-  window: WindowSpec;
+  doors: DoorSpec[];
+  windows: WindowSpec[];
+  cutout?: CutoutSpec | null;
 }
 
 export interface FurnitureTemplate {
@@ -35,6 +45,7 @@ export interface FurnitureTemplate {
   d: number; // cm
   isFloorLayer?: boolean;
   isTall?: boolean;
+  isLShape?: boolean;
   fill: string;
   stroke: string;
 }
@@ -52,6 +63,7 @@ export interface FloorPiece {
   locked?: boolean;
   isFloorLayer?: boolean;
   isTall?: boolean;
+  isLShape?: boolean;
   fill: string;
   stroke: string;
 }
@@ -79,9 +91,12 @@ export interface FloorAnalysis {
   collisions: [string, string][];
   collidingIds: Set<string>;
   doorBlockedIds: Set<string>;
+  blockedDoorIds: Set<string>;
   windowBlockedIds: Set<string>;
-  doorZone: Rect;
-  windowZone: Rect;
+  cutoutBlockedIds: Set<string>;
+  doorZones: { id: string; rect: Rect }[];
+  windowZones: { id: string; rect: Rect }[];
+  cutoutZone: Rect | null;
   clearances: ClearanceLine[];
   tightestGapCm: number | null;
   openFloorPct: number;
@@ -101,6 +116,7 @@ export interface AutoLayoutOption {
 export const FURNITURE_TEMPLATES: FurnitureTemplate[] = [
   // Seating
   { id: "sofa-3", name: "Three-seat sofa", shortName: "Sofa", category: "sofa", group: "Seating", w: 210, d: 90, fill: "#3B6E5C", stroke: "#1B3F33" },
+  { id: "sectional", name: "L-Sectional sofa", shortName: "Sectional", category: "sofa", group: "Seating", w: 240, d: 160, isLShape: true, fill: "#336151", stroke: "#17372C" },
   { id: "loveseat", name: "Loveseat", shortName: "Loveseat", category: "sofa", group: "Seating", w: 160, d: 88, fill: "#487B68", stroke: "#1E4537" },
   { id: "armchair", name: "Armchair", shortName: "Armchair", category: "chair", group: "Seating", w: 85, d: 85, fill: "#5C8976", stroke: "#24493A" },
   { id: "dining-chair", name: "Dining chair", shortName: "Chair", category: "chair", group: "Seating", w: 48, d: 50, fill: "#6D9685", stroke: "#2D5243" },
@@ -110,6 +126,7 @@ export const FURNITURE_TEMPLATES: FurnitureTemplate[] = [
   { id: "side-table", name: "Side table", shortName: "Side tbl", category: "table", group: "Tables", w: 48, d: 48, fill: "#D49263", stroke: "#7E4A24" },
   { id: "desk", name: "Desk", shortName: "Desk", category: "table", group: "Tables", w: 130, d: 65, fill: "#B98052", stroke: "#694121" },
   { id: "dining-table", name: "Dining table", shortName: "Dining tbl", category: "table", group: "Tables", w: 150, d: 85, fill: "#BA7B4B", stroke: "#6A3D1B" },
+  { id: "dining-set", name: "Dining set (4)", shortName: "Dining (4)", category: "table", group: "Tables", w: 155, d: 135, fill: "#B27446", stroke: "#653919" },
   // Storage & Media
   { id: "tv-stand", name: "TV stand", shortName: "TV stand", category: "tv", group: "Storage", w: 160, d: 42, fill: "#4D5D66", stroke: "#232D33" },
   { id: "bookcase", name: "Bookcase", shortName: "Bookcase", category: "storage", group: "Storage", w: 95, d: 35, isTall: true, fill: "#7C6E5B", stroke: "#42392D" },
@@ -136,6 +153,41 @@ export function pieceFootprint(p: Pick<FloorPiece, "x" | "y" | "w" | "d" | "rota
   return { x: p.x, y: p.y, w: swapped ? p.d : p.w, d: swapped ? p.w : p.d };
 }
 
+/** Exact solid sub-rectangles of a piece (handles L-shaped sectional cleanly so coffee tables tuck inside its inner nook!). */
+export function pieceSolidRects(p: FloorPiece): Rect[] {
+  const fp = pieceFootprint(p);
+  if (!p.isLShape) return [fp];
+  // Main backrest bar (depth ~90cm scaled) + chaise leg on right end (~90cm wide)
+  const armDepth = Math.min(fp.d * 0.54, 92);
+  const chaiseW = Math.min(fp.w * 0.4, 95);
+  if (p.rotation === 0) {
+    return [
+      { x: fp.x, y: fp.y, w: fp.w, d: armDepth },
+      { x: fp.x + fp.w - chaiseW, y: fp.y + armDepth, w: chaiseW, d: fp.d - armDepth },
+    ];
+  }
+  if (p.rotation === 90) {
+    const barW = Math.min(fp.w * 0.54, 92);
+    const legD = Math.min(fp.d * 0.4, 95);
+    return [
+      { x: fp.x + fp.w - barW, y: fp.y, w: barW, d: fp.d },
+      { x: fp.x, y: fp.y + fp.d - legD, w: fp.w - barW, d: legD },
+    ];
+  }
+  if (p.rotation === 180) {
+    return [
+      { x: fp.x, y: fp.y + fp.d - armDepth, w: fp.w, d: armDepth },
+      { x: fp.x, y: fp.y, w: chaiseW, d: fp.d - armDepth },
+    ];
+  }
+  const barW = Math.min(fp.w * 0.54, 92);
+  const legD = Math.min(fp.d * 0.4, 95);
+  return [
+    { x: fp.x, y: fp.y, w: barW, d: fp.d },
+    { x: fp.x + barW, y: fp.y, w: fp.w - barW, d: legD },
+  ];
+}
+
 export function createPieceFromTemplate(
   templateId: string,
   x: number,
@@ -156,22 +208,43 @@ export function createPieceFromTemplate(
     rotation,
     isFloorLayer: tpl.isFloorLayer,
     isTall: tpl.isTall,
+    isLShape: tpl.isLShape,
     fill: tpl.fill,
     stroke: tpl.stroke,
     ...overrides,
   };
 }
 
+export function cutoutRect(room: RoomSpec): Rect | null {
+  const c = room.cutout;
+  if (!c || c.widthCm <= 0 || c.depthCm <= 0) return null;
+  const cw = Math.min(c.widthCm, room.widthCm - 120);
+  const cd = Math.min(c.depthCm, room.depthCm - 120);
+  if (cw <= 0 || cd <= 0) return null;
+  if (c.corner === "top-left") return { x: 0, y: 0, w: cw, d: cd };
+  if (c.corner === "top-right") return { x: room.widthCm - cw, y: 0, w: cw, d: cd };
+  if (c.corner === "bottom-left") return { x: 0, y: room.depthCm - cd, w: cw, d: cd };
+  return { x: room.widthCm - cw, y: room.depthCm - cd, w: cw, d: cd };
+}
+
 export function clampPieceToRoom(piece: FloorPiece, room: RoomSpec, snapCm = 5): FloorPiece {
   const fp = pieceFootprint(piece);
   let x = Math.round(piece.x / snapCm) * snapCm;
   let y = Math.round(piece.y / snapCm) * snapCm;
-  // Soft magnetic snap to walls when within 12 cm
+  // Soft magnetic snap to outer walls (and L-cutout edges) when within 12 cm
   const snapWall = 12;
   if (Math.abs(x) <= snapWall) x = 0;
   if (Math.abs(y) <= snapWall) y = 0;
   if (Math.abs(x + fp.w - room.widthCm) <= snapWall) x = room.widthCm - fp.w;
   if (Math.abs(y + fp.d - room.depthCm) <= snapWall) y = room.depthCm - fp.d;
+
+  const cz = cutoutRect(room);
+  if (cz) {
+    if (Math.abs(x - (cz.x + cz.w)) <= snapWall) x = cz.x + cz.w;
+    if (Math.abs(x + fp.w - cz.x) <= snapWall) x = cz.x - fp.w;
+    if (Math.abs(y - (cz.y + cz.d)) <= snapWall) y = cz.y + cz.d;
+    if (Math.abs(y + fp.d - cz.y) <= snapWall) y = cz.y - fp.d;
+  }
 
   x = Math.max(0, Math.min(Math.max(0, room.widthCm - fp.w), x));
   y = Math.max(0, Math.min(Math.max(0, room.depthCm - fp.d), y));
@@ -193,8 +266,9 @@ export const ROOM_PRESETS: RoomPreset[] = [
       type: "living",
       widthCm: 420,
       depthCm: 340,
-      door: { wall: "left", offsetCm: 235, widthCm: 85 },
-      window: { wall: "top", offsetCm: 115, widthCm: 185 },
+      doors: [{ id: "d1", wall: "left", offsetCm: 235, widthCm: 85 }],
+      windows: [{ id: "w1", wall: "top", offsetCm: 115, widthCm: 185 }],
+      cutout: null,
     },
     pieces: () => [
       createPieceFromTemplate("rug", 95, 75, 0),
@@ -213,8 +287,9 @@ export const ROOM_PRESETS: RoomPreset[] = [
       type: "bedroom",
       widthCm: 380,
       depthCm: 330,
-      door: { wall: "bottom", offsetCm: 270, widthCm: 85 },
-      window: { wall: "top", offsetCm: 100, widthCm: 170 },
+      doors: [{ id: "d1", wall: "bottom", offsetCm: 270, widthCm: 85 }],
+      windows: [{ id: "w1", wall: "top", offsetCm: 100, widthCm: 170 }],
+      cutout: null,
     },
     pieces: () => [
       createPieceFromTemplate("rug", 75, 75, 0),
@@ -232,8 +307,9 @@ export const ROOM_PRESETS: RoomPreset[] = [
       type: "study",
       widthCm: 320,
       depthCm: 280,
-      door: { wall: "bottom", offsetCm: 215, widthCm: 80 },
-      window: { wall: "top", offsetCm: 75, widthCm: 165 },
+      doors: [{ id: "d1", wall: "bottom", offsetCm: 215, widthCm: 80 }],
+      windows: [{ id: "w1", wall: "top", offsetCm: 75, widthCm: 165 }],
+      cutout: null,
     },
     pieces: () => [
       createPieceFromTemplate("desk", 95, 10, 0),
@@ -246,29 +322,32 @@ export const ROOM_PRESETS: RoomPreset[] = [
   },
   {
     id: "studio",
-    label: "Studio apartment",
+    label: "L-Shape Studio",
     room: {
       type: "studio",
       widthCm: 500,
-      depthCm: 360,
-      door: { wall: "left", offsetCm: 255, widthCm: 85 },
-      window: { wall: "top", offsetCm: 150, widthCm: 210 },
+      depthCm: 380,
+      doors: [
+        { id: "d1", wall: "left", offsetCm: 270, widthCm: 85 },
+        { id: "d2", wall: "right", offsetCm: 35, widthCm: 80 },
+      ],
+      windows: [{ id: "w1", wall: "top", offsetCm: 140, widthCm: 200 }],
+      cutout: { corner: "bottom-right", widthCm: 145, depthCm: 120 },
     },
     pieces: () => [
-      createPieceFromTemplate("rug", 255, 85, 0),
+      createPieceFromTemplate("rug", 230, 70, 0),
       createPieceFromTemplate("single-bed", 15, 10, 0),
       createPieceFromTemplate("nightstand", 130, 12, 0),
-      createPieceFromTemplate("loveseat", 280, 20, 0),
-      createPieceFromTemplate("coffee-table", 300, 138, 0),
-      createPieceFromTemplate("desk", 160, 295, 0),
-      createPieceFromTemplate("office-chair", 195, 225, 180),
-      createPieceFromTemplate("wardrobe", 440, 165, 90),
+      createPieceFromTemplate("loveseat", 240, 16, 0),
+      createPieceFromTemplate("coffee-table", 258, 134, 0),
+      createPieceFromTemplate("desk", 160, 310, 0),
+      createPieceFromTemplate("office-chair", 195, 240, 180),
     ],
   },
 ];
 
-export function doorClearanceRect(room: RoomSpec): Rect {
-  const { wall, offsetCm, widthCm } = room.door;
+export function doorClearanceRect(room: RoomSpec, door: DoorSpec): Rect {
+  const { wall, offsetCm, widthCm } = door;
   const s = widthCm;
   if (wall === "left") return { x: 0, y: offsetCm, w: s, d: s };
   if (wall === "right") return { x: room.widthCm - s, y: offsetCm, w: s, d: s };
@@ -276,8 +355,8 @@ export function doorClearanceRect(room: RoomSpec): Rect {
   return { x: offsetCm, y: room.depthCm - s, w: s, d: s };
 }
 
-export function windowClearanceRect(room: RoomSpec): Rect {
-  const { wall, offsetCm, widthCm } = room.window;
+export function windowClearanceRect(room: RoomSpec, win: WindowSpec): Rect {
+  const { wall, offsetCm, widthCm } = win;
   const depth = 45;
   if (wall === "top") return { x: offsetCm, y: 0, w: widthCm, d: depth };
   if (wall === "bottom") return { x: offsetCm, y: room.depthCm - depth, w: widthCm, d: depth };
@@ -294,6 +373,16 @@ function rectsOverlap(a: Rect, b: Rect, pad = 0): boolean {
   );
 }
 
+function pieceOverlapsRect(piece: FloorPiece, rect: Rect, pad = 0): boolean {
+  return pieceSolidRects(piece).some((sr) => rectsOverlap(sr, rect, pad));
+}
+
+function piecesOverlap(a: FloorPiece, b: FloorPiece, pad = 2): boolean {
+  const ra = pieceSolidRects(a);
+  const rb = pieceSolidRects(b);
+  return ra.some((x) => rb.some((y) => rectsOverlap(x, y, pad)));
+}
+
 /** Orthogonal clearance between two non-overlapping rects if they share horizontal or vertical projection. */
 function orthogonalGap(a: Rect, b: Rect): { gap: number; x1: number; y1: number; x2: number; y2: number } | null {
   const xOverlapStart = Math.max(a.x, b.x);
@@ -301,25 +390,15 @@ function orthogonalGap(a: Rect, b: Rect): { gap: number; x1: number; y1: number;
   const yOverlapStart = Math.max(a.y, b.y);
   const yOverlapEnd = Math.min(a.y + a.d, b.y + b.d);
 
-  // Vertically stacked with horizontal overlap >= 20 cm
   if (xOverlapEnd - xOverlapStart >= 20) {
     const midX = (xOverlapStart + xOverlapEnd) / 2;
-    if (b.y >= a.y + a.d) {
-      return { gap: b.y - (a.y + a.d), x1: midX, y1: a.y + a.d, x2: midX, y2: b.y };
-    }
-    if (a.y >= b.y + b.d) {
-      return { gap: a.y - (b.y + b.d), x1: midX, y1: b.y + b.d, x2: midX, y2: a.y };
-    }
+    if (b.y >= a.y + a.d) return { gap: b.y - (a.y + a.d), x1: midX, y1: a.y + a.d, x2: midX, y2: b.y };
+    if (a.y >= b.y + b.d) return { gap: a.y - (b.y + b.d), x1: midX, y1: b.y + b.d, x2: midX, y2: a.y };
   }
-  // Horizontally aligned with vertical overlap >= 20 cm
   if (yOverlapEnd - yOverlapStart >= 20) {
     const midY = (yOverlapStart + yOverlapEnd) / 2;
-    if (b.x >= a.x + a.w) {
-      return { gap: b.x - (a.x + a.w), x1: a.x + a.w, y1: midY, x2: b.x, y2: midY };
-    }
-    if (a.x >= b.x + b.w) {
-      return { gap: a.x - (b.x + b.w), x1: b.x + b.w, y1: midY, x2: a.x, y2: midY };
-    }
+    if (b.x >= a.x + a.w) return { gap: b.x - (a.x + a.w), x1: a.x + a.w, y1: midY, x2: b.x, y2: midY };
+    if (a.x >= b.x + b.w) return { gap: a.x - (b.x + b.w), x1: b.x + b.w, y1: midY, x2: a.x, y2: midY };
   }
   return null;
 }
@@ -336,15 +415,12 @@ export function formatRoomSpan(cm: number, unit: MeasureUnit): string {
 
 export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAnalysis {
   const solids = pieces.filter((p) => !p.isFloorLayer);
-  const fps = new Map(solids.map((p) => [p.id, pieceFootprint(p)]));
   const collisions: [string, string][] = [];
   const collidingIds = new Set<string>();
 
   for (let i = 0; i < solids.length; i++) {
     for (let j = i + 1; j < solids.length; j++) {
-      const a = fps.get(solids[i].id)!;
-      const b = fps.get(solids[j].id)!;
-      if (rectsOverlap(a, b, 2)) {
+      if (piecesOverlap(solids[i], solids[j], 2)) {
         collisions.push([solids[i].id, solids[j].id]);
         collidingIds.add(solids[i].id);
         collidingIds.add(solids[j].id);
@@ -352,46 +428,65 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
     }
   }
 
-  const doorZone = doorClearanceRect(room);
-  const windowZone = windowClearanceRect(room);
+  const doorZones = room.doors.map((d) => ({ id: d.id, rect: doorClearanceRect(room, d) }));
+  const windowZones = room.windows.map((w) => ({ id: w.id, rect: windowClearanceRect(room, w) }));
+  const cutoutZone = cutoutRect(room);
+
   const doorBlockedIds = new Set<string>();
+  const blockedDoorIds = new Set<string>();
   const windowBlockedIds = new Set<string>();
+  const cutoutBlockedIds = new Set<string>();
 
   for (const p of solids) {
-    const fp = fps.get(p.id)!;
-    if (rectsOverlap(fp, doorZone, 3)) doorBlockedIds.add(p.id);
-    if (p.isTall && rectsOverlap(fp, windowZone, 3)) windowBlockedIds.add(p.id);
+    for (const dz of doorZones) {
+      if (pieceOverlapsRect(p, dz.rect, 3)) {
+        doorBlockedIds.add(p.id);
+        blockedDoorIds.add(dz.id);
+      }
+    }
+    if (p.isTall) {
+      for (const wz of windowZones) {
+        if (pieceOverlapsRect(p, wz.rect, 3)) windowBlockedIds.add(p.id);
+      }
+    }
+    if (cutoutZone && pieceOverlapsRect(p, cutoutZone, 2)) {
+      cutoutBlockedIds.add(p.id);
+    }
   }
 
-  // Compute meaningful clearance lines between nearby solids (up to 160 cm apart)
+  // Compute real orthogonal clearance lines between primary solid furniture
   const candidates: ClearanceLine[] = [];
   for (let i = 0; i < solids.length; i++) {
     for (let j = i + 1; j < solids.length; j++) {
       const pA = solids[i];
       const pB = solids[j];
-      const gapInfo = orthogonalGap(fps.get(pA.id)!, fps.get(pB.id)!);
-      if (!gapInfo || gapInfo.gap < 1 || gapInfo.gap > 160) continue;
-
       const pairCats = new Set([pA.category, pB.category]);
-      // Small decor (plants/lamps) and intentional bedside/side-table pairings are not primary walking-corridor obstacles
       if (pairCats.has("plant") || pairCats.has("lamp")) continue;
       if ((pairCats.has("sofa") && pB.templateId === "side-table") || (pairCats.has("sofa") && pA.templateId === "side-table")) continue;
       if (pairCats.has("bed") && (pA.templateId === "nightstand" || pB.templateId === "nightstand")) continue;
-      if (pairCats.has("table") && pairCats.has("chair") && gapInfo.gap < 35) continue;
+
+      let bestGap: ReturnType<typeof orthogonalGap> = null;
+      for (const ra of pieceSolidRects(pA)) {
+        for (const rb of pieceSolidRects(pB)) {
+          const g = orthogonalGap(ra, rb);
+          if (g && (!bestGap || g.gap < bestGap.gap)) bestGap = g;
+        }
+      }
+      if (!bestGap || bestGap.gap < 1 || bestGap.gap > 160) continue;
+      if (pairCats.has("table") && pairCats.has("chair") && bestGap.gap < 35) continue;
 
       const isSofaCoffee = pairCats.has("sofa") && (pA.templateId === "coffee-table" || pB.templateId === "coffee-table");
       const minCm = isSofaCoffee ? 40 : 65;
       const snugCm = isSofaCoffee ? 50 : 80;
-      const status: ClearanceLine["status"] =
-        gapInfo.gap < minCm ? "tight" : gapInfo.gap < snugCm ? "snug" : "ok";
+      const status: ClearanceLine["status"] = bestGap.gap < minCm ? "tight" : bestGap.gap < snugCm ? "snug" : "ok";
 
       candidates.push({
         id: `${pA.id}-${pB.id}`,
-        x1: gapInfo.x1,
-        y1: gapInfo.y1,
-        x2: gapInfo.x2,
-        y2: gapInfo.y2,
-        gapCm: Math.round(gapInfo.gap),
+        x1: bestGap.x1,
+        y1: bestGap.y1,
+        x2: bestGap.x2,
+        y2: bestGap.y2,
+        gapCm: Math.round(bestGap.gap),
         minCm,
         label: `${pA.name} ↔ ${pB.name}`,
         status,
@@ -399,20 +494,23 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
     }
   }
 
-  // Keep the most informative 4 clearance lines (tightest first, avoiding clutter)
   candidates.sort((a, b) => a.gapCm - b.gapCm);
   const clearances = candidates.slice(0, 4);
   const tightestGapCm = clearances.length ? clearances[0].gapCm : null;
 
-  // Open floor percentage (grid sampling every 10 cm for exact union area even if pieces overlap)
+  // Accurate open floor % across usable floor area (excluding L-shape structural cutout)
   const step = 10;
+  const allSubRects = solids.flatMap(pieceSolidRects);
   let totalCells = 0;
   let occupiedCells = 0;
   for (let gx = step / 2; gx < room.widthCm; gx += step) {
     for (let gy = step / 2; gy < room.depthCm; gy += step) {
+      if (cutoutZone && gx >= cutoutZone.x && gx <= cutoutZone.x + cutoutZone.w && gy >= cutoutZone.y && gy <= cutoutZone.y + cutoutZone.d) {
+        continue;
+      }
       totalCells++;
-      for (const fp of fps.values()) {
-        if (gx >= fp.x && gx <= fp.x + fp.w && gy >= fp.y && gy <= fp.y + fp.d) {
+      for (const r of allSubRects) {
+        if (gx >= r.x && gx <= r.x + r.w && gy >= r.y && gy <= r.y + r.d) {
           occupiedCells++;
           break;
         }
@@ -421,10 +519,17 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
   }
   const openFloorPct = totalCells ? Math.max(0, Math.round(((totalCells - occupiedCells) / totalCells) * 100)) : 100;
 
-  // Compute human-readable issues & fit score (0–100)
   const issues: FloorAnalysis["issues"] = [];
   let score = 100;
 
+  if (cutoutBlockedIds.size > 0) {
+    score -= 30;
+    const names = solids.filter((p) => cutoutBlockedIds.has(p.id)).map((p) => p.name);
+    issues.push({
+      severity: "error",
+      text: `${names.join(", ")} overlaps the L-shape wall cutout — move it inside the usable floor area.`,
+    });
+  }
   if (collisions.length > 0) {
     score -= Math.min(45, collisions.length * 22);
     issues.push({
@@ -437,7 +542,7 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
     const names = solids.filter((p) => doorBlockedIds.has(p.id)).map((p) => p.name);
     issues.push({
       severity: "error",
-      text: `Door swing blocked by ${names.join(", ")}. Clear the arc so the door opens fully.`,
+      text: `Door swing blocked by ${names.join(", ")}. Clear the arc so doors open fully.`,
     });
   }
   if (windowBlockedIds.size > 0) {
@@ -445,7 +550,7 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
     const names = solids.filter((p) => windowBlockedIds.has(p.id)).map((p) => p.name);
     issues.push({
       severity: "warn",
-      text: `Tall storage (${names.join(", ")}) sits in front of the window and blocks daylight.`,
+      text: `Tall storage (${names.join(", ")}) sits in front of a window and blocks daylight.`,
     });
   }
   const tightLines = clearances.filter((c) => c.status === "tight");
@@ -467,7 +572,7 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
   if (issues.length === 0) {
     issues.push({
       severity: "ok",
-      text: `Clear walkways, unobstructed door swing, and ${openFloorPct}% open floor space.`,
+      text: `Clear walkways, unobstructed door swings, and ${openFloorPct}% open floor space.`,
     });
   }
 
@@ -475,9 +580,12 @@ export function analyzeFloorPlan(room: RoomSpec, pieces: FloorPiece[]): FloorAna
     collisions,
     collidingIds,
     doorBlockedIds,
+    blockedDoorIds,
     windowBlockedIds,
-    doorZone,
-    windowZone,
+    cutoutBlockedIds,
+    doorZones,
+    windowZones,
+    cutoutZone,
     clearances,
     tightestGapCm,
     openFloorPct,
@@ -492,16 +600,16 @@ export function findOpenSpot(room: RoomSpec, pieces: FloorPiece[], templateId: s
   if (sample.isFloorLayer) {
     return clampPieceToRoom({ ...sample, x: (room.widthCm - sample.w) / 2, y: (room.depthCm - sample.d) / 2 }, room);
   }
-  const doorZone = doorClearanceRect(room);
-  const existing = pieces.filter((p) => !p.isFloorLayer).map(pieceFootprint);
+  const dZones = room.doors.map((d) => doorClearanceRect(room, d));
+  const cZone = cutoutRect(room);
+  const existing = pieces.filter((p) => !p.isFloorLayer);
 
   for (let y = 15; y <= room.depthCm - sample.d; y += 20) {
     for (let x = 15; x <= room.widthCm - sample.w; x += 20) {
-      const cand: Rect = { x, y, w: sample.w, d: sample.d };
-      if (rectsOverlap(cand, doorZone, 0)) continue;
-      if (!existing.some((r) => rectsOverlap(cand, r, -10))) {
-        return clampPieceToRoom({ ...sample, x, y }, room);
-      }
+      const cand = clampPieceToRoom({ ...sample, x, y }, room);
+      if (cZone && pieceOverlapsRect(cand, cZone, 0)) continue;
+      if (dZones.some((dz) => pieceOverlapsRect(cand, dz, 0))) continue;
+      if (!existing.some((other) => piecesOverlap(cand, other, -10))) return cand;
     }
   }
   return clampPieceToRoom({ ...sample, x: (room.widthCm - sample.w) / 2, y: (room.depthCm - sample.d) / 2 }, room);
@@ -513,6 +621,7 @@ export function piecesFromFurnitureNames(room: RoomSpec, names: string[]): Floor
   const out: FloorPiece[] = [];
   const mapToTemplate = (name: string): string => {
     const lower = name.toLowerCase();
+    if (lower.includes("sectional")) return "sectional";
     if (lower.includes("loveseat")) return "loveseat";
     if (lower.includes("sofa") || lower.includes("couch")) return "sofa-3";
     if (lower.includes("armchair")) return "armchair";
@@ -520,9 +629,10 @@ export function piecesFromFurnitureNames(room: RoomSpec, names: string[]): Floor
     if (lower.includes("chair")) return "dining-chair";
     if (lower.includes("coffee table")) return "coffee-table";
     if (lower.includes("side table")) return "side-table";
+    if (lower.includes("dining set")) return "dining-set";
     if (lower.includes("dining table")) return "dining-table";
     if (lower.includes("desk")) return "desk";
-    if (lower.includes("tv")) return "tv-stand";
+    if (lower.includes("tv") || lower.includes("console")) return "tv-stand";
     if (lower.includes("wardrobe")) return "wardrobe";
     if (lower.includes("bookcase") || lower.includes("shelv")) return "bookcase";
     if (lower.includes("dresser")) return "dresser";
@@ -553,23 +663,24 @@ export function piecesFromFurnitureNames(room: RoomSpec, names: string[]): Floor
   return auto[0]?.pieces ?? out;
 }
 
-/** Place one piece using a ranked list of candidate (x, y, rotation) slots without hitting locked/placed pieces or door swing. */
 function placeWithoutCollision(
   piece: FloorPiece,
   room: RoomSpec,
   placed: FloorPiece[],
   preferredSlots: { x: number; y: number; rotation: 0 | 90 | 180 | 270 }[],
 ): FloorPiece {
-  const doorZone = doorClearanceRect(room);
-  const windowZone = windowClearanceRect(room);
-  const solidRects = placed.filter((p) => !p.isFloorLayer).map(pieceFootprint);
+  const dZones = room.doors.map((d) => doorClearanceRect(room, d));
+  const wZones = room.windows.map((w) => windowClearanceRect(room, w));
+  const cZone = cutoutRect(room);
+  const solids = placed.filter((p) => !p.isFloorLayer);
 
   const isValid = (cand: FloorPiece, pad = 12, checkWindow = true) => {
     const fp = pieceFootprint(cand);
     if (fp.x < 0 || fp.y < 0 || fp.x + fp.w > room.widthCm || fp.y + fp.d > room.depthCm) return false;
-    if (rectsOverlap(fp, doorZone, 0)) return false;
-    if (checkWindow && cand.isTall && rectsOverlap(fp, windowZone, 0)) return false;
-    return !solidRects.some((r) => rectsOverlap(fp, r, -pad));
+    if (cZone && pieceOverlapsRect(cand, cZone, 0)) return false;
+    if (dZones.some((dz) => pieceOverlapsRect(cand, dz, 0))) return false;
+    if (checkWindow && cand.isTall && wZones.some((wz) => pieceOverlapsRect(cand, wz, 0))) return false;
+    return !solids.some((other) => piecesOverlap(cand, other, -pad));
   };
 
   for (const slot of preferredSlots) {
@@ -581,8 +692,7 @@ function placeWithoutCollision(
     if (isValid(cand, 4, false)) return cand;
   }
 
-  // Fallback grid scan across the room with both 0° and 90° orientations
-  for (const rot of [0, 90] as const) {
+  for (const rot of [0, 90, 180, 270] as const) {
     const fp = pieceFootprint({ ...piece, rotation: rot });
     for (let y = 0; y <= room.depthCm - fp.d; y += 20) {
       for (let x = 0; x <= room.widthCm - fp.w; x += 20) {
@@ -594,10 +704,11 @@ function placeWithoutCollision(
   return clampPieceToRoom(piece, room);
 }
 
-/** Generate 3 real, geometrically solved, non-overlapping layouts honoring all locked pieces! */
+/** Generate 3 real, geometrically solved, non-overlapping layouts honoring locked pieces, multiple doors, and L-shape cutouts! */
 export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[]): AutoLayoutOption[] {
   const W = room.widthCm;
   const D = room.depthCm;
+  const firstWin = room.windows[0];
 
   const solveStrategy = (strategy: "walkway" | "conversation" | "daylight"): FloorPiece[] => {
     const locked = currentPieces.filter((p) => p.locked).map((p) => ({ ...p }));
@@ -605,13 +716,11 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
     const rugs = movable.filter((p) => p.isFloorLayer);
     const solids = movable.filter((p) => !p.isFloorLayer);
 
-    // Order by anchor importance: bed/sofa -> tv/wardrobe/desk -> tables -> chairs -> small decor
     const weight = (c: Category) =>
       c === "bed" ? 0 : c === "sofa" ? 1 : c === "tv" ? 2 : c === "storage" ? 3 : c === "table" ? 4 : c === "chair" ? 5 : 6;
     solids.sort((a, b) => weight(a.category) - weight(b.category) || b.w * b.d - a.w * a.d);
 
     const placed: FloorPiece[] = [...locked];
-
     const findAnchor = () => placed.find((p) => p.category === "sofa" || p.category === "bed");
 
     for (const piece of solids) {
@@ -621,17 +730,14 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
 
       if (piece.category === "sofa" || piece.category === "bed") {
         if (strategy === "walkway") {
-          // Anchor against top wall, leaving lower walkway straight from left/bottom door
           slots.push({ x: (W - piece.w) / 2, y: 0, rotation: 0 });
           slots.push({ x: W - piece.d, y: (D - piece.w) / 2, rotation: 90 });
           slots.push({ x: (W - piece.w) / 2, y: D - piece.d, rotation: 180 });
         } else if (strategy === "conversation") {
-          // Rotate anchor onto right wall (or centered float) to create a grouped lounge zone
           slots.push({ x: W - piece.d, y: Math.max(15, (D - piece.w) / 2 - 15), rotation: 90 });
           slots.push({ x: (W - piece.w) / 2, y: 20, rotation: 0 });
           slots.push({ x: 0, y: 20, rotation: 270 });
         } else {
-          // Daylight: keep window wall breezy, put anchor perpendicular to window so light hits seating side-on
           slots.push({ x: 0, y: Math.max(10, (D - piece.w) / 2 - 20), rotation: 270 });
           slots.push({ x: W - piece.d, y: 15, rotation: 90 });
           slots.push({ x: (W - piece.w) / 2, y: D - piece.d, rotation: 180 });
@@ -648,32 +754,16 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
         slots.push({ x: W - piece.d, y: (D - piece.w) / 2, rotation: 90 });
         slots.push({ x: (W - piece.w) / 2, y: 0, rotation: 0 });
       } else if (piece.templateId === "coffee-table") {
-        if (strategy === "walkway") {
-          // Shift coffee table to side edge or tighter to sofa to maximize central walking aisle!
-          if (afp && afp.y < D / 2) {
-            slots.push({ x: afp.x + (afp.w - piece.w) / 2, y: afp.y + afp.d + 45, rotation: 0 });
-            slots.push({ x: W - piece.w - 15, y: 15, rotation: 0 });
-          } else if (afp) {
-            slots.push({ x: afp.x - piece.d - 45, y: afp.y + (afp.d - piece.w) / 2, rotation: 90 });
-          }
-        } else if (strategy === "conversation") {
-          if (afp && afp.x > W / 2) {
-            slots.push({ x: afp.x - piece.d - 45, y: afp.y + (afp.d - piece.w) / 2, rotation: 90 });
-          } else if (afp) {
-            slots.push({ x: afp.x + (afp.w - piece.w) / 2, y: afp.y + afp.d + 45, rotation: 0 });
-          }
-        } else {
-          if (afp && afp.x < W / 3) {
-            slots.push({ x: afp.x + afp.w + 45, y: afp.y + (afp.d - piece.w) / 2, rotation: 90 });
-          } else if (afp) {
-            slots.push({ x: afp.x + (afp.w - piece.w) / 2, y: Math.max(20, afp.y - piece.d - 45), rotation: 0 });
-          }
+        if (afp && afp.y < D / 2) {
+          slots.push({ x: afp.x + (afp.w - piece.w) / 2, y: afp.y + (anchor?.isLShape ? 96 : afp.d) + 45, rotation: 0 });
+          slots.push({ x: afp.x + 15, y: afp.y + 100, rotation: 0 });
+        } else if (afp) {
+          slots.push({ x: afp.x - piece.d - 45, y: afp.y + (afp.d - piece.w) / 2, rotation: 90 });
         }
         slots.push({ x: (W - piece.w) / 2, y: (D - piece.d) / 2, rotation: 0 });
       } else if (piece.templateId === "desk") {
-        if (strategy === "daylight") {
-          // Right by window for natural light!
-          slots.push({ x: room.window.offsetCm + (room.window.widthCm - piece.w) / 2, y: 0, rotation: 0 });
+        if (strategy === "daylight" && firstWin && firstWin.wall === "top") {
+          slots.push({ x: firstWin.offsetCm + (firstWin.widthCm - piece.w) / 2, y: 0, rotation: 0 });
         }
         slots.push({ x: W - piece.w - 15, y: 0, rotation: 0 });
         slots.push({ x: 0, y: 15, rotation: 90 });
@@ -682,8 +772,6 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
         if (afp) {
           slots.push({ x: afp.x - piece.w - 10, y: afp.y + 5, rotation: 0 });
           slots.push({ x: afp.x + afp.w + 10, y: afp.y + 5, rotation: 0 });
-          slots.push({ x: afp.x + 5, y: afp.y - piece.d - 10, rotation: 0 });
-          slots.push({ x: afp.x + 5, y: afp.y + afp.d + 10, rotation: 0 });
         }
         slots.push({ x: 10, y: 10, rotation: 0 }, { x: W - piece.w - 10, y: 10, rotation: 0 });
       } else if (piece.category === "chair") {
@@ -692,31 +780,20 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
           const dfp = pieceFootprint(desk);
           slots.push({ x: dfp.x + (dfp.w - piece.w) / 2, y: dfp.y + dfp.d + 15, rotation: 0 });
           slots.push({ x: dfp.x + (dfp.w - piece.w) / 2, y: dfp.y - piece.d - 15, rotation: 180 });
-          slots.push({ x: dfp.x + dfp.w + 15, y: dfp.y + (dfp.d - piece.d) / 2, rotation: 270 });
         }
-        if (afp) {
-          slots.push({ x: W - piece.w - 20, y: D - piece.d - 25, rotation: 270 });
-          slots.push({ x: 20, y: 20, rotation: 0 });
-          slots.push({ x: W - piece.w - 15, y: 20, rotation: 270 });
-        }
+        slots.push({ x: W - piece.w - 20, y: D - piece.d - 25, rotation: 270 });
+        slots.push({ x: 20, y: 20, rotation: 0 });
       } else if (piece.category === "storage") {
-        // Interior walls away from window
         slots.push({ x: 0, y: 20, rotation: 90 });
         slots.push({ x: W - piece.d, y: D - piece.w - 20, rotation: 90 });
         slots.push({ x: 20, y: D - piece.d, rotation: 0 });
-        slots.push({ x: W - piece.w - 20, y: D - piece.d, rotation: 0 });
       } else {
-        // Lamps, plants — tidy room corners
-        slots.push({ x: W - piece.w - 12, y: 12, rotation: 0 });
-        slots.push({ x: 12, y: 12, rotation: 0 });
-        slots.push({ x: W - piece.w - 12, y: D - piece.d - 12, rotation: 0 });
-        slots.push({ x: 12, y: D - piece.d - 12, rotation: 0 });
+        slots.push({ x: W - piece.w - 12, y: 12, rotation: 0 }, { x: 12, y: 12, rotation: 0 });
       }
 
       placed.push(placeWithoutCollision(piece, room, placed, slots));
     }
 
-    // Center rugs cleanly beneath the main anchor or room center
     const anchor = findAnchor();
     const afp = anchor ? pieceFootprint(anchor) : null;
     const placedRugs = rugs.map((rug) => {
@@ -728,7 +805,6 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
       return clampPieceToRoom({ ...rug, x: (W - rug.w) / 2, y: (D - rug.d) / 2, rotation: 0 }, room);
     });
 
-    // Rugs always render underneath solid furniture
     return [...placedRugs, ...placed];
   };
 
@@ -750,4 +826,84 @@ export function generateAutoLayouts(room: RoomSpec, currentPieces: FloorPiece[])
       tightestGapCm: analysis.tightestGapCm,
     };
   });
+}
+
+// ============================================================================
+// Persistence: localStorage Auto-Save + Shareable URL Encoding (zero backend!)
+// ============================================================================
+export interface SavedFloorPlan {
+  v: 2;
+  unit: MeasureUnit;
+  room: RoomSpec;
+  pieces: FloorPiece[];
+}
+
+const STORAGE_KEY = "roomlayout_studio_plan_v2";
+
+function isValidRoom(r: unknown): r is RoomSpec {
+  if (!r || typeof r !== "object") return false;
+  const o = r as Record<string, unknown>;
+  return (
+    typeof o.widthCm === "number" &&
+    typeof o.depthCm === "number" &&
+    Array.isArray(o.doors) &&
+    Array.isArray(o.windows)
+  );
+}
+
+export function encodePlanToHash(state: SavedFloorPlan): string {
+  try {
+    const json = JSON.stringify(state);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+export function decodePlanFromHash(encoded: string): SavedFloorPlan | null {
+  try {
+    const pad = encoded.length % 4 ? "=".repeat(4 - (encoded.length % 4)) : "";
+    const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/") + pad;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<SavedFloorPlan>;
+    if (parsed.v !== 2 || !isValidRoom(parsed.room) || !Array.isArray(parsed.pieces)) return null;
+    return {
+      v: 2,
+      unit: parsed.unit === "in" ? "in" : "cm",
+      room: parsed.room,
+      pieces: parsed.pieces,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function savePlanToLocal(state: SavedFloorPlan): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* ignore private browsing quota errors */
+  }
+}
+
+export function loadPlanFromLocal(): SavedFloorPlan | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedFloorPlan>;
+    if (parsed.v !== 2 || !isValidRoom(parsed.room) || !Array.isArray(parsed.pieces)) return null;
+    return {
+      v: 2,
+      unit: parsed.unit === "in" ? "in" : "cm",
+      room: parsed.room,
+      pieces: parsed.pieces,
+    };
+  } catch {
+    return null;
+  }
 }

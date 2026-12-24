@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 export interface ShowcaseCase {
   id: string;
   label: string;
-  presetRoomId: "living" | "studio";
+  presetRoomId: "living" | "bedroom" | "study" | "studio";
   beforeSrc: string;
   afterSrc: string;
   beforeAlt: string;
@@ -30,6 +30,34 @@ export const SHOWCASE_CASES: ShowcaseCase[] = [
     budget: "Under $500 · No drilling",
     summary: "Swapped the bulky center ottoman for a lighter round oak table and unified TV console — opening the route to the door without moving heavy pieces.",
     furniture: ["Three-seat sofa", "Coffee table", "TV stand", "Potted plant", "Floor lamp", "Rug"],
+  },
+  {
+    id: "bedroom",
+    label: "Cozy Bedroom",
+    presetRoomId: "bedroom",
+    beforeSrc: "/images/showcase-bedroom-before.jpg",
+    afterSrc: "/images/showcase-bedroom-after.jpg",
+    beforeAlt: "Cluttered rental bedroom with unmade bed, cardboard box, hamper, and flat lighting",
+    afterAlt: "Serene bedroom makeover keeping the exact grey bed, nightstand, dresser, and window with warm linen and lighting",
+    kept: "Kept bed, nightstand & dresser",
+    gain: "Cleared back corner + full aisle",
+    budget: "Under $350 · Renter-safe",
+    summary: "Cleared floor boxes and tangled chargers, anchored the existing bed with a woven rug and sheer curtains, and replaced harsh glare with warm bedside light.",
+    furniture: ["Queen bed", "Nightstand", "Dresser", "Potted plant", "Rug"],
+  },
+  {
+    id: "office",
+    label: "Home Office",
+    presetRoomId: "study",
+    beforeSrc: "/images/showcase-office-before.jpg",
+    afterSrc: "/images/showcase-office-after.jpg",
+    beforeAlt: "Cramped rental home office with tangled desk cables, overflowing bookcase, and storage bins",
+    afterAlt: "Bright calm home office keeping the same walnut desk, chair, and bookcase with organized storage and daylight",
+    kept: "Kept walnut desk, chair & bookcase",
+    gain: "Hidden cables + bright window nook",
+    budget: "Under $280 · No renovations",
+    summary: "Tucked cables into an under-desk tray, swapped floor bins for matching woven bookcase baskets, and opened the window wall with a warm oak bench.",
+    furniture: ["Desk", "Office chair", "Bookcase", "Potted plant", "Rug"],
   },
   {
     id: "small",

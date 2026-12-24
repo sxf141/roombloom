@@ -1,16 +1,20 @@
 "use client";
 // Dual-Engine Room Layout Studio:
-// Mode 1: Interactive To-Scale 2D Floor Planner (drag, rotate, lock, live clearance lines, auto-arrange, blueprint export)
-// Mode 2: AI Photo Redesign Studio (Before/After slider, Keep & Rearrange / Full Restyle, photo-to-2D bridge)
+// Mode 1: Interactive To-Scale 2D Floor Planner (L-shape, multi-door/window drag, undo/redo, trace underlay, auto-save, URL share)
+// Mode 2: AI Photo Redesign Studio (Keep & Rearrange, Full Restyle, Declutter, Brush Mask Edit, version history, shortlist)
 import { useEffect, useRef, useState } from "react";
 import { detectFurniture } from "../../lib/detect";
 import {
   ROOM_PRESETS,
+  decodePlanFromHash,
+  findOpenSpot,
+  loadPlanFromLocal,
   piecesFromFurnitureNames,
+  savePlanToLocal,
   type FloorPiece,
   type RoomSpec,
 } from "../../lib/floor-plan-engine";
-import { detectionsFromCoco, type MeasureUnit } from "../../lib/room-engine";
+import { categoryOf, detectionsFromCoco, type MeasureUnit } from "../../lib/room-engine";
 import type { UiStrings } from "../../lib/ui-strings";
 import AiPhotoStudio from "./AiPhotoStudio";
 import FloorPlanner from "./FloorPlanner";
@@ -43,15 +47,49 @@ export default function RoomTool({
   };
 
   const [unit, setUnit] = useState<MeasureUnit>("cm");
-  const [room, setRoom] = useState<RoomSpec>(() => ({ ...ROOM_PRESETS[0].room }));
+  const [room, setRoom] = useState<RoomSpec>(() => structuredClone(ROOM_PRESETS[0].room));
   const [pieces, setPieces] = useState<FloorPiece[]>(() => ROOM_PRESETS[0].pieces());
+  const [hydrated, setHydrated] = useState(false);
+  const [savedLocally, setSavedLocally] = useState(false);
   const [importNotice, setImportNotice] = useState("");
   const scanFileRef = useRef<HTMLInputElement>(null);
+
+  // Restore shared URL (#plan=...) first, otherwise restore auto-saved localStorage draft!
+  useEffect(() => {
+    const hash = window.location.hash || "";
+    const match = hash.match(/#plan=([A-Za-z0-9_-]+)/);
+    if (match) {
+      const decoded = decodePlanFromHash(match[1]);
+      if (decoded) {
+        setUnit(decoded.unit);
+        setRoom(decoded.room);
+        setPieces(decoded.pieces);
+        setImportNotice("Loaded shared room layout from link.");
+        setHydrated(true);
+        return;
+      }
+    }
+    const saved = loadPlanFromLocal();
+    if (saved) {
+      setUnit(saved.unit);
+      setRoom(saved.room);
+      setPieces(saved.pieces);
+      setSavedLocally(true);
+    }
+    setHydrated(true);
+  }, []);
+
+  // Auto-save room changes cleanly to localStorage once hydrated
+  useEffect(() => {
+    if (!hydrated) return;
+    savePlanToLocal({ v: 2, unit, room, pieces });
+    setSavedLocally(true);
+  }, [hydrated, unit, room, pieces]);
 
   useEffect(() => {
     if (!externalImport) return;
     const preset = ROOM_PRESETS.find((r) => r.id === externalImport.presetId) ?? ROOM_PRESETS[0];
-    const nextRoom = { ...preset.room };
+    const nextRoom = structuredClone(preset.room);
     setRoom(nextRoom);
     setPieces(piecesFromFurnitureNames(nextRoom, externalImport.names));
     setImportNotice(externalImport.note);
@@ -63,6 +101,35 @@ export default function RoomTool({
     const generated = piecesFromFurnitureNames(room, names);
     setPieces(generated);
     setImportNotice(note);
+    setMode("planner");
+  };
+
+  const handleAddSingleShortlistItem = (itemName: string) => {
+    const lower = itemName.toLowerCase();
+    const cat = categoryOf(itemName);
+    const tplId = lower.includes("coffee")
+      ? "coffee-table"
+      : lower.includes("console") || lower.includes("tv")
+        ? "tv-stand"
+        : lower.includes("lamp")
+          ? "floor-lamp"
+          : lower.includes("plant") || lower.includes("tree")
+            ? "plant"
+            : lower.includes("rug")
+              ? "rug"
+              : lower.includes("sectional")
+                ? "sectional"
+                : lower.includes("chair")
+                  ? "armchair"
+                  : lower.includes("desk")
+                    ? "desk"
+                    : cat === "storage"
+                      ? "bookcase"
+                      : "side-table";
+    const placed = findOpenSpot(room, pieces, tplId);
+    const namedPiece: FloorPiece = { ...placed, name: itemName };
+    setPieces((prev) => (namedPiece.isFloorLayer ? [namedPiece, ...prev] : [...prev, namedPiece]));
+    setImportNotice(`Added "${itemName}" to your 2D floor plan — drag it to verify exact clearances.`);
     setMode("planner");
   };
 
@@ -119,7 +186,7 @@ export default function RoomTool({
           </span>
           <span className="st-mode-copy">
             <strong>2D Floor Planner</strong>
-            <small>Drag to-scale furniture · Live walkway &amp; door clearance · Free</small>
+            <small>L-shape rooms · Drag doors &amp; furniture · Auto-save &amp; Share · Free</small>
           </span>
         </button>
 
@@ -139,7 +206,7 @@ export default function RoomTool({
           </span>
           <span className="st-mode-copy">
             <strong>AI Photo Redesign</strong>
-            <small>Before / After visual makeover · Keep your sofa &amp; walls</small>
+            <small>Before/After · Declutter · Brush Mask Edit · Multi-turn refine</small>
           </span>
         </button>
       </div>
@@ -154,12 +221,16 @@ export default function RoomTool({
             onPiecesChange={setPieces}
             unit={unit}
             onUnitChange={setUnit}
+            savedLocally={savedLocally}
             onSwitchToAi={() => setMode("ai")}
             onImportFromPhoto={() => scanFileRef.current?.click()}
             importNotice={importNotice}
           />
         ) : (
-          <AiPhotoStudio onSendToFloorPlanner={handleImportFromAi} />
+          <AiPhotoStudio
+            onSendToFloorPlanner={handleImportFromAi}
+            onAddSinglePieceToPlanner={handleAddSingleShortlistItem}
+          />
         )}
       </div>
     </div>

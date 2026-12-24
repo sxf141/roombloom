@@ -1,8 +1,8 @@
 {
-  "title": "Room Layout Planner: Arrange Your Existing Furniture From a Photo",
-  "description": "Choose a room photo, confirm your furniture and plan what to keep, move and measure before buying. Free on-device furniture detection, with no account required.",
-  "h1": "Plan your room around what you own.",
-  "heroText": "Start with a photo and one goal. Confirm your furniture to see what to move and where to measure before you buy.",
+  "title": "Room Layout: AI Photo Redesign & To-Scale 2D Floor Planner",
+  "description": "Preview realistic Before/After room makeovers keeping your sofa and walls intact, then drag furniture to scale in 2D to verify walkways and door swings. Free to start, no account needed.",
+  "h1": "See your room transformed before moving a single piece.",
+  "heroText": "Keep your sofa and walls intact. Preview realistic renter-friendly makeovers and verify real walkway clearances to scale — free, no account needed.",
   "ctas": [
     {
       "label": "Plan my room",
@@ -88,12 +88,12 @@
           "body": "Add pieces the camera missed and account for doors and windows outside the picture."
         },
         {
-          "title": "No brand recommendations",
-          "body": "Shopping suggestions describe a category and size range, such as a side table 40 to 60 cm wide. You choose the piece."
+          "title": "Save locally or share by link",
+          "body": "Your 2D room layout auto-saves in your browser. Click Share link anytime to send the exact floor plan to a partner, roommate or landlord with no sign-up required."
         },
         {
-          "title": "Advice, not a restyled image",
-          "body": "The planner gives you practical decisions rather than a rendering of your room. Test each idea in the actual space."
+          "title": "Visual redesign paired with real 2D scale",
+          "body": "AI previews show how your actual room looks with updated lighting, flow or soft furnishings — and the 2D Floor Planner verifies exact cm/in clearances before you lift or buy anything."
         },
         {
           "title": "Cloud review is separate",
