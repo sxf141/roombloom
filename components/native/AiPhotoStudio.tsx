@@ -4,7 +4,7 @@ import { detectFurniture } from "../../lib/detect";
 import exampleRoom from "../../lib/example-room.json";
 import { detectionsFromCoco, parseFurniture } from "../../lib/room-engine";
 
-export type RedesignMode = "rearrange" | "restyle" | "declutter" | "mask";
+export type RedesignMode = "rearrange" | "restyle" | "stage" | "declutter" | "mask" | "product";
 
 export interface ShortlistItem {
   item: string;
@@ -62,6 +62,20 @@ const FOLLOW_UP_CHIPS = [
   "Remove extra floor clutter",
   "Add a tall plant in the bare corner",
 ];
+
+function buildShopLinks(item: string, size: string) {
+  const cleanQuery = `${item} ${size.replace(/·/g, " ").replace(/cm|dia|H \d+/gi, "").trim()}`.replace(/\s+/g, " ").trim();
+  const q = encodeURIComponent(cleanQuery);
+  const amazonTag = process.env.NEXT_PUBLIC_AMAZON_TAG || "";
+  const amz = `https://www.amazon.com/s?k=${q}${amazonTag ? `&tag=${encodeURIComponent(amazonTag)}` : ""}`;
+  const ikea = `https://www.ikea.com/us/en/search/?q=${encodeURIComponent(item)}`;
+  const wayfair = `https://www.wayfair.com/keyword.php?keyword=${q}`;
+  return [
+    { label: "Amazon", href: amz },
+    { label: "IKEA", href: ikea },
+    { label: "Wayfair", href: wayfair },
+  ];
+}
 
 function isHeicLike(file: File): boolean {
   return /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
@@ -174,10 +188,12 @@ function BeforeAfterSlider({
 
 export default function AiPhotoStudio({ onSendToFloorPlanner, onAddSinglePieceToPlanner }: AiPhotoStudioProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const productFileRef = useRef<HTMLInputElement>(null);
   const maskCanvasRef = useRef<HTMLCanvasElement>(null);
   const photoImgRef = useRef<HTMLImageElement>(null);
 
   const [photo, setPhoto] = useState<{ file: File; url: string; sample: boolean } | null>(null);
+  const [productPhoto, setProductPhoto] = useState<{ file: File; url: string } | null>(null);
   const [drag, setDrag] = useState(false);
 
   // Studio controls
@@ -211,6 +227,19 @@ export default function AiPhotoStudio({ onSendToFloorPlanner, onAddSinglePieceTo
   const critique = activeVersion?.critique ?? null;
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  useEffect(() => () => { if (productPhoto) URL.revokeObjectURL(productPhoto.url); }, [productPhoto]);
+
+  const handleProductFile = async (raw: File | undefined | null) => {
+    if (!raw) return;
+    try {
+      const file = await normalizePhotoFile(raw);
+      const url = URL.createObjectURL(file);
+      setProductPhoto({ file, url });
+    } catch {
+      setStatus("error");
+      setStatusMsg("Please choose a valid JPG, PNG, or WebP product photo.");
+    }
+  };
 
   const redrawMask = () => {
     const cv = maskCanvasRef.current;
@@ -372,23 +401,33 @@ export default function AiPhotoStudio({ onSendToFloorPlanner, onAddSinglePieceTo
     apiKey: string,
     extraPrompt: string,
     maskPngDataUrl: string | null,
+    refProductFile: File | null,
   ) => {
     const { b64, mime } = await fileToBase64(baseFile);
+    const prodEncoded = refProductFile ? await fileToBase64(refProductFile) : null;
     const styleLabel = STYLES.find((s) => s.id === styleId)?.label ?? "Warm Minimal";
     const modeRule =
-      mode === "declutter"
-        ? "Remove clutter, boxes, loose cables, messy papers, and unwanted small items from the room so it looks spotless and spacious while keeping major furniture and exact room architecture intact."
-        : mode === "mask" && maskPngDataUrl
-          ? "Edit ONLY the white highlighted region indicated by the accompanying mask image. Keep everything outside the masked region strictly identical to the original photo."
-          : mode === "rearrange"
-            ? "Rearrange existing furniture to open walking space and improve room flow while keeping walls, floor, windows, and doors strictly identical."
-            : `Restyle this exact room into a cohesive ${styleLabel} aesthetic while keeping exact walls, windows, ceiling, and camera angle unchanged.`;
+      mode === "stage"
+        ? `Virtually stage this empty or lightly furnished room in a realistic ${styleLabel} aesthetic. Keep every wall, window, floor plank, door frame, ceiling fixture, and camera angle strictly identical while adding proportionate furniture with clear walkways.`
+        : mode === "product" && prodEncoded
+          ? "Naturally place the furniture or decor item shown in the second reference product photo into this exact room photo, replacing any conflicting old piece in that spot. Match the room's exact lighting, perspective, scale, and shadows while keeping walls, flooring, and other furniture unchanged."
+          : mode === "declutter"
+            ? "Remove clutter, boxes, loose cables, messy papers, and unwanted small items from the room so it looks spotless and spacious while keeping major furniture and exact room architecture intact."
+            : mode === "mask" && maskPngDataUrl
+              ? "Edit ONLY the white highlighted region indicated by the accompanying mask image. Keep everything outside the masked region strictly identical to the original photo."
+              : mode === "rearrange"
+                ? "Rearrange existing furniture to open walking space and improve room flow while keeping walls, floor, windows, and doors strictly identical."
+                : `Restyle this exact room into a cohesive ${styleLabel} aesthetic while keeping exact walls, windows, ceiling, and camera angle unchanged.`;
 
     const rules = [
       modeRule,
-      keepSofa && mode !== "mask" ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      keepSofa && mode !== "mask" && mode !== "stage" && mode !== "product"
+        ? "Keep the main existing sofa / largest seating piece recognizable."
+        : "",
       rentalOnly ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
-      budget === "0" ? "Zero-cost improvement using existing items." : `Target budget tier: ${BUDGETS.find((b) => b.id === budget)?.label}.`,
+      budget === "0" && mode !== "stage" && mode !== "product"
+        ? "Zero-cost improvement using existing items."
+        : `Target budget tier: ${BUDGETS.find((b) => b.id === budget)?.label}.`,
       extraPrompt.trim() ? `Specific user request: ${extraPrompt.trim()}` : "",
     ]
       .filter(Boolean)
@@ -403,10 +442,17 @@ Return ONLY valid JSON with keys:
 - "buy": 1-2 sentences on optional additions
 - "shortlist": array of 2-4 objects { "item": string, "size": string, "estBudget": string, "reason": string }`;
 
+    const visionParts: Record<string, unknown>[] = [
+      { text: critiquePrompt },
+      { inline_data: { mime_type: mime, data: b64 } },
+    ];
+    if (prodEncoded) visionParts.push({ inline_data: { mime_type: prodEncoded.mime, data: prodEncoded.b64 } });
+
     const imgParts: Record<string, unknown>[] = [
       { text: `Edit this real room photograph realistically. ${rules} Maintain realistic lighting, shadows, perspective, and exact camera angle.` },
       { inline_data: { mime_type: mime, data: b64 } },
     ];
+    if (prodEncoded) imgParts.push({ inline_data: { mime_type: prodEncoded.mime, data: prodEncoded.b64 } });
     if (maskPngDataUrl) {
       const maskB64 = maskPngDataUrl.split(",")[1];
       if (maskB64) imgParts.push({ inline_data: { mime_type: "image/png", data: maskB64 } });
@@ -417,7 +463,7 @@ Return ONLY valid JSON with keys:
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: critiquePrompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          contents: [{ parts: visionParts }],
           generationConfig: { responseMimeType: "application/json" },
         }),
       }),
@@ -474,8 +520,14 @@ Return ONLY valid JSON with keys:
       return;
     }
 
+    if (mode === "product" && !productPhoto) {
+      productFileRef.current?.click();
+      return;
+    }
+
     const effectivePrompt = refinePrompt ?? prompt;
     const maskPng = mode === "mask" ? exportMaskBinaryPng() : null;
+    const refProd = mode === "product" ? productPhoto?.file ?? null : null;
     const baseFile =
       refineFromCurrent && afterUrl && afterUrl.startsWith("data:image/")
         ? await dataUrlToFile(afterUrl, "refined-base.png")
@@ -483,24 +535,32 @@ Return ONLY valid JSON with keys:
 
     setStatus("working");
     setStatusMsg(
-      mode === "declutter"
-        ? "Clearing clutter and opening up your room…"
-        : mode === "mask"
-          ? "Applying targeted brush edit to the highlighted area…"
-          : refineFromCurrent
-            ? "Refining your latest redesign with your follow-up request…"
-            : "Analyzing your room and generating Before/After redesign…",
+      mode === "stage"
+        ? "Virtually staging your empty room with to-scale furniture…"
+        : mode === "product"
+          ? "Placing your chosen product naturally into the room…"
+          : mode === "declutter"
+            ? "Clearing clutter and opening up your room…"
+            : mode === "mask"
+              ? "Applying targeted brush edit to the highlighted area…"
+              : refineFromCurrent
+                ? "Refining your latest redesign with your follow-up request…"
+                : "Analyzing your room and generating Before/After redesign…",
     );
 
     const recordResult = (imageUrl: string | null, newCritique: AiCritique | null) => {
       if (newCritique?.furniture?.length) setDetectedNames(newCritique.furniture);
       const nextNum = history.length + 1;
       const modeTag =
-        mode === "declutter"
-          ? "Decluttered"
-          : mode === "mask"
-            ? "Masked Edit"
-            : STYLES.find((s) => s.id === styleId)?.label ?? "Redesign";
+        mode === "stage"
+          ? "Staged"
+          : mode === "product"
+            ? "Product Swap"
+            : mode === "declutter"
+              ? "Decluttered"
+              : mode === "mask"
+                ? "Masked Edit"
+                : STYLES.find((s) => s.id === styleId)?.label ?? "Redesign";
       if (imageUrl || newCritique) {
         const entry: HistoryVersion = {
           id: `v_${Date.now()}`,
@@ -517,7 +577,7 @@ Return ONLY valid JSON with keys:
 
     if (byokKey.trim()) {
       try {
-        const out = await runWithDirectGeminiKey(baseFile, byokKey.trim(), effectivePrompt, maskPng);
+        const out = await runWithDirectGeminiKey(baseFile, byokKey.trim(), effectivePrompt, maskPng, refProd);
         recordResult(out.imageUrl, out.critique);
         setStatus("done");
         setStatusMsg(
@@ -545,6 +605,7 @@ Return ONLY valid JSON with keys:
       fd.append("rental", String(rentalOnly));
       fd.append("prompt", effectivePrompt);
       if (maskPng) fd.append("mask", await dataUrlToFile(maskPng, "mask.png"));
+      if (refProd) fd.append("product_photo", refProd);
 
       const res = await fetch("/api/redesign", { method: "POST", body: fd, signal: AbortSignal.timeout(90000) });
       const data = await res.json().catch(() => ({}));
@@ -616,10 +677,23 @@ Return ONLY valid JSON with keys:
         }}
       />
 
+      <input
+        ref={productFileRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+        className="rb-file"
+        aria-label="Upload furniture product photo to place in your room"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          void handleProductFile(f);
+        }}
+      />
+
       {/* Left Control Rail */}
       <aside className="ai-controls" aria-label="AI redesign controls">
         <div className="ai-ctrl-section">
-          <span className="fp-tb-label">Mode</span>
+          <span className="fp-tb-label">Mode (6 AI workflows)</span>
           <div className="ai-mode-grid">
             <button type="button" className="ai-mode-btn" aria-pressed={mode === "rearrange"} onClick={() => setMode("rearrange")}>
               <strong>Keep &amp; Rearrange</strong>
@@ -628,6 +702,10 @@ Return ONLY valid JSON with keys:
             <button type="button" className="ai-mode-btn" aria-pressed={mode === "restyle"} onClick={() => setMode("restyle")}>
               <strong>Full Restyle</strong>
               <small>New aesthetic + budget cap</small>
+            </button>
+            <button type="button" className="ai-mode-btn" aria-pressed={mode === "stage"} onClick={() => setMode("stage")}>
+              <strong>Empty Staging</strong>
+              <small>Furnish a bare rental or listing</small>
             </button>
             <button type="button" className="ai-mode-btn" aria-pressed={mode === "declutter"} onClick={() => setMode("declutter")}>
               <strong>Declutter Room</strong>
@@ -645,8 +723,37 @@ Return ONLY valid JSON with keys:
               <strong>Brush Mask Edit</strong>
               <small>Paint 1 object or wall to swap</small>
             </button>
+            <button type="button" className="ai-mode-btn" aria-pressed={mode === "product"} onClick={() => setMode("product")}>
+              <strong>Try a Product</strong>
+              <small>Drop a real item photo in room</small>
+            </button>
           </div>
         </div>
+
+        {/* Reference Product Uploader when in Try-a-Product mode */}
+        {mode === "product" && (
+          <div className="ai-product-box">
+            <span className="fp-tb-label">Reference Furniture / Decor Photo</span>
+            {productPhoto ? (
+              <div className="ai-product-preview">
+                <img src={productPhoto.url} alt="Selected furniture product to try in room" />
+                <div className="ai-product-acts">
+                  <button type="button" className="fp-ghost-btn" onClick={() => productFileRef.current?.click()}>
+                    Replace item
+                  </button>
+                  <button type="button" className="fp-ghost-btn is-danger" onClick={() => setProductPhoto(null)}>
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className="ai-product-pick" onClick={() => productFileRef.current?.click()}>
+                <strong>+ Upload furniture or rug screenshot</strong>
+                <span>Screenshot a sofa, table, lamp, or rug from IKEA/Amazon/Wayfair to preview it in your room.</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Brush Masking Controls when in Mask mode */}
         {mode === "mask" && (
@@ -718,7 +825,13 @@ Return ONLY valid JSON with keys:
 
         <div className="ai-ctrl-section">
           <label className="fp-tb-label" htmlFor="ai-prompt">
-            {mode === "mask" ? "What should replace the painted area?" : "Custom instruction (optional)"}
+            {mode === "mask"
+              ? "What should replace the painted area?"
+              : mode === "product"
+                ? "Where should this product go?"
+                : mode === "stage"
+                  ? "Room type & staging goal (optional)"
+                  : "Custom instruction (optional)"}
           </label>
           <textarea
             id="ai-prompt"
@@ -728,7 +841,11 @@ Return ONLY valid JSON with keys:
             placeholder={
               mode === "mask"
                 ? "e.g. Replace the bulky dark ottoman with a slim round light-oak coffee table"
-                : "e.g. Move the coffee table aside to clear the walkway and add warm floor lighting"
+                : mode === "product"
+                  ? "e.g. Place this walnut coffee table in front of the sofa and remove the old ottoman"
+                  : mode === "stage"
+                    ? "e.g. Stage as a cozy living room with a 3-seat linen sofa, round oak table, and soft curtains"
+                    : "e.g. Move the coffee table aside to clear the walkway and add warm floor lighting"
             }
             onChange={(e) => setPrompt(e.target.value)}
           />
@@ -744,11 +861,17 @@ Return ONLY valid JSON with keys:
             ? "Generating AI Result…"
             : !photo
               ? "Upload Photo to Start"
-              : mode === "declutter"
-                ? "Declutter My Room →"
-                : mode === "mask"
-                  ? "Apply Masked Edit →"
-                  : "Generate AI Redesign →"}
+              : mode === "stage"
+                ? "Stage Empty Room →"
+                : mode === "product"
+                  ? productPhoto
+                    ? "Preview Product in Room →"
+                    : "Upload Product Photo →"
+                  : mode === "declutter"
+                    ? "Declutter My Room →"
+                    : mode === "mask"
+                      ? "Apply Masked Edit →"
+                      : "Generate AI Redesign →"}
         </button>
 
         <details className="ai-byok">
@@ -971,29 +1094,47 @@ Return ONLY valid JSON with keys:
             {critique?.shortlist && critique.shortlist.length > 0 && (
               <div className="ai-shortlist">
                 <div className="ai-shortlist-head">
-                  <strong>Actionable Upgrade Shortlist</strong>
-                  <span>Target sizes &amp; renter-friendly estimates</span>
+                  <strong>Shoppable Upgrade Shortlist</strong>
+                  <span>Target dimensions, budget estimates &amp; direct retail matches</span>
                 </div>
                 <div className="ai-shortlist-grid">
-                  {critique.shortlist.map((s) => (
-                    <div key={s.item} className="ai-short-card">
-                      <div className="ai-short-top">
-                        <strong>{s.item}</strong>
-                        <span className="ai-short-price">{s.estBudget}</span>
+                  {critique.shortlist.map((s) => {
+                    const shops = buildShopLinks(s.item, s.size);
+                    return (
+                      <div key={s.item} className="ai-short-card">
+                        <div className="ai-short-top">
+                          <strong>{s.item}</strong>
+                          <span className="ai-short-price">{s.estBudget}</span>
+                        </div>
+                        <span className="ai-short-size">{s.size}</span>
+                        <p>{s.reason}</p>
+                        <div className="ai-short-actions">
+                          {onAddSinglePieceToPlanner && (
+                            <button
+                              type="button"
+                              className="fp-import-btn"
+                              onClick={() => onAddSinglePieceToPlanner(s.item)}
+                            >
+                              + Test size in 2D
+                            </button>
+                          )}
+                          <div className="ai-shop-links" aria-label={`Shop ${s.item}`}>
+                            {shops.map((shop) => (
+                              <a
+                                key={shop.label}
+                                href={shop.href}
+                                target="_blank"
+                                rel="noopener noreferrer sponsored"
+                                className="ai-shop-link"
+                              >
+                                {shop.label} ↗
+                              </a>
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                      <span className="ai-short-size">{s.size}</span>
-                      <p>{s.reason}</p>
-                      {onAddSinglePieceToPlanner && (
-                        <button
-                          type="button"
-                          className="fp-import-btn"
-                          onClick={() => onAddSinglePieceToPlanner(s.item)}
-                        >
-                          + Test size in 2D Planner
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

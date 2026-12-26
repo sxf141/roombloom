@@ -7,12 +7,14 @@ import { detectFurniture } from "../../lib/detect";
 import {
   ROOM_PRESETS,
   decodePlanFromHash,
+  deleteSavedRoomPlan,
   findOpenSpot,
-  loadPlanFromLocal,
+  listSavedRoomPlans,
   piecesFromFurnitureNames,
-  savePlanToLocal,
+  upsertSavedRoomPlan,
   type FloorPiece,
   type RoomSpec,
+  type SavedRoomEntry,
 } from "../../lib/floor-plan-engine";
 import { categoryOf, detectionsFromCoco, type MeasureUnit } from "../../lib/room-engine";
 import type { UiStrings } from "../../lib/ui-strings";
@@ -49,42 +51,134 @@ export default function RoomTool({
   const [unit, setUnit] = useState<MeasureUnit>("cm");
   const [room, setRoom] = useState<RoomSpec>(() => structuredClone(ROOM_PRESETS[0].room));
   const [pieces, setPieces] = useState<FloorPiece[]>(() => ROOM_PRESETS[0].pieces());
+  const [activePlanId, setActivePlanId] = useState<string>("room_default");
+  const [activePlanName, setActivePlanName] = useState<string>("Living Room Plan");
+  const [savedPlans, setSavedPlans] = useState<SavedRoomEntry[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [savedLocally, setSavedLocally] = useState(false);
   const [importNotice, setImportNotice] = useState("");
   const scanFileRef = useRef<HTMLInputElement>(null);
 
-  // Restore shared URL (#plan=...) first, otherwise restore auto-saved localStorage draft!
+  // Restore shared URL (#plan=...), URL preset (?preset=...), or saved multi-room plans from localStorage!
   useEffect(() => {
+    const existing = listSavedRoomPlans();
+    const params = new URLSearchParams(window.location.search || "");
+    const qMode = params.get("mode");
+    if (qMode === "ai") setMode("ai");
+    else if (qMode === "planner") setMode("planner");
+
     const hash = window.location.hash || "";
     const match = hash.match(/#plan=([A-Za-z0-9_-]+)/);
     if (match) {
       const decoded = decodePlanFromHash(match[1]);
       if (decoded) {
+        const sharedId = `room_shared_${Date.now().toString(36)}`;
         setUnit(decoded.unit);
         setRoom(decoded.room);
         setPieces(decoded.pieces);
+        setActivePlanId(sharedId);
+        setActivePlanName("Shared Room Layout");
+        setSavedPlans(existing);
         setImportNotice("Loaded shared room layout from link.");
         setHydrated(true);
         return;
       }
     }
-    const saved = loadPlanFromLocal();
-    if (saved) {
-      setUnit(saved.unit);
-      setRoom(saved.room);
-      setPieces(saved.pieces);
+
+    const qPreset = params.get("preset");
+    if (qPreset) {
+      const preset = ROOM_PRESETS.find((r) => r.id === qPreset);
+      if (preset) {
+        const nextRoom = structuredClone(preset.room);
+        const nextPieces = preset.pieces();
+        const newId = `room_${preset.id}_${Date.now().toString(36)}`;
+        setRoom(nextRoom);
+        setPieces(nextPieces);
+        setActivePlanId(newId);
+        setActivePlanName(`${preset.label} Plan`);
+        setSavedPlans(existing);
+        setImportNotice(`Loaded ${preset.label} preset — drag furniture or switch to 3D Preview.`);
+        setHydrated(true);
+        return;
+      }
+    }
+
+    if (existing.length > 0) {
+      const first = existing[0];
+      setActivePlanId(first.id);
+      setActivePlanName(first.name);
+      setUnit(first.plan.unit);
+      setRoom(first.plan.room);
+      setPieces(first.plan.pieces);
+      setSavedPlans(existing);
       setSavedLocally(true);
     }
     setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-save room changes cleanly to localStorage once hydrated
+  // Auto-save active room cleanly into the multi-plan localStorage workspace once hydrated
   useEffect(() => {
     if (!hydrated) return;
-    savePlanToLocal({ v: 2, unit, room, pieces });
+    const entry: SavedRoomEntry = {
+      id: activePlanId,
+      name: activePlanName.trim() || "Untitled Room",
+      updatedAt: Date.now(),
+      plan: { v: 2, unit, room, pieces },
+    };
+    setSavedPlans(upsertSavedRoomPlan(entry));
     setSavedLocally(true);
-  }, [hydrated, unit, room, pieces]);
+  }, [hydrated, activePlanId, activePlanName, unit, room, pieces]);
+
+  const handleSelectPlan = (entry: SavedRoomEntry) => {
+    setActivePlanId(entry.id);
+    setActivePlanName(entry.name);
+    setUnit(entry.plan.unit);
+    setRoom(structuredClone(entry.plan.room));
+    setPieces(entry.plan.pieces.map((p) => ({ ...p })));
+    setImportNotice(`Switched to "${entry.name}".`);
+  };
+
+  const handleCreateNewPlan = (presetId: "living" | "bedroom" | "study" | "studio" = "living") => {
+    const preset = ROOM_PRESETS.find((r) => r.id === presetId) ?? ROOM_PRESETS[0];
+    const newId = `room_${Date.now().toString(36)}`;
+    const count = savedPlans.length + 1;
+    setActivePlanId(newId);
+    setActivePlanName(`${preset.label} #${count}`);
+    setRoom(structuredClone(preset.room));
+    setPieces(preset.pieces());
+    setImportNotice(`Created new plan "${preset.label} #${count}".`);
+  };
+
+  const handleDuplicatePlan = () => {
+    const newId = `room_${Date.now().toString(36)}`;
+    const copyName = `${activePlanName.replace(/\s*\(Copy\)$/i, "")} (Copy)`;
+    setActivePlanId(newId);
+    setActivePlanName(copyName);
+    setRoom(structuredClone(room));
+    setPieces(pieces.map((p) => ({ ...p })));
+    setImportNotice(`Duplicated as "${copyName}".`);
+  };
+
+  const handleDeletePlan = (id: string) => {
+    const remaining = deleteSavedRoomPlan(id);
+    setSavedPlans(remaining);
+    if (id === activePlanId) {
+      if (remaining.length > 0) {
+        const next = remaining[0];
+        setActivePlanId(next.id);
+        setActivePlanName(next.name);
+        setUnit(next.plan.unit);
+        setRoom(structuredClone(next.plan.room));
+        setPieces(next.plan.pieces.map((p) => ({ ...p })));
+      } else {
+        setActivePlanId("room_default");
+        setActivePlanName("Living Room Plan");
+        setRoom(structuredClone(ROOM_PRESETS[0].room));
+        setPieces(ROOM_PRESETS[0].pieces());
+      }
+    }
+  };
 
   useEffect(() => {
     if (!externalImport) return;
@@ -185,8 +279,8 @@ export default function RoomTool({
             </svg>
           </span>
           <span className="st-mode-copy">
-            <strong>2D Floor Planner</strong>
-            <small>L-shape rooms · Drag doors &amp; furniture · Auto-save &amp; Share · Free</small>
+            <strong>2D / 3D Floor Planner</strong>
+            <small>To-scale 2D + 3D preview · L-shape rooms · Multi-room save · Free</small>
           </span>
         </button>
 
@@ -206,7 +300,7 @@ export default function RoomTool({
           </span>
           <span className="st-mode-copy">
             <strong>AI Photo Redesign</strong>
-            <small>Before/After · Declutter · Brush Mask Edit · Multi-turn refine</small>
+            <small>Before/After · Empty Room Staging · Try a Product · Brush Mask</small>
           </span>
         </button>
       </div>
@@ -222,6 +316,14 @@ export default function RoomTool({
             unit={unit}
             onUnitChange={setUnit}
             savedLocally={savedLocally}
+            savedPlans={savedPlans}
+            activePlanId={activePlanId}
+            activePlanName={activePlanName}
+            onRenamePlan={setActivePlanName}
+            onSelectPlan={handleSelectPlan}
+            onCreateNewPlan={handleCreateNewPlan}
+            onDuplicatePlan={handleDuplicatePlan}
+            onDeletePlan={handleDeletePlan}
             onSwitchToAi={() => setMode("ai")}
             onImportFromPhoto={() => scanFileRef.current?.click()}
             importNotice={importNotice}

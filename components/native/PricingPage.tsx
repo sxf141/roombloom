@@ -22,10 +22,10 @@ const TIERS: Tier[] = [
     period: "none",
     price: 0,
     items: [
-      "Unlimited to-scale 2D Floor Planner (cm & in)",
+      "Unlimited to-scale 2D & 3D Floor Planner (cm & in)",
       "L-shape rooms, draggable doors & live clearance lines",
-      "One-click Auto-Arrange + Blueprint PNG export",
-      "Auto-save locally & shareable room URL links",
+      "Auto-Arrange, multi-room local save & shareable links",
+      "2D Blueprint PNG & 3D Dollhouse PNG exports",
       "2 free daily AI photo redesign previews",
     ],
   },
@@ -36,11 +36,11 @@ const TIERS: Tier[] = [
     price: 9,
     tag: "No subscription",
     items: [
-      "30 AI photo redesign credits — never expire",
-      "Keep & Rearrange, Full Restyle & Declutter modes",
-      "Brush Mask Edit to swap a single item or wall",
+      "30 AI redesign credits — never expire",
+      "All 6 AI modes: Rearrange, Restyle, Empty Staging & Declutter",
+      "Brush Mask Edit & Try a Product photo placement",
       "Multi-turn refinement + version history strip",
-      "Actionable upgrade shortlist with target sizes",
+      "Shoppable upgrade shortlist + 1-click 2D size test",
     ],
   },
   {
@@ -51,10 +51,10 @@ const TIERS: Tier[] = [
     tag: "Best value",
     items: [
       "60 AI photo redesigns every month",
-      "All modes: Rearrange, Restyle, Declutter & Mask Edit",
-      "Multi-turn conversational refinement & history",
-      "Full upgrade shortlists + 1-click 2D size verification",
-      "High-resolution downloads · Cancel anytime",
+      "All 6 AI modes incl. Empty Room Staging & Try a Product",
+      "Brush Mask Edit + multi-turn conversational refinement",
+      "Shoppable upgrade shortlists + 1-click 2D/3D verification",
+      "High-resolution downloads · Cancel anytime via Billing Portal",
     ],
   },
   {
@@ -147,7 +147,10 @@ export default function PricingPage({ config, content }: { config: SiteConfig; c
         </section>
 
         <Sections content={{ ...content, sections: rest }} />
-        {legal ? <p className="rb-container rb-small rb-refund-link"><a className="rb-link" href={legal.href}>{legal.label}</a></p> : null}
+        <p className="rb-container rb-small rb-refund-link">
+          <a className="rb-link" href="/api/pay/portal">Manage existing subscription (Billing Portal)</a>
+          {legal ? <> · <a className="rb-link" href={legal.href}>{legal.label}</a></> : null}
+        </p>
       </main>
     </SiteShell>
   );

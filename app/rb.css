@@ -2767,3 +2767,268 @@ button.rb-drop{width:100%;font:inherit;color:inherit;cursor:pointer}button.rb-dr
 @media (max-width: 680px){
   .ai-shortlist-grid{grid-template-columns:1fr}
 }
+
+/* ==========================================================================
+   P3 Upgrades: 3D Dollhouse View, Multi-Plan Switcher, Product Swap, Shoppable & Guide Widget
+   ========================================================================== */
+.fp-view-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 14px;
+}
+.fp-view-seg{
+  display:inline-flex;
+  padding:3px;
+  border-radius:10px;
+  background:#ECE9DF;
+  border:1px solid #D8D3C6;
+}
+.fp-view-btn{
+  min-height:34px;
+  padding:0 14px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#34463E;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .12s;
+}
+.fp-view-btn[aria-pressed="true"]{
+  background:#14533C;
+  color:#FFFFFF;
+  box-shadow:0 3px 8px -3px rgba(20,83,60,.45);
+}
+.fp-view-room-tag{
+  font-size:13px;
+  font-weight:600;
+  color:#4F6058;
+}
+
+/* 3D Dollhouse Canvas & Camera Controls */
+.fp-3d-wrap{display:grid;gap:10px}
+.fp-3d-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.fp-3d-angles,.fp-3d-zoom{display:flex;flex-wrap:wrap;gap:6px}
+.fp-mini-btn{
+  min-height:32px;
+  padding:0 11px;
+  border-radius:8px;
+  border:1px solid #CFCBC0;
+  background:#FFFFFF;
+  color:#1E3129;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.fp-mini-btn:hover{border-color:#14533C;color:#14533C;background:#F2F8F4}
+.fp-3d-canvas{
+  width:100%;
+  height:450px;
+  display:block;
+  border-radius:12px;
+  border:1.5px solid #DCD7CA;
+  cursor:grab;
+  touch-action:none;
+}
+.fp-3d-canvas:active{cursor:grabbing}
+
+/* Multi-Room Saved Plans Drawer */
+.fp-plans-drawer{
+  display:grid;
+  gap:12px;
+  padding:13px 16px;
+  border-radius:12px;
+  background:#F6F8F6;
+  border:1.5px solid #C8DDD1;
+}
+.fp-plans-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px 16px;
+}
+.fp-plan-rename{
+  display:grid;
+  gap:4px;
+  min-width:200px;
+  flex:1;
+}
+.fp-plan-rename span{
+  font-size:11.5px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#4A5D54;
+}
+.fp-plan-rename input{
+  min-height:36px;
+  padding:6px 10px;
+  border-radius:8px;
+  border:1.5px solid #C6C2B6;
+  background:#FFFFFF;
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  color:#162C23;
+}
+.fp-plans-btns{display:flex;flex-wrap:wrap;gap:6px}
+.fp-plans-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.fp-plan-chip{
+  display:inline-flex;
+  align-items:stretch;
+  border-radius:10px;
+  border:1.5px solid #D4D0C4;
+  background:#FFFFFF;
+  overflow:hidden;
+}
+.fp-plan-chip.is-current{
+  border-color:#14533C;
+  background:#ECF7F1;
+}
+.fp-plan-select{
+  display:grid;
+  gap:1px;
+  padding:7px 11px;
+  border:0;
+  background:transparent;
+  text-align:left;
+  cursor:pointer;
+}
+.fp-plan-select strong{font-size:13px;color:#142B22}
+.fp-plan-select small{font-size:11.5px;color:#52635B}
+.fp-plan-del{
+  padding:0 10px;
+  border:0;
+  border-left:1px solid #E3E0D6;
+  background:transparent;
+  color:#8F3B2E;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+}
+.fp-plan-del:hover{background:#FDEEEB}
+
+/* AI Studio: Reference Product Upload & Shoppable Shortlist */
+.ai-product-box{
+  display:grid;
+  gap:8px;
+  padding:11px 12px;
+  border-radius:10px;
+  background:#F2F8F5;
+  border:1.5px solid #BBD8C9;
+}
+.ai-product-pick{
+  display:grid;
+  gap:4px;
+  padding:12px;
+  border-radius:9px;
+  border:1.5px dashed #4E7D68;
+  background:#FFFFFF;
+  text-align:left;
+  cursor:pointer;
+}
+.ai-product-pick strong{font-size:13px;color:#14533C}
+.ai-product-pick span{font-size:12px;line-height:1.4;color:#4E5F57}
+.ai-product-preview{
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr);
+  gap:10px;
+  align-items:center;
+}
+.ai-product-preview img{
+  width:76px;
+  height:76px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid #CFCBC0;
+  background:#FFFFFF;
+}
+.ai-product-acts{display:flex;flex-wrap:wrap;gap:6px}
+.ai-short-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:6px;
+}
+.ai-short-card .fp-import-btn{margin-top:0}
+.ai-shop-links{display:flex;flex-wrap:wrap;gap:5px}
+.ai-shop-link{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 8px;
+  border-radius:6px;
+  border:1px solid #D2CEC2;
+  background:#FFFFFF;
+  color:#19352A;
+  font-size:11.5px;
+  font-weight:700;
+  text-decoration:none;
+}
+.ai-shop-link:hover{border-color:#14533C;color:#14533C;background:#EFF7F3}
+
+/* Interactive Guide Subpage Makeover Widget */
+.gd-widget{
+  margin:22px 0 32px;
+  padding:20px 22px;
+  border-radius:16px;
+  background:#F7F6F0;
+  border:1.5px solid #DDD8CB;
+}
+.gd-widget-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:18px;
+}
+.gd-widget-copy{display:grid;gap:10px}
+.gd-eyebrow{
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.08em;
+  color:#14533C;
+}
+.gd-widget-copy h2{
+  margin:0;
+  font-size:clamp(20px,2.2vw,26px);
+  line-height:1.2;
+  color:#142820;
+}
+.gd-widget-copy p{
+  margin:0;
+  font-size:14.5px;
+  line-height:1.55;
+  color:#45564E;
+}
+.gd-pills{display:flex;flex-wrap:wrap;gap:6px}
+.gd-pills span{
+  padding:4px 10px;
+  border-radius:999px;
+  background:#E6F4EC;
+  color:#14533C;
+  font-size:12px;
+  font-weight:700;
+}
+.gd-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.gd-slider-wrap{min-width:0}
+
+@media (max-width: 820px){
+  .gd-widget-grid{grid-template-columns:1fr}
+  .fp-3d-canvas{height:340px}
+}

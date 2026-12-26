@@ -907,3 +907,66 @@ export function loadPlanFromLocal(): SavedFloorPlan | null {
     return null;
   }
 }
+
+// Multi-Plan Local Workspace Manager (switch between Living Room, Bedroom, Studio, etc.)
+export interface SavedRoomEntry {
+  id: string;
+  name: string;
+  updatedAt: number;
+  plan: SavedFloorPlan;
+}
+
+const MULTI_STORAGE_KEY = "roomlayout_saved_rooms_v1";
+
+export function listSavedRoomPlans(): SavedRoomEntry[] {
+  try {
+    const raw = window.localStorage.getItem(MULTI_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (e): e is SavedRoomEntry =>
+            Boolean(e) &&
+            typeof e.id === "string" &&
+            typeof e.name === "string" &&
+            e.plan?.v === 2 &&
+            isValidRoom(e.plan.room) &&
+            Array.isArray(e.plan.pieces),
+        );
+      }
+    }
+    const legacy = loadPlanFromLocal();
+    if (legacy) {
+      const migrated: SavedRoomEntry[] = [
+        { id: "room_default", name: "My Room Plan", updatedAt: Date.now(), plan: legacy },
+      ];
+      window.localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  return [];
+}
+
+export function upsertSavedRoomPlan(entry: SavedRoomEntry): SavedRoomEntry[] {
+  try {
+    const list = listSavedRoomPlans().filter((e) => e.id !== entry.id);
+    const next = [entry, ...list].slice(0, 12);
+    window.localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(next));
+    savePlanToLocal(entry.plan);
+    return next;
+  } catch {
+    return [entry];
+  }
+}
+
+export function deleteSavedRoomPlan(id: string): SavedRoomEntry[] {
+  try {
+    const next = listSavedRoomPlans().filter((e) => e.id !== id);
+    window.localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return [];
+  }
+}

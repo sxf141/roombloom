@@ -20,10 +20,12 @@ import {
   type FloorPiece,
   type FurnitureTemplate,
   type RoomSpec,
+  type SavedRoomEntry,
   type WallSide,
   type WindowSpec,
 } from "../../lib/floor-plan-engine";
 import { cmToIn, inToCm, type MeasureUnit } from "../../lib/room-engine";
+import Room3DPreview from "./Room3DPreview";
 
 export interface FloorPlannerProps {
   room: RoomSpec;
@@ -33,6 +35,14 @@ export interface FloorPlannerProps {
   unit: MeasureUnit;
   onUnitChange: (next: MeasureUnit) => void;
   savedLocally?: boolean;
+  savedPlans?: SavedRoomEntry[];
+  activePlanId?: string;
+  activePlanName?: string;
+  onRenamePlan?: (name: string) => void;
+  onSelectPlan?: (entry: SavedRoomEntry) => void;
+  onCreateNewPlan?: (presetId?: "living" | "bedroom" | "study" | "studio") => void;
+  onDuplicatePlan?: () => void;
+  onDeletePlan?: (id: string) => void;
   onSwitchToAi?: () => void;
   onImportFromPhoto?: () => void;
   importNotice?: string;
@@ -337,6 +347,14 @@ export default function FloorPlanner({
   unit,
   onUnitChange,
   savedLocally,
+  savedPlans = [],
+  activePlanId,
+  activePlanName = "Living Room Plan",
+  onRenamePlan,
+  onSelectPlan,
+  onCreateNewPlan,
+  onDuplicatePlan,
+  onDeletePlan,
   onSwitchToAi,
   onImportFromPhoto,
   importNotice,
@@ -344,6 +362,8 @@ export default function FloorPlanner({
   const svgRef = useRef<SVGSVGElement>(null);
   const traceFileRef = useRef<HTMLInputElement>(null);
 
+  const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
+  const [plansOpen, setPlansOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(pieces.find((p) => !p.isFloorLayer)?.id ?? null);
   const [selectedOpening, setSelectedOpening] = useState<SelectedOpening>(null);
   const [groupFilter, setGroupFilter] = useState<(typeof GROUPS)[number]>("All");
@@ -942,9 +962,86 @@ export default function FloorPlanner({
           <button type="button" className="fp-ghost-btn" onClick={exportBlueprintPng}>
             {exportStatus || "Export PNG"}
           </button>
+          <button
+            type="button"
+            className={`fp-ghost-btn ${plansOpen ? "is-active" : ""}`}
+            onClick={() => setPlansOpen((o) => !o)}
+            aria-expanded={plansOpen}
+            title="Switch between multiple saved rooms"
+          >
+            My Rooms ({Math.max(1, savedPlans.length)})
+          </button>
           {savedLocally && <span className="fp-saved-tag">Saved</span>}
         </div>
       </div>
+
+      {/* Multi-Room Saved Plans Drawer */}
+      {plansOpen && (
+        <div className="fp-plans-drawer" role="region" aria-label="Saved room plans">
+          <div className="fp-plans-head">
+            <label className="fp-plan-rename">
+              <span>Current room name</span>
+              <input
+                type="text"
+                value={activePlanName}
+                maxLength={40}
+                onChange={(e) => onRenamePlan?.(e.target.value)}
+                aria-label="Current room plan name"
+              />
+            </label>
+            <div className="fp-plans-btns">
+              <button type="button" className="fp-mini-btn" onClick={() => onCreateNewPlan?.("living")}>
+                + New Living
+              </button>
+              <button type="button" className="fp-mini-btn" onClick={() => onCreateNewPlan?.("bedroom")}>
+                + New Bedroom
+              </button>
+              <button type="button" className="fp-mini-btn" onClick={() => onCreateNewPlan?.("study")}>
+                + New Office
+              </button>
+              <button type="button" className="fp-mini-btn" onClick={() => onDuplicatePlan?.()}>
+                Duplicate
+              </button>
+            </div>
+          </div>
+
+          {savedPlans.length > 0 && (
+            <div className="fp-plans-list">
+              {savedPlans.map((entry) => (
+                <div
+                  key={entry.id}
+                  className={`fp-plan-chip ${entry.id === activePlanId ? "is-current" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className="fp-plan-select"
+                    onClick={() => {
+                      onSelectPlan?.(entry);
+                      setPast([]);
+                      setFuture([]);
+                    }}
+                  >
+                    <strong>{entry.name}</strong>
+                    <small>
+                      {formatRoomSpan(entry.plan.room.widthCm, unit)} × {formatRoomSpan(entry.plan.room.depthCm, unit)} · {entry.plan.pieces.length} pcs
+                    </small>
+                  </button>
+                  {savedPlans.length > 1 && (
+                    <button
+                      type="button"
+                      className="fp-plan-del"
+                      aria-label={`Delete ${entry.name}`}
+                      onClick={() => onDeletePlan?.(entry.id)}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Floorplan Trace Opacity Bar (when a trace underlay is loaded) */}
       {traceUrl && (
@@ -1074,8 +1171,46 @@ export default function FloorPlanner({
             </div>
           </div>
 
+          <div className="fp-view-bar">
+            <div className="fp-view-seg" role="group" aria-label="Planner view mode">
+              <button
+                type="button"
+                className="fp-view-btn"
+                aria-pressed={viewMode === "2d"}
+                onClick={() => setViewMode("2d")}
+              >
+                2D Blueprint
+              </button>
+              <button
+                type="button"
+                className="fp-view-btn"
+                aria-pressed={viewMode === "3d"}
+                onClick={() => setViewMode("3d")}
+              >
+                3D Dollhouse Preview
+              </button>
+            </div>
+            <span className="fp-view-room-tag">
+              {activePlanName} · {formatRoomSpan(room.widthCm, unit)} × {formatRoomSpan(room.depthCm, unit)}
+            </span>
+          </div>
+
           <div className="fp-canvas-shell">
-            <svg
+            {viewMode === "3d" ? (
+              <Room3DPreview
+                room={room}
+                pieces={pieces}
+                unit={unit}
+                analysis={analysis}
+                selectedId={selectedId}
+                onSelectPiece={(pid) => {
+                  setSelectedOpening(null);
+                  setSelectedId(pid);
+                }}
+              />
+            ) : (
+              <>
+                <svg
               ref={svgRef}
               className="fp-svg"
               viewBox={`${-margin} ${-margin} ${vbW} ${vbH}`}
@@ -1336,6 +1471,8 @@ export default function FloorPlanner({
             <p className="fp-canvas-tip">
               Drag furniture, doors, or windows along walls · Snaps automatically · Shortcuts: R rotate, Ctrl+Z undo, Arrows nudge, Del remove
             </p>
+              </>
+            )}
           </div>
 
           {/* Context-Sensitive Inspector Bar (Furniture OR Door/Window) */}

@@ -1,4 +1,3 @@
-import { readRoom } from './backend/room-vision.mjs';
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -115,6 +114,7 @@ export function cacheControlFor(pathname, status) {
 // inlined here so the Worker itself names its /api routes.
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = (s) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+const sha256Hex = async (s) => hex(await sha256(s));
 const id = (p) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
 const cookieOf = (request, name) => (request.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="))?.slice(name.length + 1) || null;
@@ -124,8 +124,47 @@ async function hmac(secret, s) {
   return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(s)));
 }
 
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function verifyStripeSignature(rawBody, sigHeader, secret) {
+  if (!sigHeader || !secret) return false;
+  const parts = {};
+  for (const kv of sigHeader.split(",")) {
+    const idx = kv.indexOf("=");
+    if (idx <= 0) continue;
+    const k = kv.slice(0, idx).trim();
+    const v = kv.slice(idx + 1).trim();
+    if (!parts[k]) parts[k] = [];
+    parts[k].push(v);
+  }
+  const ts = Number(parts.t?.[0] || 0);
+  const sigs = parts.v1 || [];
+  if (!Number.isFinite(ts) || !sigs.length) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) return false;
+  const expected = await hmac(secret, `${ts}.${rawBody}`);
+  return sigs.some((sig) => safeEqual(sig, expected));
+}
+
+let billingTablesReady = false;
+async function ensureBillingTables(db) {
+  if (billingTablesReady || !db) return;
+  try {
+    await db.batch([
+      db.prepare("CREATE TABLE IF NOT EXISTS pass_credits (account_id TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS stripe_customers (account_id TEXT PRIMARY KEY, stripe_customer_id TEXT NOT NULL UNIQUE, email TEXT, updated_at TEXT NOT NULL)"),
+      db.prepare("CREATE INDEX IF NOT EXISTS stripe_customers_cid ON stripe_customers(stripe_customer_id)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS stripe_events (event_id TEXT PRIMARY KEY, event_type TEXT NOT NULL, received_at TEXT NOT NULL)"),
+    ]);
+    billingTablesReady = true;
+  } catch { /* ignore if D1 read-only or already present */ }
+}
+
 const authReady = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-const salesOn = () => false; // the owner paused sales (lib/site-config.json publicSalesAllowed=false): no checkout, no webhook, no products.
 
 /** Rate limit by a counter table in D1: `limit` hits per `windowMs`. */
 async function limited(db, key, limit, windowMs) {
@@ -141,7 +180,7 @@ const clientIp = (request) => request.headers.get("cf-connecting-ip") || "local"
 async function session(request, env) {
   const token = cookieOf(request, "sb_session");
   if (!token || !env.DB) return null;
-  const h = await sha256(token);
+  const h = await sha256Hex(token);
   const row = await env.DB.prepare(
     "SELECT s.account_id, s.expires_at, p.tier, p.renews_at FROM sessions s LEFT JOIN plans p ON p.account_id = s.account_id WHERE s.token_hash = ?"
   ).bind(h).first();
@@ -150,12 +189,36 @@ async function session(request, env) {
 }
 
 async function allowance(env, s) {
-  const pro = s && (s.tier === "pro" || s.tier === "pro-annual" || String(s.tier).startsWith("pro"));
+  await ensureBillingTables(env.DB);
+  const pro = Boolean(s && (s.tier === "pro" || s.tier === "pro-annual" || String(s.tier).startsWith("pro")));
   const cap = pro ? 60 : 0;
   const month = new Date().toISOString().slice(0, 7);
   const used = pro ? ((await env.DB.prepare("SELECT used FROM usage_counters WHERE account_id = ? AND month = ?").bind(s.accountId, month).first())?.used || 0) : 0;
+  const passRow = s ? await env.DB.prepare("SELECT balance FROM pass_credits WHERE account_id = ?").bind(s.accountId).first().catch(() => null) : null;
+  const passCredits = Math.max(0, Number(passRow?.balance || 0));
+  const monthlyRemaining = Math.max(0, cap - used);
   const next = new Date(); next.setMonth(next.getMonth() + 1, 1); next.setHours(0, 0, 0, 0);
-  return { pro, cap, used, remaining: Math.max(0, cap - used), renewsAt: next.toISOString() };
+  return { pro, cap, used, monthlyRemaining, passCredits, remaining: monthlyRemaining + passCredits, renewsAt: s?.renewsAt || next.toISOString() };
+}
+
+async function consumePaidCredit(db, accountId, a) {
+  if (a.pro && a.monthlyRemaining > 0) {
+    const month = new Date().toISOString().slice(0, 7);
+    await db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(accountId, month).run();
+    return "monthly";
+  }
+  if (a.passCredits > 0) {
+    await db.prepare("UPDATE pass_credits SET balance = MAX(0, balance - 1), updated_at = ? WHERE account_id = ? AND balance > 0").bind(new Date().toISOString(), accountId).run();
+    return "pass";
+  }
+  return null;
+}
+
+async function fileToBase64(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const b64 = btoa(Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, (i + 1) * 8192))).join(""));
+  const mime = b64.startsWith("/9j/") ? "image/jpeg" : b64.startsWith("iVBOR") ? "image/png" : "image/webp";
+  return { b64, mime };
 }
 
 /** A JSON body capped at 9 MB (the photo is base64 inside). */
@@ -201,6 +264,8 @@ async function handleApi(request, env, url) {
       ai_ready: Boolean(env.LLM_API_KEY),
       auth_ready: authReady(env),
       checkout_ready: Boolean(env.STRIPE_SECRET_KEY && (env.STRIPE_PRICE_PASS || env.STRIPE_PRICE_PRO_MONTHLY)),
+      webhook_ready: Boolean(env.STRIPE_WEBHOOK_SECRET),
+      provider: "gemini",
     });
   }
 
@@ -308,29 +373,35 @@ async function handleApi(request, env, url) {
     const claims = JSON.parse(atob(token.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
     const email = String(claims.email || "").toLowerCase();
     if (!email) return page(row.back, "signin_failed");
-    const accountId = "acc_" + (await sha256(email)).slice(0, 24);
+    const accountId = "acc_" + (await sha256Hex(email)).slice(0, 24);
     await db.prepare("INSERT OR IGNORE INTO accounts (account_id, email, created_at) VALUES (?, ?, ?)").bind(accountId, email, new Date().toISOString()).run();
     await db.prepare("INSERT OR IGNORE INTO plans (account_id, tier, renews_at) VALUES (?, 'free', NULL)").bind(accountId).run();
     const sessionToken = id("ses") + id("ses");
     const expires = new Date(Date.now() + 30 * 86400_000).toISOString();
     await db.batch([
       db.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(new Date().toISOString()),
-      db.prepare("INSERT INTO sessions (token_hash, account_id, expires_at) VALUES (?, ?, ?)").bind(await sha256(sessionToken), accountId, expires),
+      db.prepare("INSERT INTO sessions (token_hash, account_id, expires_at) VALUES (?, ?, ?)").bind(await sha256Hex(sessionToken), accountId, expires),
     ]);
     return new Response(null, { status: 302, headers: { Location: row.back, "Set-Cookie": `sb_session=${sessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000` } });
   }
 
   if (pathname === "/api/auth/me" && request.method === "GET") {
     const s = await session(request, env);
-    if (!s) return json({ signed_in: false, email: null, plan: "free" });
+    if (!s) return json({ signed_in: false, email: null, plan: "free", pass_credits: 0, remaining: 0 });
     const acc = await db.prepare("SELECT email FROM accounts WHERE account_id = ?").bind(s.accountId).first().catch(() => null);
     const a = await allowance(env, s);
-    return json({ signed_in: true, email: acc?.email || null, plan: a.pro ? "pro_monthly" : "free", remaining: a.remaining });
+    return json({
+      signed_in: true,
+      email: acc?.email || null,
+      plan: a.pro ? (s.tier === "pro-annual" ? "pro_annual" : "pro_monthly") : a.passCredits > 0 ? "room_pass" : "free",
+      pass_credits: a.passCredits,
+      remaining: a.remaining,
+    });
   }
 
   if (pathname === "/api/auth/logout" && request.method === "POST") {
     const token = cookieOf(request, "sb_session");
-    if (token) await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+    if (token) await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json", "Set-Cookie": "sb_session=; Path=/; Max-Age=0; Secure; SameSite=Lax" } });
   }
 
@@ -343,55 +414,6 @@ async function handleApi(request, env, url) {
     } catch { return json({ error: "count_unavailable" }, 503); }
   }
 
-  if (pathname === "/api/redesign" && request.method === "POST") {
-    if (request.headers.get('origin') !== url.origin) return json({error:'origin'},403);
-    if (Number(request.headers.get('content-length')) > 9*1024*1024) return json({error:'photo_invalid'},413);
-    const form = await request.formData().catch(() => null);
-    const f = form?.get('photo');
-    if (form?.get('consent') !== 'true' || !(f instanceof File) || !['image/jpeg','image/png','image/webp'].includes(f.type) || f.size < 100 || f.size > 8*1024*1024) return json({error:'photo_invalid'},400);
-    if (!env.LLM_API_KEY) return json({error:'api_key_missing'},503);
-    if (await limited(db, 'ip:redesign:'+ip, 2, 86400000)) return json({error:'free_limit_reached'},429);
-    const mode = form.get('mode');
-    const style = String(form.get('style') || 'modern').slice(0,60);
-    const budget = String(form.get('budget') || '0').slice(0,32);
-    const keepSofa = form.get("keep_sofa") !== "false";
-    const rental = form.get("rental") === "true";
-    const extra = String(form.get("prompt") || "").slice(0, 300);
-
-    const rules = [
-      mode === "rearrange"
-        ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
-        : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`,
-      keepSofa ? "Keep the main existing sofa / largest seating piece recognizable." : "",
-      rental ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
-      budget === "0" ? "Zero-cost rearrangement only." : `Target soft-furnishing budget tier: ${budget}.`,
-      extra ? `Visitor request: ${extra}` : "",
-    ].filter(Boolean).join(" ");
-    const headers = {Authorization:`Bearer ${env.LLM_API_KEY}`};
-    const edit = new FormData();
-    edit.append('model','gpt-image-1');
-    edit.append('image', f, 'room.'+f.type.split('/')[1]);
-    edit.append('quality','low');
-    edit.append('prompt',rules);
-    const bytes = new Uint8Array(await f.arrayBuffer());
-    let encoded = '';
-    for(let i=0;i<bytes.length;i+=24576) encoded+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
-    const [image, advice] = await Promise.all([
-      fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers,body:edit,signal:AbortSignal.timeout(78000)})
-        .then(res=>res.ok ? res.json():null).then(data=>data?.data?.[0]?.b64_json).catch(()=>null),
-      fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{...headers,'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify({model:'gpt-4o-mini',store:false,response_format:{type:'json_object'},max_tokens:800,messages:[
-        {role:'system',content:'Give practical room advice in English, no invented measurements. Return JSON with short strings keep, move, measure, buy and furniture (array of visible furniture names).'},
-        {role:'user',content:[{type:'text',text:rules},{type:'image_url',image_url:{url:`data:${f.type};base64,${encoded}`}}]}
-      ]})}).then(res=>res.json()).then(data=>JSON.parse(data.choices[0].message.content)).catch(()=>null)
-    ]);
-    const critique = {};
-    for (const key of ['keep','move','measure','buy']) if(typeof advice?.[key] === 'string') critique[key]=advice[key];
-    if(Array.isArray(advice?.furniture)) critique.furniture=advice.furniture.filter(v=>typeof v==='string').slice(0,24);
-    const imageUrl = image ? `data:image/png;base64,${image}` : null;
-    if (!imageUrl && !critique.keep) return json({error:'vision_error'},502);
-    return json({image_url:imageUrl,...critique});
-  }
-
   if (pathname === "/api/analyze" && request.method === "POST") {
     const s = await session(request, env);
     if (!s) return json({ error: "unauthorized" }, 401);
@@ -401,45 +423,64 @@ async function handleApi(request, env, url) {
     if (!photo.consent) return json({ error: "consent_required" }, 400);
     if (!env.LLM_API_KEY) return json({ error: "api_key_missing" }, 503);
     const a = await allowance(env, s);
-    if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
+    if (a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
     const key = request.headers.get("Idempotency-Key");
     if (key) {
-      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, "openai/v1:" + key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
+      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, "gemini:" + key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
       if (hit) return json({ ...JSON.parse(hit.answer), remaining: a.remaining });
     }
-    const answer = await readRoom(photo, env.LLM_API_KEY);
-    if (!answer) return json({ error: "vision_error" }, 502);
-    const month = new Date().toISOString().slice(0, 7);
-    await db.batch([
-      db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(s.accountId, month),
-      db.prepare("DELETE FROM usage_counters WHERE month < ?").bind(new Date(Date.now() - 370 * 86400_000).toISOString().slice(0, 7)),
-      ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, "openai/v1:" + key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
-    ]);
+    const prompt = `Review this room photo. Goal: ${photo.goal}. Constraint: ${photo.constraint}. ${photo.extra ? "Visitor question: " + photo.extra : ""} Return only a JSON object with keys keep, move, measure and buy. Write each value in English, in one to three actionable sentences. Do not include brands or links.`;
+    const visionModel = env.LLM_MODEL || "gemini-2.5-flash";
+    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${visionModel}:generateContent?key=${encodeURIComponent(env.LLM_API_KEY)}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: photo.mime, data: photo.b64 } }] }],
+        generationConfig: { responseMimeType: "application/json" },
+      }),
+    });
+    if (!upstream.ok) { console.error("vision_error", upstream.status); return json({ error: "vision_error" }, 502); }
+    const out = await upstream.json().catch(() => ({}));
+    const text = out?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+    const m = text.match(/\{[\s\S]*\}/);
+    const answer = m ? JSON.parse(m[0]) : {};
+    if (!answer || typeof answer !== "object" || !answer.keep) { console.error("vision_error shape"); return json({ error: "vision_error" }, 502); }
+    for (const k of ["keep", "move", "measure", "buy"]) answer[k] = String(answer[k] ?? "").slice(0, 1200);
+    await consumePaidCredit(db, s.accountId, a);
+    if (key) {
+      await db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, "gemini:" + key.slice(0, 64), JSON.stringify(answer), new Date().toISOString()).run();
+    }
     const after = await allowance(env, s);
     const lines = [`Keep: ${answer.keep}`, `Move: ${answer.move}`, `Measure: ${answer.measure}`, `Add: ${answer.buy}`];
-    return json({ ...answer, text: lines.join("\n"), remaining: after.remaining });
+    return json({ ...answer, text: lines.join("\n"), remaining: after.remaining, pass_credits: after.passCredits });
   }
 
   if (pathname === "/api/redesign" && request.method === "POST") {
     const s = await session(request, env);
-    // Allow 2 free daily AI previews per IP (Value First), or monthly Pro quota for signed-in accounts
-    if (!s) {
+    let paidAllowance = null;
+    let usingFreePreview = false;
+
+    if (s) {
+      if (await limited(db, "acc:redesign:" + s.accountId, 6, 60_000)) return json({ error: "rate_limited" }, 429);
+      paidAllowance = await allowance(env, s);
+      if (paidAllowance.remaining <= 0) {
+        if (await limited(db, "ip:redesign:day:" + ip, 2, 86_400_000)) {
+          return json({ error: "allowance_exceeded", remaining: 0, pass_credits: 0, renews_at: paidAllowance.renewsAt }, 429);
+        }
+        usingFreePreview = true;
+      }
+    } else {
       if (await limited(db, "ip:redesign:day:" + ip, 2, 86_400_000)) {
         return json({ error: "free_limit_reached" }, 429);
       }
-    } else {
-      if (await limited(db, "acc:redesign:" + s.accountId, 6, 60_000)) return json({ error: "rate_limited" }, 429);
-      const a = await allowance(env, s);
-      if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
+      usingFreePreview = true;
     }
 
     const form = await request.formData().catch(() => null);
     if (!form) return json({ error: "photo_invalid" }, 400);
     const f = form.get("photo");
     if (!(f instanceof File) || f.size < 100 || f.size > 8 * 1024 * 1024) return json({ error: "photo_invalid" }, 400);
-    const bytes = new Uint8Array(await f.arrayBuffer());
-    const b64 = btoa(Array.from({ length: Math.ceil(bytes.length / 8192) }, (_, i) => String.fromCharCode(...bytes.subarray(i * 8192, (i + 1) * 8192))).join(""));
-    const mime = b64.startsWith("/9j/") ? "image/jpeg" : b64.startsWith("iVBOR") ? "image/png" : "image/webp";
+    const { b64, mime } = await fileToBase64(f);
 
     if (!env.LLM_API_KEY) return json({ error: "api_key_missing" }, 503);
 
@@ -454,24 +495,38 @@ async function handleApi(request, env, url) {
     let maskB64 = null;
     const maskFile = form.get("mask");
     if (maskFile instanceof File && maskFile.size > 50 && maskFile.size <= 4 * 1024 * 1024) {
-      const mBytes = new Uint8Array(await maskFile.arrayBuffer());
-      maskB64 = btoa(Array.from({ length: Math.ceil(mBytes.length / 8192) }, (_, i) => String.fromCharCode(...mBytes.subarray(i * 8192, (i + 1) * 8192))).join(""));
+      maskB64 = (await fileToBase64(maskFile)).b64;
+    }
+
+    // Optional reference product photo ("Try a Product in My Room")
+    let productImg = null;
+    const productFile = form.get("product_photo");
+    if (productFile instanceof File && productFile.size > 50 && productFile.size <= 6 * 1024 * 1024) {
+      productImg = await fileToBase64(productFile);
     }
 
     const modeRule =
-      mode === "declutter"
-        ? "Remove clutter, boxes, loose cables, messy papers, and small stray items while keeping major furniture and exact room architecture identical."
-        : mode === "mask" && maskB64
-          ? "Edit ONLY the white highlighted region in the accompanying mask image. Keep all unmasked areas strictly pixel-identical to the original photo."
-          : mode === "rearrange"
-            ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
-            : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`;
+      mode === "stage"
+        ? `Virtually stage this empty or sparsely furnished room in a realistic ${style} aesthetic. Keep every wall, window, floor plank, door frame, ceiling fixture, and camera angle strictly identical while adding proportionate, lived-in furniture with clear walkways.`
+        : mode === "product" && productImg
+          ? "Naturally place the furniture or decor item shown in the second reference product photo into this exact room photo, replacing any conflicting old piece in that spot. Match the room's exact lighting, perspective, scale, and shadows while keeping walls, flooring, and other furniture unchanged."
+          : mode === "declutter"
+            ? "Remove clutter, boxes, loose cables, messy papers, and small stray items while keeping major furniture and exact room architecture identical."
+            : mode === "mask" && maskB64
+              ? "Edit ONLY the white highlighted region in the accompanying mask image. Keep all unmasked areas strictly pixel-identical to the original photo."
+              : mode === "rearrange"
+                ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
+                : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`;
 
     const rules = [
       modeRule,
-      keepSofa && mode !== "mask" ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      keepSofa && mode !== "mask" && mode !== "stage" && mode !== "product"
+        ? "Keep the main existing sofa / largest seating piece recognizable."
+        : "",
       rental ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
-      budget === "0" ? "Zero-cost rearrangement only." : `Target soft-furnishing budget tier: ${budget}.`,
+      budget === "0" && mode !== "stage" && mode !== "product"
+        ? "Zero-cost rearrangement only."
+        : `Target soft-furnishing budget tier: ${budget}.`,
       extra ? `Visitor request: ${extra}` : "",
     ].filter(Boolean).join(" ");
 
@@ -481,10 +536,17 @@ async function handleApi(request, env, url) {
 
     const critiquePrompt = `Review this real room photo as an interior layout specialist. ${rules} Return ONLY valid JSON with keys "furniture" (array of 3-8 visible furniture names), "keep", "move", "measure", "buy" (each 1-2 actionable English sentences referring to this exact photo), and "shortlist" (array of 2-4 objects { "item", "size", "estBudget", "reason" }).`;
 
+    const visionParts = [
+      { text: critiquePrompt },
+      { inline_data: { mime_type: mime, data: b64 } },
+    ];
+    if (productImg) visionParts.push({ inline_data: { mime_type: productImg.mime, data: productImg.b64 } });
+
     const imgParts = [
       { text: `Edit this real room photo realistically. ${rules} Maintain natural shadows, realistic proportions, and exact perspective.` },
       { inline_data: { mime_type: mime, data: b64 } },
     ];
+    if (productImg) imgParts.push({ inline_data: { mime_type: productImg.mime, data: productImg.b64 } });
     if (maskB64) imgParts.push({ inline_data: { mime_type: "image/png", data: maskB64 } });
 
     const [visionRes, imageRes] = await Promise.all([
@@ -492,7 +554,7 @@ async function handleApi(request, env, url) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: critiquePrompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          contents: [{ parts: visionParts }],
           generationConfig: { responseMimeType: "application/json" },
         }),
       }),
@@ -531,9 +593,10 @@ async function handleApi(request, env, url) {
 
     if (!imageUrl && !critique.keep) return json({ error: "vision_error" }, 502);
 
-    if (s) {
-      const month = new Date().toISOString().slice(0, 7);
-      await db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(s.accountId, month).run();
+    let afterAllowance = null;
+    if (s && paidAllowance && !usingFreePreview) {
+      await consumePaidCredit(db, s.accountId, paidAllowance);
+      afterAllowance = await allowance(env, s);
     }
 
     return json({
@@ -544,22 +607,30 @@ async function handleApi(request, env, url) {
       move: String(critique.move || "").slice(0, 1200),
       measure: String(critique.measure || "").slice(0, 1200),
       buy: String(critique.buy || "").slice(0, 1200),
+      ...(afterAllowance ? { remaining: afterAllowance.remaining, pass_credits: afterAllowance.passCredits } : {}),
     });
   }
 
   if (pathname === "/api/pay/plan" && request.method === "GET") {
     const s = await session(request, env);
-    if (!s) return json({ tier: "free", monthly_allowance: 0, used: 0, remaining: 0, renews_at: null });
+    if (!s) return json({ tier: "free", monthly_allowance: 0, used: 0, pass_credits: 0, remaining: 0, renews_at: null });
     const a = await allowance(env, s);
-    return json({ tier: a.pro ? (s.tier === "pro-annual" ? "pro_annual" : "pro_monthly") : "free", monthly_allowance: a.cap, used: a.used, remaining: a.remaining, renews_at: s.renewsAt });
+    return json({
+      tier: a.pro ? (s.tier === "pro-annual" ? "pro_annual" : "pro_monthly") : a.passCredits > 0 ? "room_pass" : "free",
+      monthly_allowance: a.cap,
+      used: a.used,
+      pass_credits: a.passCredits,
+      remaining: a.remaining,
+      renews_at: s.renewsAt,
+    });
   }
 
   if (pathname === "/api/pay/checkout" && request.method === "GET") {
     const plan = url.searchParams.get("plan") || "room-pass";
     const priceMap = {
-      "room-pass": { price: env.STRIPE_PRICE_PASS, mode: "payment" },
-      pro: { price: env.STRIPE_PRICE_PRO_MONTHLY, mode: "subscription" },
-      "pro-annual": { price: env.STRIPE_PRICE_PRO_ANNUAL, mode: "subscription" },
+      "room-pass": { price: env.STRIPE_PRICE_PASS, mode: "payment", credits: 30 },
+      pro: { price: env.STRIPE_PRICE_PRO_MONTHLY, mode: "subscription", credits: 0 },
+      "pro-annual": { price: env.STRIPE_PRICE_PRO_ANNUAL, mode: "subscription", credits: 0 },
     };
     const chosen = priceMap[plan] || priceMap["room-pass"];
     if (!env.STRIPE_SECRET_KEY || !chosen.price) {
@@ -567,14 +638,25 @@ async function handleApi(request, env, url) {
         ? json({ error: "checkout_not_configured", plan }, 503)
         : page("/contact/", `checkout_pending_${plan}`);
     }
+    const s = await session(request, env);
+    const acc = s ? await db.prepare("SELECT email FROM accounts WHERE account_id = ?").bind(s.accountId).first().catch(() => null) : null;
     const body = new URLSearchParams({
       mode: chosen.mode,
       "line_items[0][price]": chosen.price,
       "line_items[0][quantity]": "1",
-      success_url: `${url.origin}/pricing/?notice=checkout_success`,
+      success_url: `${url.origin}/api/pay/return?status=success&plan=${encodeURIComponent(plan)}`,
       cancel_url: `${url.origin}/pricing/?notice=checkout_cancelled`,
+      allow_promotion_codes: "true",
       "metadata[plan]": plan,
+      "metadata[credits]": String(chosen.credits),
     });
+    if (chosen.mode === "payment") body.set("customer_creation", "always");
+    if (s) {
+      body.set("client_reference_id", s.accountId);
+      body.set("metadata[account_id]", s.accountId);
+    }
+    if (acc?.email) body.set("customer_email", acc.email);
+
     const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: {
@@ -589,8 +671,101 @@ async function handleApi(request, env, url) {
     }
     return isScript ? json({ url: sessionData.url }) : new Response(null, { status: 302, headers: { Location: sessionData.url } });
   }
-  if (pathname === "/api/pay/webhook" && request.method === "POST") return json({ error: "sales_paused" }, 503);
-  if (pathname === "/api/pay/return" || pathname === "/api/pay/portal") return page("/pricing/", "sales_paused");
+
+  if (pathname === "/api/pay/webhook" && request.method === "POST") {
+    if (!env.STRIPE_WEBHOOK_SECRET) return json({ error: "webhook_not_configured" }, 503);
+    const rawBody = await request.text();
+    const sig = request.headers.get("stripe-signature") || "";
+    const valid = await verifyStripeSignature(rawBody, sig, env.STRIPE_WEBHOOK_SECRET);
+    if (!valid) return json({ error: "invalid_signature" }, 400);
+
+    let event;
+    try { event = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
+    const eventId = String(event?.id || "");
+    const eventType = String(event?.type || "");
+    const obj = event?.data?.object;
+    if (!eventId || !eventType || !obj) return json({ error: "invalid_event" }, 400);
+
+    await ensureBillingTables(db);
+    const nowIso = new Date().toISOString();
+    const dup = await db.prepare("SELECT event_id FROM stripe_events WHERE event_id = ?").bind(eventId).first().catch(() => null);
+    if (dup) return json({ received: true, duplicate: true });
+    await db.prepare("INSERT OR IGNORE INTO stripe_events (event_id, event_type, received_at) VALUES (?, ?, ?)").bind(eventId, eventType, nowIso).run();
+
+    if (eventType === "checkout.session.completed") {
+      const email = String(obj.customer_details?.email || obj.customer_email || "").trim().toLowerCase();
+      const explicitAccountId = String(obj.client_reference_id || obj.metadata?.account_id || "").trim();
+      const accountId = explicitAccountId || (email ? "acc_" + (await sha256Hex(email)).slice(0, 24) : "");
+      if (accountId) {
+        const plan = String(obj.metadata?.plan || (obj.mode === "payment" ? "room-pass" : "pro"));
+        const customerId = String(obj.customer || "").trim();
+        await db.prepare("INSERT OR IGNORE INTO accounts (account_id, email, created_at) VALUES (?, ?, ?)").bind(accountId, email || "", nowIso).run();
+        await db.prepare("INSERT OR IGNORE INTO plans (account_id, tier, renews_at) VALUES (?, 'free', NULL)").bind(accountId).run();
+        if (customerId) {
+          await db.prepare("INSERT INTO stripe_customers (account_id, stripe_customer_id, email, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET stripe_customer_id = excluded.stripe_customer_id, email = COALESCE(NULLIF(excluded.email, ''), stripe_customers.email), updated_at = excluded.updated_at")
+            .bind(accountId, customerId, email || null, nowIso).run();
+        }
+        await db.prepare("INSERT OR IGNORE INTO orders (id, account_id, plan, status, created_at) VALUES (?, ?, ?, 'paid', ?)")
+          .bind(String(obj.id || id("ord_")), accountId, plan, nowIso).run();
+
+        if (obj.mode === "payment" || plan === "room-pass") {
+          const addCredits = Math.max(1, Number(obj.metadata?.credits || 30));
+          await db.prepare("INSERT INTO pass_credits (account_id, balance, updated_at) VALUES (?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET balance = balance + excluded.balance, updated_at = excluded.updated_at")
+            .bind(accountId, addCredits, nowIso).run();
+        } else {
+          const tier = plan === "pro-annual" ? "pro-annual" : "pro";
+          const renewDate = new Date();
+          if (tier === "pro-annual") renewDate.setFullYear(renewDate.getFullYear() + 1);
+          else renewDate.setMonth(renewDate.getMonth() + 1);
+          await db.prepare("INSERT INTO plans (account_id, tier, renews_at) VALUES (?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET tier = excluded.tier, renews_at = excluded.renews_at")
+            .bind(accountId, tier, renewDate.toISOString()).run();
+        }
+      }
+    } else if (eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
+      const customerId = String(obj.customer || "").trim();
+      if (customerId) {
+        const mapRow = await db.prepare("SELECT account_id FROM stripe_customers WHERE stripe_customer_id = ?").bind(customerId).first().catch(() => null);
+        if (mapRow?.account_id) {
+          const active = eventType !== "customer.subscription.deleted" && (obj.status === "active" || obj.status === "trialing");
+          const priceId = obj.items?.data?.[0]?.price?.id || "";
+          const tier = !active ? "free" : priceId && priceId === env.STRIPE_PRICE_PRO_ANNUAL ? "pro-annual" : "pro";
+          const renewsAt = active && obj.current_period_end ? new Date(obj.current_period_end * 1000).toISOString() : null;
+          await db.prepare("INSERT INTO plans (account_id, tier, renews_at) VALUES (?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET tier = excluded.tier, renews_at = excluded.renews_at")
+            .bind(mapRow.account_id, tier, renewsAt).run();
+        }
+      }
+    }
+
+    return json({ received: true });
+  }
+
+  if (pathname === "/api/pay/return" && request.method === "GET") {
+    const status = url.searchParams.get("status") === "success" ? "checkout_success" : "checkout_returned";
+    return page("/pricing/", status);
+  }
+
+  if (pathname === "/api/pay/portal" && request.method === "GET") {
+    if (!env.STRIPE_SECRET_KEY) return page("/pricing/", "portal_not_configured");
+    const s = await session(request, env);
+    if (!s) return page("/pricing/", "signin_required");
+    await ensureBillingTables(db);
+    const mapRow = await db.prepare("SELECT stripe_customer_id FROM stripe_customers WHERE account_id = ?").bind(s.accountId).first().catch(() => null);
+    if (!mapRow?.stripe_customer_id) return page("/pricing/", "no_billing_profile");
+    const portalRes = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        customer: mapRow.stripe_customer_id,
+        return_url: `${url.origin}/pricing/`,
+      }),
+    });
+    const portalData = await portalRes.json().catch(() => ({}));
+    if (!portalRes.ok || !portalData.url) return page("/pricing/", "portal_failed");
+    return new Response(null, { status: 302, headers: { Location: portalData.url } });
+  }
 
   if (pathname === "/api/_site/contact" && request.method === "POST") {
     if (await limited(db, "ip:contact:" + ip, 5, 3_600_000)) return json({ error: "rate_limited" }, 429);

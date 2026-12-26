@@ -2,6 +2,7 @@ import { Points } from '../Layout';
 import type { NativePageProps } from './registry';
 import { SiteShell } from '../site/SiteChrome';
 import { Copy, CopyParagraphs } from './Copy';
+import GuideRoomWidget from './GuideRoomWidget';
 
 export default function GuidePage({ config, content, route }: NativePageProps) {
   const shortMeasure = route.contentKey === 'living-room' || route.contentKey === 'measure';
@@ -11,7 +12,9 @@ export default function GuidePage({ config, content, route }: NativePageProps) {
       <small>Updated: <time dateTime={route.lastModified}>{route.lastModified}</time></small>
       {content.ctas.length > 0 && <p className="rb-guide-ctas">{content.ctas.map(cta => <a key={cta.href + cta.label} className={"rb-btn " + (cta.primary === false ? "rb-btn-secondary" : "rb-btn-primary")} href={cta.href}>{cta.label}</a>)}</p>}
     </div></header>
-    <div className="rb-guide-inner">{content.sections.map(section => <section key={section.id} id={section.id}>
+    <div className="rb-guide-inner">
+      <GuideRoomWidget contentKey={route.contentKey} />
+      {content.sections.map(section => <section key={section.id} id={section.id}>
       <h2>{section.title}</h2>
       <div className="ss-stack">{section.body.split("\n\n").map((paragraph, i) => (
         paragraph.includes("  \n") ? (
