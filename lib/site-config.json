@@ -188,14 +188,14 @@
     {
       "path": "/living-room/",
       "contentKey": "living-room",
-      "title": "Living room layout: two routes past the same sofa",
-      "description": "Compare a sofa against the wall with one pulled forward. Use tape, a measuring tape and a two-person walk-through to test the routes to your seat and the balcony.",
+      "title": "Living Room Layout: Should Your Sofa Go Against the Wall?",
+      "description": "Compare two sofa positions in a 3.4 × 4.6 m living room. Tape out each layout and test the walk to the balcony before moving your sofa.",
       "canonical": "/living-room/",
       "index": true,
       "navLabel": "Living rooms",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-13"
     },
     {
       "path": "/small-apartment/",
@@ -219,7 +219,7 @@
       "navLabel": "Measuring",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-13"
     },
     {
       "path": "/rental/",
@@ -231,7 +231,29 @@
       "navLabel": "Rentals",
       "role": "guide",
       "indexPolicy": "index",
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "role": "guide",
+      "title": "How room layout suggestions are made: the method explained",
+      "description": "How are room layout suggestions made? Measure the room, confirm furniture from a photo, add your goal, and get keep, move, measure and buy lists with sourced numbers.",
+      "index": true,
+      "navLabel": "Method",
+      "lastModified": "2026-12-11",
+      "canonical": "/methodology/"
+    },
+    {
+      "path": "/move-in-day/",
+      "contentKey": "move-in-day",
+      "role": "guide",
+      "title": "Move-in day furniture placement: what goes where",
+      "description": "Plan what goes where before you unpack: keep exits clear, decide what movers should bring in first, and give them a sofa placement note with a fallback.",
+      "index": true,
+      "navLabel": "Move-in day placement",
+      "lastModified": "2026-12-21",
+      "canonical": "/move-in-day/"
     }
   ],
   "nav": [
@@ -250,6 +272,10 @@
     {
       "label": "Measuring",
       "href": "/measure/"
+    },
+    {
+      "label": "Method",
+      "href": "/methodology/"
     },
     {
       "label": "Rentals",
@@ -1800,6 +1826,14 @@
       "title": "Help",
       "links": [
         {
+          "label": "Move-in day placement",
+          "href": "/move-in-day/"
+        },
+        {
+          "label": "Method",
+          "href": "/methodology/"
+        },
+        {
           "label": "Contact",
           "href": "/contact/"
         }
@@ -1824,6 +1858,7 @@
     }
   ],
   "footerNote": "Practical room plans, starting with the furniture you own.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "accounts_missing",
     "deferred": [

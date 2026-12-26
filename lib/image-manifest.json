@@ -143,6 +143,58 @@
       }
     ]
   },
+  "/images/showcase-living-after.jpg": {
+    "width": 1248,
+    "height": 832,
+    "variants": [
+      {
+        "src": "/images/derived/showcase-living-after.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/showcase-living-after.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/showcase-living-after.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/showcase-living-after.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/showcase-small-after.jpg": {
+    "width": 1248,
+    "height": 832,
+    "variants": [
+      {
+        "src": "/images/derived/showcase-small-after.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/showcase-small-after.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/showcase-small-after.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/showcase-small-after.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/tape-measure-sofa.png": {
     "width": 1880,
     "height": 1253,

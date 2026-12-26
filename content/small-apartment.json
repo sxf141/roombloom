@@ -16,16 +16,16 @@
     },
     {
       "id": "test",
-      "title": "Try the room as you use it, from morning to night",
-      "body": "Measure each piece at its widest point. For a sofa, use the [furniture measurement sheet](/measure/) to note how much room its arms leave on either side. Mark the bed frame, table legs and wardrobe on the floor with tape. Work through these tests and record exactly where you get stuck, not just whether the furniture fits.",
+      "title": "How much space do you need to use each piece?",
+      "body": "Measure each piece at its widest point. For a sofa, use the [furniture measurement sheet](/measure/) to note how much room its arms leave on either side. Then [test whether your sofa can stay in the living room](/living-room/). Mark the bed frame, table legs and wardrobe on the floor with tape. Work through these tests and record exactly where you get stuck, not just whether the furniture fits.",
       "steps": [
         {
           "title": "Open the doors",
           "body": "Open the entrance door and check that it clears the table corner. Stand at the wardrobe and swing its door far enough to lift out a laundry basket. Mark the door swing and where your feet go."
         },
         {
-          "title": "Reach into a drawer",
-          "body": "Pull the deepest drawer all the way out and crouch to reach the back. Measure from the drawer front to the bed frame. If you can reach the item but can't step back with it, the layout hasn't passed."
+          "title": "Can the drawers open far enough for you to step back?",
+          "body": "For apartment-size furniture with drawers, measure the clear distance from the wall to the nearest obstacle. Subtract the drawer’s full travel and your actual step-back space to find the **maximum installed depth**. Compare that limit with the piece’s closed depth, including any gap behind it. If it’s too deep, test another wall before replacing it.\n\nThis 45 cm dresser needs 5 cm more space here. Start with 130 cm from the wall to the bed. Subtract 35 cm of drawer travel and 55 cm for stepping back. The maximum installed depth is **130 − 35 − 55 = 40 cm**, measured from the wall to the closed drawer front.\n\nMeasure your own step-back space with a tape measure. Open the drawer fully, crouch and step back with an item. Mark where your heels land with tape and measure from the fully open drawer to that mark. The 55 cm is an example, not a clearance standard.\n\nA 140 cm gap on another wall leaves 50 cm for depth (140 − 35 − 55). Check the door swing and make sure you can anchor the dresser securely before keeping it there."
         },
         {
           "title": "Sit down for a meal",
@@ -59,7 +59,7 @@
     {
       "id": "record",
       "title": "Record the results",
-      "body": "Return to [your furniture list](/#tool) and note separate measurements for each piece in use and put away. If a suggestion says to keep a cabinet but you can't open its drawer, [report the measurement issue](/contact/#wrong-result) and say whether the bed frame or a table leg blocks it. For a sofa in a separate living room, compare [two routes from the entrance to the seat and balcony](/living-room/). Use the [rental furniture trial](/rental/) to test one change without losing your original layout."
+      "body": "The 90 cm and 35 cm gaps describe the example studio, not what your room needs. Record your own bed-to-table gap, then measure from the chair back to the bed while someone sits at the table. Note whether another person can pass behind the diner without asking them to get up.\n\nUse a photo to [check which furniture can stay in your room](/). Enter your goal (\"I want to keep the dresser\") and your measurements for obstacles such as the bed frame and the door swing. Use those notes to decide what to move first. If you move the table, remeasure the gap and try walking behind the diner again.\n\nIf a suggestion says to keep a cabinet but you can't open its drawer, [report the measurement issue](/contact/#wrong-result) and say whether the bed frame or a table leg blocks it.\n\nFor a sofa in a separate living room, compare [two routes from the entrance to the seat and balcony](/living-room/). Use the [rental furniture trial](/rental/) to test one change without losing your original layout."
     }
   ]
 }

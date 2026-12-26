@@ -2,7 +2,7 @@
   "title": "Privacy Policy | Room Layout",
   "description": "Free furniture recognition runs on your device without uploading your photo. Learn what cloud analysis sends, how information is used and how to exercise your rights.",
   "h1": "Privacy policy",
-  "heroText": "Free recognition runs on your device. Your room photo is not uploaded. The paid cloud analysis described below, when available, sends your photo and measurements to our server.",
+  "heroText": "Free recognition runs on your device without uploading your room photo. If you choose the optional Pro review, our server sends the photo to OpenAI after you give permission.",
   "ctas": [
     {
       "label": "Contact us about privacy",
@@ -29,7 +29,7 @@
     {
       "id": "cloud",
       "title": "What cloud analysis sends",
-      "body": "If you use [paid cloud analysis](/pricing/) when available, your photo and measurements go to our server to generate your Keep, Move, Measure and Add lists.",
+      "body": "The free planner reads the photo on your device. Choosing a photo does not upload it. If you agree to an optional [Pro review](/pricing/) and start it, our server forwards the photo, selected goal, constraint and any question to OpenAI. We do not log, store or cache the photo. We request no stored completion; OpenAI may retain API data for abuse monitoring under its [API data policy](https://platform.openai.com/docs/guides/your-data).",
       "items": [
         {
           "title": "Plan information",

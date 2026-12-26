@@ -1,3 +1,4 @@
+import { readRoom } from './backend/room-vision.mjs';
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -115,7 +116,7 @@ export function cacheControlFor(pathname, status) {
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = (s) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
 const id = (p) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
 const cookieOf = (request, name) => (request.headers.get("cookie") || "").split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="))?.slice(name.length + 1) || null;
 
 async function hmac(secret, s) {
@@ -238,13 +239,13 @@ async function handleApi(request, env, url) {
     let name, props, eventId;
     if (event.name === 'page_view' && typeof event.props?.entrance === 'boolean') {
       name = 'page_view'; props = { entrance: event.props.entrance }; eventId = id('evt_');
-    } else if (['tool_start', 'result'].includes(event.name) && ['/', '/contact/'].includes(path)) {
+    } else if (['tool_start', 'result', 'task_start', 'task_complete', 'export'].includes(event.name) && ['/', '/contact/'].includes(path)) {
       const attempt = event.props?.attempt_id;
       if (typeof attempt !== 'string' || !/^[0-9a-f]{16}$/.test(attempt)) return json({ error: 'invalid_attempt' }, 422);
       const test = event.props.test === true || request.headers.has('x-shipsite-qa-visit') || /HeadlessChrome|Playwright/i.test(request.headers.get('user-agent') || '');
       if ((test && mode !== 'preview') || request.headers.get('dnt') === '1' || request.headers.get('sec-gpc') === '1') return json({ ok: true });
-      name = event.name === 'tool_start' ? 'task_start' : 'task_complete';
-      props = { attempt_id: attempt }; eventId = 'evt_' + hex(await sha256(`${name}:${attempt}`)).slice(0, 16);
+      name = ({tool_start: 'task_start', result: 'task_complete'})[event.name] ?? event.name;
+      props = { attempt_id: attempt, ...(test ? {test: true} : {}), ...(name === 'export' && event.props.format === 'png' ? {format: 'png'} : {}) }; eventId = name === 'export' ? id('evt_') : 'evt_' + hex(await sha256(`${name}:${attempt}`)).slice(0, 16);
     } else return json({ error: 'unsupported_event' }, 422);
     const now = Date.now(), minute = Math.floor(now / 60000);
     const source = (mode === 'preview' && request.headers.get('x-shipsite-qa-visit')) || ip;
@@ -257,7 +258,7 @@ async function handleApi(request, env, url) {
       if (counter.results[0].hits > 60) return json({ error: 'rate_limited' }, 429);
       await db.batch([
         db.prepare('DELETE FROM shipsite_events WHERE occurred_at < ?').bind(new Date(now - 90 * 86400000).toISOString()),
-        db.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?, ?, ?, ?, ?, '') ON CONFLICT(id) DO NOTHING").bind(eventId, name, path, JSON.stringify(props), new Date(now).toISOString()),
+        db.prepare("INSERT INTO shipsite_events (id,name,path,props,occurred_at,sid) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING").bind(eventId, name, path, JSON.stringify(props), new Date(now).toISOString(), typeof event.sid === 'string' && /^[0-9a-f]{16}$/.test(event.sid) ? event.sid : ''),
       ]);
       return json({ ok: true });
     }
@@ -333,6 +334,64 @@ async function handleApi(request, env, url) {
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json", "Set-Cookie": "sb_session=; Path=/; Max-Age=0; Secure; SameSite=Lax" } });
   }
 
+  if (pathname === "/api/results/week" && request.method === "GET") {
+    try {
+      const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+      const row = await db.prepare("SELECT COUNT(*) AS completed FROM shipsite_events WHERE name = 'task_complete' AND occurred_at >= ? AND COALESCE(json_extract(props,'$.test'),0) = 0").bind(cutoff).first();
+      if (!Number.isSafeInteger(row?.completed)) throw new Error();
+      return json({ completed: row.completed });
+    } catch { return json({ error: "count_unavailable" }, 503); }
+  }
+
+  if (pathname === "/api/redesign" && request.method === "POST") {
+    if (request.headers.get('origin') !== url.origin) return json({error:'origin'},403);
+    if (Number(request.headers.get('content-length')) > 9*1024*1024) return json({error:'photo_invalid'},413);
+    const form = await request.formData().catch(() => null);
+    const f = form?.get('photo');
+    if (form?.get('consent') !== 'true' || !(f instanceof File) || !['image/jpeg','image/png','image/webp'].includes(f.type) || f.size < 100 || f.size > 8*1024*1024) return json({error:'photo_invalid'},400);
+    if (!env.LLM_API_KEY) return json({error:'api_key_missing'},503);
+    if (await limited(db, 'ip:redesign:'+ip, 2, 86400000)) return json({error:'free_limit_reached'},429);
+    const mode = form.get('mode');
+    const style = String(form.get('style') || 'modern').slice(0,60);
+    const budget = String(form.get('budget') || '0').slice(0,32);
+    const keepSofa = form.get("keep_sofa") !== "false";
+    const rental = form.get("rental") === "true";
+    const extra = String(form.get("prompt") || "").slice(0, 300);
+
+    const rules = [
+      mode === "rearrange"
+        ? "Rearrange the existing furniture to open walkways and improve flow while keeping walls, windows, doors, and flooring strictly identical."
+        : `Restyle this exact room into a cohesive ${style} interior while strictly keeping the walls, windows, ceiling, and camera angle unchanged.`,
+      keepSofa ? "Keep the main existing sofa / largest seating piece recognizable." : "",
+      rental ? "Renter-friendly changes only: no drilling, no permanent renovations." : "",
+      budget === "0" ? "Zero-cost rearrangement only." : `Target soft-furnishing budget tier: ${budget}.`,
+      extra ? `Visitor request: ${extra}` : "",
+    ].filter(Boolean).join(" ");
+    const headers = {Authorization:`Bearer ${env.LLM_API_KEY}`};
+    const edit = new FormData();
+    edit.append('model','gpt-image-1');
+    edit.append('image', f, 'room.'+f.type.split('/')[1]);
+    edit.append('quality','low');
+    edit.append('prompt',rules);
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    let encoded = '';
+    for(let i=0;i<bytes.length;i+=24576) encoded+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
+    const [image, advice] = await Promise.all([
+      fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers,body:edit,signal:AbortSignal.timeout(78000)})
+        .then(res=>res.ok ? res.json():null).then(data=>data?.data?.[0]?.b64_json).catch(()=>null),
+      fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{...headers,'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify({model:'gpt-4o-mini',store:false,response_format:{type:'json_object'},max_tokens:800,messages:[
+        {role:'system',content:'Give practical room advice in English, no invented measurements. Return JSON with short strings keep, move, measure, buy and furniture (array of visible furniture names).'},
+        {role:'user',content:[{type:'text',text:rules},{type:'image_url',image_url:{url:`data:${f.type};base64,${encoded}`}}]}
+      ]})}).then(res=>res.json()).then(data=>JSON.parse(data.choices[0].message.content)).catch(()=>null)
+    ]);
+    const critique = {};
+    for (const key of ['keep','move','measure','buy']) if(typeof advice?.[key] === 'string') critique[key]=advice[key];
+    if(Array.isArray(advice?.furniture)) critique.furniture=advice.furniture.filter(v=>typeof v==='string').slice(0,24);
+    const imageUrl = image ? `data:image/png;base64,${image}` : null;
+    if (!imageUrl && !critique.keep) return json({error:'vision_error'},502);
+    return json({image_url:imageUrl,...critique});
+  }
+
   if (pathname === "/api/analyze" && request.method === "POST") {
     const s = await session(request, env);
     if (!s) return json({ error: "unauthorized" }, 401);
@@ -345,24 +404,16 @@ async function handleApi(request, env, url) {
     if (!a.pro || a.remaining <= 0) return json({ error: "allowance_exceeded", remaining: a.remaining, renews_at: a.renewsAt }, 429);
     const key = request.headers.get("Idempotency-Key");
     if (key) {
-      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
+      const hit = await db.prepare("SELECT answer FROM analyze_results WHERE account_id = ? AND idem = ? AND created_at > ?").bind(s.accountId, "openai/v1:" + key.slice(0, 64), new Date(Date.now() - 600_000).toISOString()).first();
       if (hit) return json({ ...JSON.parse(hit.answer), remaining: a.remaining });
     }
-    const prompt = `Review this room photo. Goal: ${photo.goal}. Constraint: ${photo.constraint}. ${photo.extra ? "Visitor question: " + photo.extra : ""} Return only a JSON object with keys keep, move, measure and buy. Write each value in English, in one to three actionable sentences. Do not include brands or links.`;
-    const base = (env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
-    const upstream = await fetch(base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + env.LLM_API_KEY }, body: JSON.stringify({ model: env.LLM_MODEL || "gemini-2.0-flash", messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:${photo.mime};base64,${photo.b64}` } }] }], max_tokens: 900 }) });
-    if (!upstream.ok) { console.error("vision_error", upstream.status); return json({ error: "vision_error" }, 502); }
-    const out = await upstream.json().catch(() => ({}));
-    const text = out?.choices?.[0]?.message?.content || "";
-    const m = text.match(/\{[\s\S]*\}/);
-    const answer = m ? JSON.parse(m[0]) : {};
-    if (!answer || typeof answer !== "object" || !answer.keep) { console.error("vision_error shape"); return json({ error: "vision_error" }, 502); }
-    for (const k of ["keep", "move", "measure", "buy"]) answer[k] = String(answer[k] ?? "").slice(0, 1200);
+    const answer = await readRoom(photo, env.LLM_API_KEY);
+    if (!answer) return json({ error: "vision_error" }, 502);
     const month = new Date().toISOString().slice(0, 7);
     await db.batch([
       db.prepare("INSERT INTO usage_counters (account_id, month, used) VALUES (?, ?, 1) ON CONFLICT(account_id, month) DO UPDATE SET used = used + 1").bind(s.accountId, month),
       db.prepare("DELETE FROM usage_counters WHERE month < ?").bind(new Date(Date.now() - 370 * 86400_000).toISOString().slice(0, 7)),
-      ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
+      ...(key ? [db.prepare("INSERT INTO analyze_results (account_id, idem, answer, created_at) VALUES (?, ?, ?, ?)").bind(s.accountId, "openai/v1:" + key.slice(0, 64), JSON.stringify(answer), new Date().toISOString())] : []),
     ]);
     const after = await allowance(env, s);
     const lines = [`Keep: ${answer.keep}`, `Move: ${answer.move}`, `Measure: ${answer.measure}`, `Add: ${answer.buy}`];
@@ -557,19 +608,60 @@ const isApiPath = (p) => p.startsWith("/api/");
 
 export { handleApi };
 
+// Preserve the production Worker's public alias, not arbitrary workers.dev hosts.
+const productionWorkerHost = "shipsite-site-prj-c51b3307-64c-roombloom.ksagold.workers.dev";
+
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || site.username || site.password || site.search || site.hash ||
+      url.port || url.protocol !== "https:" || !site.hostname.includes(".") ||
+      /(?:^|\.)(?:workers\.dev|pages\.dev|shipsite-preview\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  if ((url.hostname !== twin && url.hostname !== productionWorkerHost) ||
+      !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
+      /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
+      [...url.searchParams.keys()].some(key => /^(code|token|state|session_id)$/i.test(key))) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
+async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    const publicCss = res => res?.status === 200 && /^text\/css(?:\s*;|$)/i.test(res.headers.get("Content-Type")) &&
+      !res.headers.has("Set-Cookie") && !/private|no-store/i.test(res.headers.get("Cache-Control"));
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (publicCss(old) && old.headers.get("X-Shipsite-Style") === "1") return old;
+    } else if (ctx?.waitUntil && publicCss(response)) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     const apiUrl = new URL(request.url);
     if (isApiPath(apiUrl.pathname)) return handleApi(request, env, apiUrl);
-    // Only the retired public origin moves. APIs keep their existing handler above.
-    if (env.SHIPSITE_ENVIRONMENT === "production" &&
-        apiUrl.hostname === "shipsite-site-prj-c51b3307-64c-roombloom.ksagold.workers.dev" &&
-        (request.method === "GET" || request.method === "HEAD")) {
-      return Response.redirect(`https://roomrefit.app${apiUrl.pathname}${apiUrl.search}`, 301);
-    }
+    // Consolidate public aliases on the origin used by the sitemap.
+    const canonical = publicHostRedirect(request, env);
+    if (canonical) return Response.redirect(canonical, 301);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    const response = await env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    const response = await retainedStyle(request, asset, env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);

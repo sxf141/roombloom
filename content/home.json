@@ -50,24 +50,10 @@
     {
       "id": "example",
       "title": "Walk through a living room example",
-      "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/).",
+      "body": "This room already has seating and two useful tables. To open a path, try moving the smaller pieces first. For another way to test the route, see the [living room layout guide](/living-room/#example).",
       "items": [
-        {
-          "title": "Keep the sofa",
-          "body": "Treat the sofa as the fixed seat. Experiment with the lighter chairs and side table first."
-        },
-        {
-          "title": "Turn the chair",
-          "body": "Angle the chair beside the coffee table and try walking to the sofa again."
-        },
-        {
-          "title": "Measure the gap",
-          "body": "Check the narrowest distance from the table edge to the front of the chair, then compare it after turning the chair."
-        },
-        {
-          "title": "Test within reach",
-          "body": "Move the things you use most to the side table. Sit down and check whether you can reach them before deciding you need another table."
-        }
+        {"title": "Tree placement", "body": "For a Christmas room layout, the [U.S. Fire Administration](https://www.usfa.fema.gov/downloads/pdf/publications/winter-holiday-fires-infographic.pdf) recommends keeping the tree clear of exits and at least 3 feet from heat sources."},
+        {"title": "Cord placement", "body": "Before settling on a spot, trace the cord from the tree to the outlet. The [Electrical Safety Foundation](https://www.esfi.org/12-winter-holiday-safety-tips/) advises keeping cords out of walkways and away from the underside of rugs and furniture."}
       ]
     },
     {
@@ -108,10 +94,57 @@
     {
       "id": "start",
       "title": "Make room before you buy",
-      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, use the [small apartment guide](/small-apartment/) to allow for chair backs and open doors. If you rent, follow the [reversible furniture trial](/rental/) before settling on a new spot."
+      "body": "Try what you already own first. In an empty room, measure the footprint before moving furniture in. If the bed, desk and wardrobe share one space, allow for chair backs and open doors. If you rent, follow the [reversible furniture trial](/rental/) before settling on a new spot."
+    },
+    {
+      "id": "free-steps",
+      "title": "How the free planner works",
+      "steps": [
+        "Choose a room photo that shows the sofa and the route past it.",
+        "Review the furniture found on your device. Remove mistakes, add missing pieces and confirm the list.",
+        "Set a goal, such as keeping your sofa, and use the checklist to test a change before buying anything."
+      ]
+    },
+    {
+      "id": "free-lists",
+      "title": "What Free includes: keep, move, measure, add",
+      "body": "The free room layout planner sorts your next decisions into four lists.",
+      "items": [
+        "**Keep:** Start with pieces you already use.",
+        "**Move:** Try a different position for furniture that interrupts a walking route.",
+        "**Measure:** Check the tightest gap with a tape.",
+        "**Add:** Consider a new piece only after you know the space it must fit."
+      ]
+    },
+    {
+      "id": "own-photo",
+      "title": "What should I show in my room photo?",
+      "body": "Show the route you want to keep clear. For a path past the sofa, include the doorway. For a small apartment furniture layout, show the furniture in use.",
+      "items": [
+        {"title": "", "body": "**Can I keep my table and still get to the bed when someone is seated?** Pull the chair out to its usual seated position. Frame the table edge, chair back, bed edge and walking route together."},
+        {"title": "", "body": "**Test the short end first.** Leave the table in place. Have someone sit at the short end while you walk past to the bed. Use a tape measure to check the narrowest gap. Move the table only if the route is still blocked."},
+        {"title": "", "body": "**Never estimate centimeters from a photo.** See the [small apartment guide](/small-apartment/) for how to measure around furniture."}
+      ]
+    },
+    {
+      "id": "pro-fit",
+      "title": "When Pro is worth it",
+      "body": "If you need repeated cloud reviews after measuring, [compare Free with the planned Pro features](/pricing/)."
     }
   ],
   "faq": [
+    {
+      "question": "Do I need an account?",
+      "answer": "No. Free detection and the checklist run on your device."
+    },
+    {
+      "question": "What are the free planner’s limits?",
+      "answer": "Work with one JPG, PNG or WebP photo at a time. Confirm the furniture yourself and measure distances in the room. The result is not a scaled floor plan."
+    },
+    {
+      "question": "Is there a watermark?",
+      "answer": "No watermark is added to your room photo. The free result is a checklist, not a restyled image."
+    },
     {
       "question": "Do I need to measure first?",
       "answer": "No. Start with your photo and furniture list. The planner prioritizes what to measure; add your numbers to refine the advice."
