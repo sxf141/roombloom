@@ -1,0 +1,57 @@
+{
+  "title": "Try Furniture in My Room From a Photo (Free AI + 2D Size Check)",
+  "description": "See how a specific sofa, rug, lamp, or coffee table looks inside your real room photo before buying. Upload any store screenshot from IKEA, Amazon, or Wayfair and verify exact size in 2D.",
+  "h1": "Try Furniture in Your Room From a Photo",
+  "heroText": "Don't gamble on expensive furniture returns. Upload your room photo plus a screenshot of any sofa, table, or rug to preview how it looks — and verify whether it actually fits to scale.",
+  "ctas": [
+    { "label": "Try a Product in My Room →", "href": "/?mode=ai#tool", "primary": true },
+    { "label": "Check Exact Dimensions in 2D / 3D", "href": "/?preset=living#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "two-checks",
+      "title": "Why you need both visual preview AND 2D scale verification",
+      "body": "Buying furniture online breaks in two different ways: either the wood tone and silhouette clash with your lighting and sofa, or the piece looks great in the listing photo yet blocks your hallway door by 12 cm when delivered. Room Layout solves both in one workflow.",
+      "steps": [
+        { "title": "Screenshot the furniture item you want to buy", "body": "Grab a clean product photo from Amazon, IKEA, Wayfair, West Elm, or Facebook Marketplace — any brand works." },
+        { "title": "Run Try a Product mode in AI Photo Redesign", "body": "Upload your room photo + the product photo and tell the AI where to place it (for example: 'Replace the bulky ottoman with this round oak coffee table')." },
+        { "title": "Confirm real clearances in the 2D / 3D Planner", "body": "Type the listing's exact W × D cm or inches into the floor planner to make sure drawers, doors, and walkways stay unobstructed." }
+      ]
+    },
+    {
+      "id": "mistakes",
+      "title": "5 furniture buying mistakes this workflow prevents",
+      "body": "Check these dimensions before clicking checkout on any big-ticket piece.",
+      "table": {
+        "caption": "Most common furniture sizing traps",
+        "columns": ["Item", "Typical trap", "Safe rule of thumb"],
+        "rows": [
+          { "cells": ["Coffee table", "Too wide or too close to sofa", "Keep length ~2/3 of sofa width; leave 40–45 cm legroom"] },
+          { "cells": ["Area rug", "Too small ('postage stamp' rug)", "Front legs of sofa and chairs should sit on the rug (min 160×230 cm)"] },
+          { "cells": ["TV console", "Narrower than the wall-mounted TV", "Pick a console 15–30 cm wider than your TV screen width"] },
+          { "cells": ["Dining table", "Forgetting seated chair pull-out", "Add 80–90 cm clearance beyond table edge on every seated side"] },
+          { "cells": ["Sectional sofa", "Chaise blocks hallway or balcony door", "Always test door swing arcs in 2D before ordering left vs right chaise"] }
+        ]
+      }
+    },
+    {
+      "id": "related",
+      "title": "Compare with brand-locked room visualizers",
+      "body": "Looking for a brand-agnostic version of IKEA's visualizer? See our [IKEA Kreativ alternative](/alternatives/ikea-kreativ-alternative/) or read our [sofa measuring guide](/measure/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Try a Product work with furniture from any store?",
+      "answer": "Yes. Unlike store-locked AR apps, you can upload a photo or screenshot of furniture from IKEA, Amazon, Wayfair, Craigslist, or secondhand listings and preview it right inside your own room photo."
+    },
+    {
+      "question": "Can AI guarantee the exact centimeter fit on a photo alone?",
+      "answer": "No AI image generator can measure real walls from a single photo alone — that's why we pair Try a Product with our free to-scale 2D & 3D Floor Planner so you verify the real cm/inch fit before buying."
+    },
+    {
+      "question": "Is there a watermark or mandatory subscription?",
+      "answer": "You get 2 free daily AI previews and unlimited 2D/3D size checks with no signup, or a one-time $9 Room Pass for 30 credits while you shop."
+    }
+  ]
+}

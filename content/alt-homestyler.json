@@ -1,0 +1,58 @@
+{
+  "title": "Simple Homestyler Alternative for Renters & Fast Room Layouts",
+  "description": "Want a fast, lightweight Homestyler alternative that opens instantly in your browser without a steep learning curve? Compare Room Layout vs Homestyler for 2D/3D layouts and AI photo redesign.",
+  "h1": "Simple Homestyler Alternative for Fast Room Layouts",
+  "heroText": "Skip heavy 3D studio onboarding and account walls. Check real room clearances in 2D & 3D and preview realistic AI makeovers on your actual photo in under 60 seconds.",
+  "ctas": [
+    { "label": "Open Instant 2D / 3D Studio →", "href": "/?preset=living#tool", "primary": true },
+    { "label": "Preview AI Photo Redesign", "href": "/?mode=ai#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "title": "Room Layout vs. Homestyler: speed vs. heavy CAD depth",
+      "body": "Homestyler is a powerhouse 3D rendering suite with a huge model catalog for interior design enthusiasts and professionals willing to invest hours building scenes. Room Layout is built for the 90% of people who simply want to know: 'Will this furniture fit cleanly, and how will my actual room look refreshed?'",
+      "table": {
+        "caption": "Room Layout vs Homestyler comparison",
+        "columns": ["Category", "Room Layout (roomrefit.app)", "Homestyler"],
+        "rows": [
+          { "cells": ["Time to first working layout", "Under 60 seconds (zero signup)", "10–20 minutes (account + 3D editor setup)"] },
+          { "cells": ["Automatic walkway clearance math", "Yes — live gap lines, Fit score & door swing alerts", "Manual visual inspection"] },
+          { "cells": ["One-click Auto-Arrange", "Yes — generates 3 solved layouts respecting locked pieces", "Manual drag-and-drop placement"] },
+          { "cells": ["Real room photo Before/After AI", "Yes — 6 modes incl. Keep Sofa, Brush Mask & Product Swap", "3D-model-first workflow + AI render add-on"] },
+          { "cells": ["Lightweight mobile & laptop speed", "Instant SVG + Canvas 3D (no heavy WebGL lag)", "Heavy 3D WebGL viewport"] },
+          { "cells": ["Pricing", "Free 2D/3D forever · $9 one-time Room Pass · $6.99/mo Pro", "Free 1K renders · Paid plans from ~$4.90/mo"] }
+        ]
+      }
+    },
+    {
+      "id": "features",
+      "title": "Everything you need for real apartment layouts — without the bloat",
+      "body": "Every control in Room Layout exists to prevent real-world moving mistakes.",
+      "items": [
+        { "title": "Trace any existing floorplan", "body": "Upload a landlord listing floor plan as a semi-transparent underlay and place furniture directly on top." },
+        { "title": "Multi-room local workspace", "body": "Save Living Room, Bedroom, and Home Office plans side by side in your browser with instant URL sharing." },
+        { "title": "One-click 3D dollhouse orbit", "body": "Switch from 2D Blueprint to interactive 3D preview to check proportions and sightlines immediately." }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "Compare other room layout tools",
+      "body": "Check our [Free 3D Room Planner](/free-3d-room-planner/), [Planner 5D alternative](/alternatives/planner-5d-free/), or [IKEA Kreativ alternative](/alternatives/ikea-kreativ-alternative/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Room Layout run smoothly on older laptops and phones?",
+      "answer": "Yes. Because our 2D blueprint uses crisp SVG and our 3D dollhouse view uses lightweight HTML5 Canvas instead of heavy WebGL game engines, it opens instantly even on phones and Chromebooks."
+    },
+    {
+      "question": "Can I lock my heavy sofa and let the tool auto-arrange the rest?",
+      "answer": "Yes. Select your sofa or bed, click Lock, and press Auto-Arrange to compare 3 solved layouts (Open Walkway, Grouped Zone, and Daylight Flow) with live fit scores."
+    },
+    {
+      "question": "Do I need to install software or create an account?",
+      "answer": "No software and no account required — start designing in 2D/3D or previewing AI room makeovers immediately."
+    }
+  ]
+}

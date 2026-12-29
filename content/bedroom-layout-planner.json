@@ -1,0 +1,56 @@
+{
+  "title": "Small Bedroom Layout Planner: 10×10 & 12×12 Room Ideas",
+  "description": "Test queen or full bed placement, nightstand widths, and dresser drawer clearances in a 10×10 or 12×12 bedroom. Free to-scale 2D & 3D bedroom planner plus AI makeover previews.",
+  "h1": "Small Bedroom Layout Planner (10×10 & 12×12)",
+  "heroText": "Find the best wall for your bed, verify closet and entry door swings, and keep comfortable walking aisles on both sides before moving heavy bedroom furniture.",
+  "ctas": [
+    { "label": "Open Bedroom Preset (2D / 3D) →", "href": "/?preset=bedroom#tool", "primary": true },
+    { "label": "Preview AI Bedroom Makeover", "href": "/?mode=ai#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "bed-sizes",
+      "title": "Can a queen bed fit comfortably in a 10×10 ft bedroom?",
+      "body": "A standard US queen mattress is 60 × 80 in (152 × 203 cm), and the bed frame adds 5–10 cm around the edges. In a 10 × 10 ft (305 × 305 cm) bedroom, centering a queen bed leaves roughly 70 cm (27 in) on each side and 90 cm (35 in) at the foot — enough for slim nightstands, but a deep dresser at the foot will feel cramped unless it stays under 45 cm deep.",
+      "table": {
+        "caption": "Small bedroom clearance cheat sheet",
+        "columns": ["Bedroom zone", "Tight minimum", "Comfortable target", "Quick layout tip"],
+        "rows": [
+          { "cells": ["Walkway beside bed", "55 cm (22 in)", "70–75 cm (28–30 in)", "Use 40–45 cm wide nightstands in 10×10 rooms"] },
+          { "cells": ["Foot of bed to wall or dresser", "65 cm (26 in)", "90 cm (36 in)", "Add 45 cm extra when dresser drawers pull fully open"] },
+          { "cells": ["Swing closet or entry door", "80 × 80 cm clear", "90 × 90 cm clear", "Never let a bed corner clip the door arc"] },
+          { "cells": ["Desk chair pull-out (bedroom office)", "75 cm (30 in)", "90 cm (36 in)", "Float a slim 55 cm deep desk facing the window"] }
+        ]
+      }
+    },
+    {
+      "id": "workflow",
+      "title": "How to arrange a small bedroom step by step",
+      "body": "Launch the [Bedroom preset](/?preset=bedroom#tool), switch units to inches or cm, and test two layouts side by side using My Rooms.",
+      "steps": [
+        { "title": "Enter exact room dimensions & door locations", "body": "Drag the entry door and add a second door if your closet swings outward into the room." },
+        { "title": "Lock the bed on the longest solid wall", "body": "Avoid blocking windows or radiators when possible, then lock the bed and run Auto-Arrange to place the dresser and nightstands." },
+        { "title": "Inspect clutter and lighting in AI Photo Redesign", "body": "Upload a quick photo of your bedroom and run Declutter Room or Warm Minimal restyle to see how a rug and bedside lamps calm the space." }
+      ]
+    },
+    {
+      "id": "related",
+      "title": "More small-space tools",
+      "body": "Living in a rental or combined space? Check our [rental furniture placement guide](/rental/), [studio apartment layout planner](/studio-apartment-layout/), and [measuring worksheet](/measure/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Should you push a bed into the corner of a small bedroom?",
+      "answer": "For solo sleepers in rooms narrower than 2.8 m (9 ft), pushing one side against the wall frees up a generous walkway for a desk or dresser. For couples, keep at least 55–60 cm clear on both sides."
+    },
+    {
+      "question": "How much space do I need in front of a bedroom dresser?",
+      "answer": "Allow at least 85–90 cm (34–36 in) from the front of the dresser to the foot of the bed so you can stand comfortably while opening drawers."
+    },
+    {
+      "question": "Can I switch between inches and centimeters in the bedroom planner?",
+      "answer": "Yes. Click cm or in in the top toolbar at any time to enter US feet/inches (e.g., 120 × 120 in for a 10×10 ft room) or metric centimeters."
+    }
+  ]
+}

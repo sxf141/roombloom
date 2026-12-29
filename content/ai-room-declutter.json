@@ -1,0 +1,52 @@
+{
+  "title": "Free AI Room Declutter Tool — Clear Clutter From Room Photos",
+  "description": "Remove boxes, laundry, cables, and visual mess from a room photo in one click using AI. Keep your real sofa, bed, and walls identical — ideal for rentals, listings, and planning.",
+  "h1": "Free AI Room Declutter Tool",
+  "heroText": "Erase moving boxes, floor piles, tangled desk cables, and stray clutter from any room photo in seconds while keeping your real furniture and walls untouched.",
+  "ctas": [
+    { "label": "Declutter My Room Photo →", "href": "/?mode=ai#tool", "primary": true },
+    { "label": "Re-Plan Layout in 2D / 3D", "href": "/?preset=bedroom#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "use-cases",
+      "title": "When 1-click AI decluttering beats a full restyle",
+      "body": "Sometimes your furniture layout is fine — you just can't see the real room underneath moving boxes, clothes chairs, or tangled power strips. Declutter Room mode strips away visual noise without replacing your sofa, bed, or walls.",
+      "items": [
+        { "title": "Rental & sublet listing photos", "body": "Clean up everyday toiletries, laundry baskets, and desk clutter before posting an apartment listing while keeping the actual space honest." },
+        { "title": "Pre-organization motivation", "body": "See exactly how calm your bedroom or home office will look once floor boxes and cables are tucked away." },
+        { "title": "Spot hidden walkway space", "body": "Clearing floor mess reveals usable corners for slim storage benches, baskets, or floor lamps." },
+        { "title": "Combine with Brush Mask Edit", "body": "Need to erase one stubborn bulky ottoman or old chair? Switch straight to Brush Mask Edit and paint only that item." }
+      ]
+    },
+    {
+      "id": "tips",
+      "title": "3 quick physical fixes after decluttering",
+      "body": "Every AI declutter run includes a tailored Keep / Move / Measure / Add checklist plus shoppable storage ideas so you can replicate the result in real life.",
+      "steps": [
+        { "title": "Hide cords in one under-desk tray", "body": "A $20 clamp-on cable tray clears the visual clutter beneath desks and TV consoles without drilling." },
+        { "title": "Replace open floor piles with matching baskets", "body": "Three woven bookcase baskets consolidate loose chargers, mail, and throws into clean closed rectangles." },
+        { "title": "Check hidden floor flow in 2D", "body": "Once stray clutter is gone, test whether shifting a side table or coffee table opens a wider walkway." }
+      ]
+    },
+    {
+      "id": "related",
+      "title": "Related photo & layout tools",
+      "body": "Want to furnish an empty space or test a specific storage piece? Try [Empty Room Virtual Staging](/empty-room-virtual-staging/), [Try Furniture in My Room](/try-furniture-in-my-room/), or our [Small Home Office Planner](/home-office-layout/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will AI Room Declutter delete my actual bed or sofa?",
+      "answer": "No. Declutter Room mode specifically targets loose boxes, papers, cables, laundry, and floor mess while preserving your major furniture and exact room architecture."
+    },
+    {
+      "question": "How do I remove just one specific object from my room photo?",
+      "answer": "Switch to Brush Mask Edit inside AI Photo Redesign, paint over that single item, and type 'remove this item and restore the floor and wall naturally'."
+    },
+    {
+      "question": "Is the AI declutter tool free to try?",
+      "answer": "Yes — you get 2 free daily AI previews with no login required, plus a one-time $9 Room Pass for 30 credits if you are cleaning up a full home or multi-room listing."
+    }
+  ]
+}

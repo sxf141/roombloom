@@ -1,0 +1,57 @@
+{
+  "title": "Free Planner 5D Alternative — No Signup, 2D/3D + AI Redesign",
+  "description": "Looking for a simpler, free Planner 5D alternative with no locked furniture catalog or forced signup? Compare Room Layout vs Planner 5D for 2D floor plans, 3D views, and real photo AI makeovers.",
+  "h1": "Free Planner 5D Alternative (No Signup Required)",
+  "heroText": "Get instant to-scale 2D floor plans, interactive 3D dollhouse views, L-shaped rooms, and real-photo AI makeovers — without paywalled furniture items or mandatory account walls.",
+  "ctas": [
+    { "label": "Try Free 2D / 3D Planner Now →", "href": "/?preset=living#tool", "primary": true },
+    { "label": "Compare Plans ($0 & $9 One-Time)", "href": "/pricing/", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "title": "Room Layout vs. Planner 5D: honest side-by-side comparison",
+      "body": "Planner 5D is a strong multi-floor architectural suite if you are designing a whole house from scratch and want realistic 3D renders on a subscription. But if you just want to test whether your sofa, sectional, or queen bed fits your apartment — and see realistic AI makeovers on your real room photo — Room Layout gets you answers in under 2 minutes.",
+      "table": {
+        "caption": "Room Layout vs Planner 5D comparison",
+        "columns": ["Feature", "Room Layout (roomrefit.app)", "Planner 5D"],
+        "rows": [
+          { "cells": ["Start without account", "Yes — 100% instant in browser", "Account required to save & export"] },
+          { "cells": ["Full furniture catalog free", "Yes — all 21 to-scale pieces + custom W×D", "Many catalog items locked behind Premium"] },
+          { "cells": ["Live walkway & door-swing math", "Automatic live cm/in gap badges + Fit score", "Manual ruler measurements"] },
+          { "cells": ["2D & 3D preview", "Instant 2D Blueprint + 3D Dollhouse View", "Detailed 2D & 3D multi-story builder"] },
+          { "cells": ["Real-photo AI redesign", "6 modes: Rearrange, Restyle, Staging, Declutter, Mask, Product", "AI room scan & decor styles"] },
+          { "cells": ["Pricing model", "Free 2D/3D forever · $9 one-time Room Pass · $6.99/mo Pro", "Subscription (~$4.99/mo billed yearly or monthly)"] }
+        ]
+      }
+    },
+    {
+      "id": "when-to-pick",
+      "title": "Which tool fits your project?",
+      "body": "Pick the right tool based on what you are actually doing this weekend.",
+      "items": [
+        { "title": "Choose Room Layout if...", "body": "You are a renter, mover, or homeowner rearranging existing furniture, testing an L-sectional or new bed size, checking door swings, or previewing AI makeovers on your actual room photo without signing up." },
+        { "title": "Choose Planner 5D if...", "body": "You are designing a multi-story house build from bare walls with custom roofing, staircases, exterior landscaping, and high-res 3D raytraced renders." }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "Explore more comparisons",
+      "body": "Also comparing other room tools? See our [Homestyler alternative](/alternatives/homestyler-alternative/), [IKEA Kreativ alternative](/alternatives/ikea-kreativ-alternative/), and [REimagineHome alternative](/alternatives/reimaginehome-alternative/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I export my floor plan for free without upgrading?",
+      "answer": "Yes. Both 2D Blueprint PNG export, 3D Dollhouse PNG snapshots, multi-room local saves, and shareable URL links are 100% free with no account."
+    },
+    {
+      "question": "Does Room Layout support L-shaped rooms and custom furniture dimensions?",
+      "answer": "Yes. Toggle L-Shape for wall cutouts, drag multiple doors and windows along walls, and type exact cm or inch width and depth for any piece."
+    },
+    {
+      "question": "Can I use it without paying a monthly subscription?",
+      "answer": "Yes. The 2D/3D planner is free forever, you get 2 free daily AI photo previews, and if you want 30 extra AI credits you can buy a $9 one-time Room Pass with zero recurring billing."
+    }
+  ]
+}

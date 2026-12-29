@@ -1,16 +1,16 @@
 {
-  "title": "Room Layout Planner: Arrange Your Existing Furniture From a Photo",
-  "description": "Choose a room photo, confirm your furniture and plan what to keep, move and measure before buying. Free on-device furniture detection, with no account required.",
+  "title": "Free 2D & 3D Room Layout Planner + AI Room Redesign | RoomRefit",
+  "description": "Free to-scale 2D & 3D room planner and AI room redesign tool. Preview realistic Before/After makeovers keeping your sofa and walls intact, check walkway clearances and door swings — no signup needed.",
   "brandName": "Room Layout",
-  "domain": "roombloom.shipsite-preview.dev",
+  "domain": "roomrefit.app",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Room Layout Planner: Arrange Your Existing Furniture From a Photo",
-      "description": "Choose a room photo, confirm your furniture and plan what to keep, move and measure before buying. Free on-device furniture detection, with no account required.",
+      "title": "Free 2D & 3D Room Layout Planner + AI Room Redesign | RoomRefit",
+      "description": "Free to-scale 2D & 3D room planner and AI room redesign tool. Preview realistic Before/After makeovers keeping your sofa and walls intact, check walkway clearances and door swings — no signup needed.",
       "index": true,
       "canonical": "/",
       "navLabel": "Planner",
@@ -42,13 +42,13 @@
       "copyContractRef": "copy:c495e4517ada755416b8ff3bc8e6db96cc64da994ee3bb31f096d45f6f5b0d64",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-29"
     },
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Room Layout Tool Pricing — Free and Pro Plans for the Room Refit Planner",
-      "description": "Plans and pricing for the room layout tool: upload a photo of your real room, keep your sofa, get furniture arrangement advice. Free to start; Pro for full layouts.",
+      "title": "Room Layout Pricing — Free 2D/3D Planner, $9 Room Pass & Pro",
+      "description": "Free to-scale 2D & 3D floor planner forever, a one-time $9 Room Pass for 30 non-expiring AI photo redesigns, or Pro for 60 monthly AI runs. No forced subscription.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -71,7 +71,7 @@
       "copyContractRef": "copy:7e08d24d9317513dbe8870476462cb29a49f992a4ec72c2a4d33b0af064c40ca",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-07"
+      "lastModified": "2026-12-29"
     },
     {
       "path": "/privacy/",
@@ -252,8 +252,140 @@
       "description": "Plan what goes where before you unpack: keep exits clear, decide what movers should bring in first, and give them a sofa placement note with a fallback.",
       "index": true,
       "navLabel": "Move-in day placement",
-      "lastModified": "2026-12-21",
+      "lastModified": "2026-12-29",
       "canonical": "/move-in-day/"
+    },
+    {
+      "path": "/l-shaped-living-room/",
+      "contentKey": "l-shaped-living-room",
+      "role": "guide",
+      "title": "L-Shaped Living Room Layout Planner (Free 2D & 3D Tool)",
+      "description": "Plan an L-shaped living room or open-plan studio to exact scale. Place an L-sectional sofa, test corner cutouts, verify door swings in 2D & 3D, and preview AI makeovers free.",
+      "index": true,
+      "navLabel": "L-shaped living rooms",
+      "lastModified": "2026-12-29",
+      "canonical": "/l-shaped-living-room/"
+    },
+    {
+      "path": "/free-3d-room-planner/",
+      "contentKey": "free-3d-room-planner",
+      "role": "guide",
+      "title": "Free 3D Room Planner Online — No Signup or Download",
+      "description": "Design your room in to-scale 2D and switch instantly to an interactive 3D dollhouse preview in your browser. Free forever, works in cm or inches, no account or download required.",
+      "index": true,
+      "navLabel": "Free 3D room planner",
+      "lastModified": "2026-12-29",
+      "canonical": "/free-3d-room-planner/"
+    },
+    {
+      "path": "/bedroom-layout-planner/",
+      "contentKey": "bedroom-layout-planner",
+      "role": "guide",
+      "title": "Small Bedroom Layout Planner: 10×10 & 12×12 Room Ideas",
+      "description": "Test queen or full bed placement, nightstand widths, and dresser drawer clearances in a 10×10 or 12×12 bedroom. Free to-scale 2D & 3D bedroom planner plus AI makeover previews.",
+      "index": true,
+      "navLabel": "Small bedroom planner",
+      "lastModified": "2026-12-29",
+      "canonical": "/bedroom-layout-planner/"
+    },
+    {
+      "path": "/studio-apartment-layout/",
+      "contentKey": "studio-apartment-layout",
+      "role": "guide",
+      "title": "Studio Apartment Layout Planner: Separate Sleep & Living Zones",
+      "description": "Design a studio apartment floor plan to scale in 2D and 3D. Separate bed, sofa, and desk zones, verify walkways around L-shaped walls, and preview renter-friendly AI makeovers free.",
+      "index": true,
+      "navLabel": "Studio apartment planner",
+      "lastModified": "2026-12-29",
+      "canonical": "/studio-apartment-layout/"
+    },
+    {
+      "path": "/empty-room-virtual-staging/",
+      "contentKey": "empty-room-virtual-staging",
+      "role": "guide",
+      "title": "Free AI Virtual Staging for Empty Rooms — Instant Before & After",
+      "description": "Virtually stage an empty apartment, rental listing, or new home photo in seconds with AI. Keep real walls, floors, and windows intact, then verify furniture scale in 2D & 3D.",
+      "index": true,
+      "navLabel": "AI virtual staging",
+      "lastModified": "2026-12-29",
+      "canonical": "/empty-room-virtual-staging/"
+    },
+    {
+      "path": "/ai-room-declutter/",
+      "contentKey": "ai-room-declutter",
+      "role": "guide",
+      "title": "Free AI Room Declutter Tool — Clear Clutter From Room Photos",
+      "description": "Remove boxes, laundry, cables, and visual mess from a room photo in one click using AI. Keep your real sofa, bed, and walls identical — ideal for rentals, listings, and planning.",
+      "index": true,
+      "navLabel": "AI room declutter",
+      "lastModified": "2026-12-29",
+      "canonical": "/ai-room-declutter/"
+    },
+    {
+      "path": "/try-furniture-in-my-room/",
+      "contentKey": "try-furniture-in-my-room",
+      "role": "guide",
+      "title": "Try Furniture in My Room From a Photo (Free AI + 2D Size Check)",
+      "description": "See how a specific sofa, rug, lamp, or coffee table looks inside your real room photo before buying. Upload any store screenshot from IKEA, Amazon, or Wayfair and verify exact size in 2D.",
+      "index": true,
+      "navLabel": "Try furniture in my room",
+      "lastModified": "2026-12-29",
+      "canonical": "/try-furniture-in-my-room/"
+    },
+    {
+      "path": "/home-office-layout/",
+      "contentKey": "home-office-layout",
+      "role": "guide",
+      "title": "Small Home Office Layout Planner: Desk, Lighting & Cable Flow",
+      "description": "Plan a productive small home office in 2D and 3D. Test desk orientation to stop screen glare, check office chair roll-out clearance, and preview clutter-free AI office makeovers.",
+      "index": true,
+      "navLabel": "Home office planner",
+      "lastModified": "2026-12-29",
+      "canonical": "/home-office-layout/"
+    },
+    {
+      "path": "/alternatives/planner-5d-free/",
+      "contentKey": "alt-planner-5d",
+      "role": "guide",
+      "title": "Free Planner 5D Alternative — No Signup, 2D/3D + AI Redesign",
+      "description": "Looking for a simpler, free Planner 5D alternative with no locked furniture catalog or forced signup? Compare Room Layout vs Planner 5D for 2D floor plans, 3D views, and real photo AI makeovers.",
+      "index": true,
+      "navLabel": "Planner 5D alternative",
+      "lastModified": "2026-12-29",
+      "canonical": "/alternatives/planner-5d-free/"
+    },
+    {
+      "path": "/alternatives/ikea-kreativ-alternative/",
+      "contentKey": "alt-ikea-kreativ",
+      "role": "guide",
+      "title": "IKEA Kreativ Alternative That Works With Any Furniture Brand",
+      "description": "Love IKEA Kreativ's idea of previewing furniture in your real room, but want to keep your own sofa or test pieces from Amazon, Wayfair, and secondhand finds? Try Room Layout free.",
+      "index": true,
+      "navLabel": "IKEA Kreativ alternative",
+      "lastModified": "2026-12-29",
+      "canonical": "/alternatives/ikea-kreativ-alternative/"
+    },
+    {
+      "path": "/alternatives/reimaginehome-alternative/",
+      "contentKey": "alt-reimaginehome",
+      "role": "guide",
+      "title": "REimagineHome Alternative — $9 One-Time Room Pass + Real 2D Scale",
+      "description": "Tired of $19–$36/month AI interior design subscriptions and renders with impossible furniture sizes? Compare Room Layout vs REimagineHome: one-time $9 Room Pass + built-in 2D/3D scale verification.",
+      "index": true,
+      "navLabel": "REimagineHome alternative",
+      "lastModified": "2026-12-29",
+      "canonical": "/alternatives/reimaginehome-alternative/"
+    },
+    {
+      "path": "/alternatives/homestyler-alternative/",
+      "contentKey": "alt-homestyler",
+      "role": "guide",
+      "title": "Simple Homestyler Alternative for Renters & Fast Room Layouts",
+      "description": "Want a fast, lightweight Homestyler alternative that opens instantly in your browser without a steep learning curve? Compare Room Layout vs Homestyler for 2D/3D layouts and AI photo redesign.",
+      "index": true,
+      "navLabel": "Homestyler alternative",
+      "lastModified": "2026-12-29",
+      "canonical": "/alternatives/homestyler-alternative/"
     }
   ],
   "nav": [
@@ -1810,50 +1942,47 @@
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "Product",
+      "title": "Room Tools",
       "links": [
-        {
-          "label": "Planner",
-          "href": "/"
-        },
-        {
-          "label": "Pricing",
-          "href": "/pricing/"
-        }
+        { "label": "2D / 3D Studio", "href": "/" },
+        { "label": "Free 3D Room Planner", "href": "/free-3d-room-planner/" },
+        { "label": "AI Virtual Staging", "href": "/empty-room-virtual-staging/" },
+        { "label": "AI Room Declutter", "href": "/ai-room-declutter/" },
+        { "label": "Try Furniture in My Room", "href": "/try-furniture-in-my-room/" },
+        { "label": "Pricing ($0 & $9 Pass)", "href": "/pricing/" }
       ]
     },
     {
-      "title": "Help",
+      "title": "Room Layouts",
       "links": [
-        {
-          "label": "Move-in day placement",
-          "href": "/move-in-day/"
-        },
-        {
-          "label": "Method",
-          "href": "/methodology/"
-        },
-        {
-          "label": "Contact",
-          "href": "/contact/"
-        }
+        { "label": "L-Shaped Living Rooms", "href": "/l-shaped-living-room/" },
+        { "label": "Small Bedroom Planner", "href": "/bedroom-layout-planner/" },
+        { "label": "Studio Apartment Layout", "href": "/studio-apartment-layout/" },
+        { "label": "Home Office Planner", "href": "/home-office-layout/" },
+        { "label": "Living Room Guide", "href": "/living-room/" },
+        { "label": "Small Apartments", "href": "/small-apartment/" }
       ]
     },
     {
-      "title": "Policies",
+      "title": "Alternatives",
       "links": [
-        {
-          "label": "Privacy",
-          "href": "/privacy/"
-        },
-        {
-          "label": "Terms",
-          "href": "/terms/"
-        },
-        {
-          "label": "Refund policy",
-          "href": "/refund/"
-        }
+        { "label": "Planner 5D Alternative", "href": "/alternatives/planner-5d-free/" },
+        { "label": "IKEA Kreativ Alternative", "href": "/alternatives/ikea-kreativ-alternative/" },
+        { "label": "REimagineHome Alternative", "href": "/alternatives/reimaginehome-alternative/" },
+        { "label": "Homestyler Alternative", "href": "/alternatives/homestyler-alternative/" },
+        { "label": "Move-In Day Placement", "href": "/move-in-day/" },
+        { "label": "Method & Measuring", "href": "/methodology/" }
+      ]
+    },
+    {
+      "title": "Policies & Help",
+      "links": [
+        { "label": "Rental Tips", "href": "/rental/" },
+        { "label": "Measuring Sheet", "href": "/measure/" },
+        { "label": "Contact", "href": "/contact/" },
+        { "label": "Privacy", "href": "/privacy/" },
+        { "label": "Terms", "href": "/terms/" },
+        { "label": "Refund policy", "href": "/refund/" }
       ]
     }
   ],

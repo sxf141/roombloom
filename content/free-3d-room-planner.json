@@ -1,0 +1,57 @@
+{
+  "title": "Free 3D Room Planner Online — No Signup or Download",
+  "description": "Design your room in to-scale 2D and switch instantly to an interactive 3D dollhouse preview in your browser. Free forever, works in cm or inches, no account or download required.",
+  "h1": "Free 3D Room Planner Online (No Signup)",
+  "heroText": "Draw your room dimensions in seconds, drag to-scale furniture with live walkway clearance checks, and orbit your layout in 3D right in the browser.",
+  "ctas": [
+    { "label": "Launch Free 2D / 3D Planner →", "href": "/?preset=living#tool", "primary": true },
+    { "label": "Try AI Room Photo Redesign", "href": "/?mode=ai#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "why-browser-3d",
+      "title": "Why start with a lightweight 2D + 3D browser planner",
+      "body": "Heavy desktop CAD suites and sign-up-walled 3D apps slow you down when you only want to check whether a sofa, desk, or queen bed fits your room. Room Layout pairs instant to-scale 2D blueprint math with an automatic cutaway 3D dollhouse view — with zero downloads and zero paywalled furniture.",
+      "items": [
+        { "title": "Instant 2D to 3D sync", "body": "Switch between 2D Blueprint and 3D Dollhouse Preview in one click. Rotating or resizing a piece updates both views live." },
+        { "title": "360° orbit and quick angles", "body": "Drag anywhere to orbit around your space, or jump between Corner, Front, Right angle, and Bird's-eye views." },
+        { "title": "Export 2D blueprints & 3D snapshots", "body": "Save crisp PNG images or generate a shareable URL link to send your room plan to a partner, roommate, or mover." },
+        { "title": "Real clearance verification", "body": "Automatic red/amber/green indicators warn you the moment a bed or dresser blocks a door swing or squeezes a walkway." }
+      ]
+    },
+    {
+      "id": "presets",
+      "title": "Built-in starter room templates",
+      "body": "Skip starting from a blank rectangle. Open a realistic starter room and adjust dimensions in cm or inches.",
+      "table": {
+        "caption": "Included free 2D & 3D starter presets",
+        "columns": ["Room preset", "Default size", "Included pieces", "Best for"],
+        "rows": [
+          { "cells": ["Living room", "4.20 m × 3.40 m", "Sofa, coffee table, TV stand, rug, armchair, lamp", "Testing sofa vs TV distance & hallway flow"] },
+          { "cells": ["Bedroom", "3.80 m × 3.30 m", "Queen bed, 2 nightstands, dresser, rug, plant", "Checking closet & entry door clearance"] },
+          { "cells": ["Home office", "3.20 m × 2.80 m", "Desk, office chair, bookcase, lounge chair, lamp", "Daylight glare & chair roll-out space"] },
+          { "cells": ["L-Shape Studio", "5.00 m × 3.80 m", "L-cutout wall, single bed, loveseat, desk, 2 doors", "Small apartments & combined sleep/work zones"] }
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "title": "Compare with heavy 3D design suites",
+      "body": "Switching from another tool? Read our honest comparisons against [Planner 5D](/alternatives/planner-5d-free/) and [Homestyler](/alternatives/homestyler-alternative/), or test an [L-shaped living room layout](/l-shaped-living-room/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the 3D room planner really free with no account?",
+      "answer": "Yes. Both the 2D to-scale planner and the interactive 3D Dollhouse Preview are 100% free with unlimited edits, multi-room local saves, URL sharing, and PNG downloads — no signup required."
+    },
+    {
+      "question": "Does it work on Mac, Windows, and mobile browsers?",
+      "answer": "Yes. The 3D preview uses lightweight native HTML5 Canvas rendering, so it loads instantly on laptops, tablets, and phones without heavy WebGL plugins or app store downloads."
+    },
+    {
+      "question": "Can I also see a photorealistic makeover of my actual room photo?",
+      "answer": "Yes. Switch to the AI Photo Redesign tab inside the same studio to preview real Before/After transformations, virtual staging, decluttering, or product placement on your own photo."
+    }
+  ]
+}

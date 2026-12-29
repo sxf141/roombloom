@@ -684,6 +684,18 @@ export default function Room3DPreview({
     ctx.textBaseline = "middle";
     ctx.fillText(dimText, 24, cssH - 24);
 
+    // Subtle brand attribution bottom-right (carries cleanly into saved 3D PNGs)
+    const brandText = "roomrefit.app";
+    ctx.font = "700 12px system-ui, -apple-system, sans-serif";
+    const brandW = ctx.measureText(brandText).width + 20;
+    ctx.fillStyle = "rgba(20, 83, 60, 0.88)";
+    ctx.beginPath();
+    ctx.roundRect(cssW - brandW - 14, cssH - 36, brandW, 24, 999);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.fillText(brandText, cssW - brandW / 2 - 14, cssH - 24);
+
     ctx.restore();
   }, [analysis.blockedDoorIds, analysis.collidingIds, analysis.cutoutBlockedIds, analysis.doorBlockedIds, analysis.windowBlockedIds, camDir.x, camDir.y, pieces, projectPoint, room, selectedId, unit]);
 

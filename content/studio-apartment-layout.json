@@ -1,0 +1,56 @@
+{
+  "title": "Studio Apartment Layout Planner: Separate Sleep & Living Zones",
+  "description": "Design a studio apartment floor plan to scale in 2D and 3D. Separate bed, sofa, and desk zones, verify walkways around L-shaped walls, and preview renter-friendly AI makeovers free.",
+  "h1": "Studio Apartment Layout Planner (Free 2D & 3D)",
+  "heroText": "Carve distinct sleeping, lounging, and work zones out of one open room — without blocking daylight or squeezing doorways.",
+  "ctas": [
+    { "label": "Open Studio Preset (2D / 3D) →", "href": "/?preset=studio#tool", "primary": true },
+    { "label": "Redesign My Studio Photo", "href": "/?mode=ai#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "zoning-rules",
+      "title": "3 studio apartment layout rules that double usable space",
+      "body": "The biggest mistake in a 300–450 sq ft studio is lining every piece of furniture flat against the perimeter walls, which turns the center into an awkward bowling alley. Floating one anchor piece — like a loveseat or open bookcase — creates two calm zones while keeping daylight flowing across the whole apartment.",
+      "items": [
+        { "title": "Anchor each zone with its own rug", "body": "Use a 160 × 230 cm rug under the seating cluster so your eye reads a living room separate from the bed." },
+        { "title": "Keep the window wall open for living or desk work", "body": "Tuck the bed into the darker interior alcove or L-shaped niche where you sleep, leaving natural light for daytime seating." },
+        { "title": "Respect the 80 cm main spine", "body": "Maintain one unbroken 80–90 cm walkway from the entry door straight through to the bathroom, kitchenette, and window." }
+      ]
+    },
+    {
+      "id": "dimensions",
+      "title": "Space-saving furniture dimensions for studios",
+      "body": "Compare standard apartment pieces against compact studio equivalents before buying.",
+      "table": {
+        "caption": "Compact studio furniture sizing guide",
+        "columns": ["Furniture piece", "Standard size", "Studio-friendly size", "Space saved"],
+        "rows": [
+          { "cells": ["Sofa / Loveseat", "215 × 95 cm", "160 × 85 cm loveseat", "+55 cm wall width"] },
+          { "cells": ["Coffee table", "120 × 65 cm rect", "75–85 cm round table", "No sharp corner pinch"] },
+          { "cells": ["Desk", "150 × 75 cm", "115 × 58 cm slim desk", "+17 cm walkway depth"] },
+          { "cells": ["Dining table", "160 × 90 cm", "90 cm round bistro / drop-leaf", "Opens 70+ cm daily floor"] }
+        ]
+      }
+    },
+    {
+      "id": "more",
+      "title": "Continue planning your studio",
+      "body": "Read our [small apartment layout guide](/small-apartment/), test a [home office desk corner](/home-office-layout/), or try [AI Room Declutter](/ai-room-declutter/) to clear visual noise."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I plan an L-shaped studio apartment?",
+      "answer": "Open our L-Shape Studio preset directly in the planner, adjust the corner cutout to match your kitchen or bathroom wall, and drag your bed, sofa, and desk to check every walkway."
+    },
+    {
+      "question": "Can I save multiple studio layout options to compare?",
+      "answer": "Yes. Click My Rooms in the planner toolbar to duplicate your studio layout and compare Version A (bed by window) against Version B (bed in alcove) side by side."
+    },
+    {
+      "question": "How can I divide a studio without drilling holes in a rental?",
+      "answer": "Use a freestanding open-back bookcase, a folding screen, or the back of a loveseat paired with a separate area rug — all 100% deposit-safe."
+    }
+  ]
+}

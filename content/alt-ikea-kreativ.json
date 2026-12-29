@@ -1,0 +1,58 @@
+{
+  "title": "IKEA Kreativ Alternative That Works With Any Furniture Brand",
+  "description": "Love IKEA Kreativ's idea of previewing furniture in your real room, but want to keep your own sofa or test pieces from Amazon, Wayfair, and secondhand finds? Try Room Layout free.",
+  "h1": "IKEA Kreativ Alternative for Any Furniture Brand",
+  "heroText": "Preview real furniture from any store — plus the pieces you already own — inside your actual room photo, then check exact walkways and door swings in 2D & 3D.",
+  "ctas": [
+    { "label": "Try Any Furniture in My Room →", "href": "/?mode=ai#tool", "primary": true },
+    { "label": "Open To-Scale 2D / 3D Planner", "href": "/?preset=living#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "title": "Room Layout vs. IKEA Kreativ",
+      "body": "IKEA Kreativ is an impressive free tool if your entire shopping cart comes from IKEA. Where renters and homeowners hit a wall is when they want to keep their existing leather sofa, compare a Wayfair coffee table against an Amazon media console, or print a dimensioned 2D floor plan with door-swing clearances.",
+      "table": {
+        "caption": "Room Layout vs IKEA Kreativ comparison",
+        "columns": ["Capability", "Room Layout (roomrefit.app)", "IKEA Kreativ"],
+        "rows": [
+          { "cells": ["Furniture brands supported", "Any brand + furniture you already own (Amazon, IKEA, Wayfair, vintage)", "IKEA catalog only"] },
+          { "cells": ["Keep your existing sofa intact", "Yes — Keep & Rearrange + Brush Mask Edit", "Erases room to replace with IKEA items"] },
+          { "cells": ["Upload any product screenshot", "Yes — Try a Product mode works on any store photo", "No"] },
+          { "cells": ["To-scale 2D blueprint & clearances", "Yes — live cm/in walkway lines, door arcs & Auto-Arrange", "3D scene viewer only (no 2D blueprint export)"] },
+          { "cells": ["Account required", "No — instant web tool", "Requires IKEA account / app workflow"] },
+          { "cells": ["Price", "Free 2D/3D + 2 free daily AI runs ($9 one-time pass optional)", "Free (IKEA retail ecosystem)"] }
+        ]
+      }
+    },
+    {
+      "id": "workflow",
+      "title": "How to mix IKEA pieces with furniture you already own",
+      "body": "You don't have to pick one brand to plan a cohesive room.",
+      "steps": [
+        { "title": "Start with your real room photo", "body": "Upload a photo of your current living room or bedroom — keeping your existing sofa, bed, and walls intact." },
+        { "title": "Screenshot any IKEA, Wayfair, or Amazon item", "body": "Use Try a Product mode to drop that exact coffee table, rug, or lamp straight into your photo with matching lighting." },
+        { "title": "Check exact cm/inch clearances in 2D & 3D", "body": "Click '+ Test size in 2D' on any shortlist card or type the product dimensions to verify walkways before ordering." }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "Related guides & comparisons",
+      "body": "See our dedicated [Try Furniture in My Room guide](/try-furniture-in-my-room/), or compare against [Planner 5D](/alternatives/planner-5d-free/) and [REimagineHome](/alternatives/reimaginehome-alternative/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I still shop IKEA items from Room Layout?",
+      "answer": "Yes! Every item in our Shoppable Upgrade Shortlist includes direct one-click search links to IKEA, Amazon, and Wayfair matched to your recommended dimensions."
+    },
+    {
+      "question": "Does Room Layout require downloading an iPhone app?",
+      "answer": "No. Everything runs directly in any desktop or mobile web browser with no app install or login required."
+    },
+    {
+      "question": "Can it check if a new sofa will block my apartment door?",
+      "answer": "Yes. Enter your room and door width in the 2D/3D Floor Planner, set the sofa's exact cm or inch footprint, and our engine flags door-swing conflicts in red immediately."
+    }
+  ]
+}

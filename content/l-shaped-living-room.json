@@ -1,0 +1,56 @@
+{
+  "title": "L-Shaped Living Room Layout Planner (Free 2D & 3D Tool)",
+  "description": "Plan an L-shaped living room or open-plan studio to exact scale. Place an L-sectional sofa, test corner cutouts, verify door swings in 2D & 3D, and preview AI makeovers free.",
+  "h1": "L-Shaped Living Room Layout Planner (Free 2D & 3D)",
+  "heroText": "Map wall cutouts, test L-shaped sectional placement, and verify real walkway clearances in cm or inches before dragging heavy furniture across the room.",
+  "ctas": [
+    { "label": "Open L-Shape Preset (2D / 3D) →", "href": "/?preset=studio#tool", "primary": true },
+    { "label": "Redesign My Living Room Photo", "href": "/?mode=ai#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "zones",
+      "title": "How to zone an L-shaped living room without choking the corner",
+      "body": "Most L-shaped living rooms fail at the inside corner where two walkways intersect. Treat the longer arm as the primary seating and media zone, and dedicate the shorter alcove to dining, reading, or a home desk so traffic flows cleanly around the sofa back.",
+      "table": {
+        "caption": "Recommended L-shaped living room clearances (cm & inches)",
+        "columns": ["Clearance zone", "Minimum tight", "Comfortable target", "Why it matters"],
+        "rows": [
+          { "cells": ["Main walkway behind sofa", "75 cm (30 in)", "90–105 cm (36–42 in)", "Allows two people to pass without clipping the chaise"] },
+          { "cells": ["Sofa front to coffee table", "38 cm (15 in)", "45 cm (18 in)", "Easy legroom while keeping drinks within reach"] },
+          { "cells": ["Chaise tip to TV console", "75 cm (30 in)", "90+ cm (36+ in)", "Prevents an L-sectional from turning the alcove into a dead end"] },
+          { "cells": ["Dining alcove chair pull-out", "75 cm (30 in)", "90 cm (36 in)", "Lets seated guests push back without hitting the cutout wall"] }
+        ]
+      }
+    },
+    {
+      "id": "steps",
+      "title": "Plan your L-shaped room in 3 minutes",
+      "body": "Use our [L-Shape Studio preset](/?preset=studio#tool) to recreate your exact floor notch and test furniture arrangements before buying a sectional.",
+      "steps": [
+        { "title": "Toggle L-Shape and set the cutout corner", "body": "Enter outer room width and depth, click L-Shape, and rotate the corner notch to match your hallway, kitchen bump-out, or pillar." },
+        { "title": "Drop a true L-Sectional sofa to scale", "body": "Add the 240 × 160 cm L-Sectional from the catalog and adjust its exact width and depth to match your sofa or the listing you plan to buy." },
+        { "title": "Check red clearance alerts and switch to 3D", "body": "Drag doors and windows along the walls until every swing stays green, then toggle 3D Dollhouse Preview to inspect sightlines." }
+      ]
+    },
+    {
+      "id": "related",
+      "title": "Related room layout tools",
+      "body": "Need help measuring or testing another room shape? Explore our [living room sofa placement guide](/living-room/), [studio apartment layout planner](/studio-apartment-layout/), or [free 3D room planner](/free-3d-room-planner/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I draw an L-shaped room for free without creating an account?",
+      "answer": "Yes. Click L-Shape in our free 2D/3D Floor Planner to place a structural wall cutout in any of the four corners, add multiple doors and windows, and export a PNG blueprint with zero signup."
+    },
+    {
+      "question": "Where should the chaise go on an L-shaped sectional?",
+      "answer": "Place the chaise on the closed wall or window side rather than the hallway side. Putting the chaise toward the entry narrows the natural traffic path into the room."
+    },
+    {
+      "question": "How wide should the walkway past an L-shaped sectional be?",
+      "answer": "Aim for at least 85–90 cm (34–36 in) along primary routes to hallways or balconies, and at least 40–45 cm between the sofa cushions and coffee table."
+    }
+  ]
+}

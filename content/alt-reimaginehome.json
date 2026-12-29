@@ -1,0 +1,57 @@
+{
+  "title": "REimagineHome Alternative — $9 One-Time Room Pass + Real 2D Scale",
+  "description": "Tired of $19–$36/month AI interior design subscriptions and renders with impossible furniture sizes? Compare Room Layout vs REimagineHome: one-time $9 Room Pass + built-in 2D/3D scale verification.",
+  "h1": "REimagineHome Alternative (No Monthly Subscription)",
+  "heroText": "Get realistic AI room redesigns, empty room staging, decluttering, and brush mask editing — backed by a $9 one-time Room Pass and a free to-scale 2D/3D floor planner.",
+  "ctas": [
+    { "label": "Try Free AI Redesign Now →", "href": "/?mode=ai#tool", "primary": true },
+    { "label": "See $9 One-Time Room Pass", "href": "/pricing/", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "title": "Room Layout vs. REimagineHome: why renters & homeowners switch",
+      "body": "REimagineHome is built heavily for real estate teams running recurring monthly volume ($19–$36+/month). For regular renters, homeowners, and solo landlords refreshing one apartment or a few rooms, two frustrations come up fast: recurring subscription lock-in and pretty AI renders whose furniture dimensions won't physically fit through the door.",
+      "table": {
+        "caption": "Room Layout vs REimagineHome comparison",
+        "columns": ["Feature", "Room Layout (roomrefit.app)", "REimagineHome"],
+        "rows": [
+          { "cells": ["One-time non-expiring option", "Yes — $9 Room Pass (30 credits never expire)", "Monthly recurring subscription tiers ($19–$36+/mo)"] },
+          { "cells": ["Free daily trial without signup", "Yes — 2 free daily AI previews + unlimited 2D/3D", "Limited free credits requiring account signup"] },
+          { "cells": ["Built-in 2D & 3D scale planner", "Yes — verify walkways, doors & exact cm/in fit", "No 2D/3D floor planner"] },
+          { "cells": ["AI modes included", "Rearrange, Restyle, Empty Staging, Declutter, Brush Mask, Try Product", "Restyle, virtual staging, declutter, exterior landscaping"] },
+          { "cells": ["Shoppable upgrade shortlist", "Yes — sizes, budget ranges + Amazon/IKEA/Wayfair links", "Yes"] },
+          { "cells": ["Monthly Pro plan", "$6.99/mo or $69/yr (60 runs/mo)", "$19–$36+/mo"] }
+        ]
+      }
+    },
+    {
+      "id": "best-for",
+      "title": "Honest recommendation: when to pick each",
+      "body": "Both tools have a clear sweet spot depending on your project scope.",
+      "items": [
+        { "title": "Choose Room Layout if...", "body": "You want affordable one-time credits ($9, never expire), need to keep your existing sofa/walls intact, and want to double-check that every recommended table or sofa physically fits in a real to-scale 2D/3D floor plan." },
+        { "title": "Choose REimagineHome if...", "body": "You specifically need exterior facade / backyard landscaping generations or high-volume brokerage real estate staging." }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "Explore our AI staging & declutter tools",
+      "body": "Try [Free AI Virtual Staging](/empty-room-virtual-staging/), [AI Room Declutter](/ai-room-declutter/), or compare against [Homestyler](/alternatives/homestyler-alternative/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do Room Pass credits really never expire?",
+      "answer": "Yes. Pay $9 once for 30 AI credits covering Rearrange, Full Restyle, Empty Staging, Declutter, Brush Mask Edit, and Try a Product — use them over a weekend or over a full year with zero recurring billing."
+    },
+    {
+      "question": "Can I edit just one object without changing the whole room?",
+      "answer": "Yes. Switch to Brush Mask Edit, paint over the specific ottoman, rug, lamp, or wall you want to change, and describe the replacement while keeping the rest of the room untouched."
+    },
+    {
+      "question": "Can I test my own Gemini API key first?",
+      "answer": "Yes. In addition to our 2 free daily server previews, technical users can even test directly with their own Gemini key right inside the studio."
+    }
+  ]
+}

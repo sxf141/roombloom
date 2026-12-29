@@ -1,0 +1,55 @@
+{
+  "title": "Free AI Virtual Staging for Empty Rooms — Instant Before & After",
+  "description": "Virtually stage an empty apartment, rental listing, or new home photo in seconds with AI. Keep real walls, floors, and windows intact, then verify furniture scale in 2D & 3D.",
+  "h1": "Free AI Virtual Staging for Empty Rooms",
+  "heroText": "Upload a photo of a bare rental, new move-in, or listing and preview realistic, to-scale furniture across 10 curated interior styles — free daily previews, no subscription required.",
+  "ctas": [
+    { "label": "Stage My Empty Room Photo →", "href": "/?mode=ai#tool", "primary": true },
+    { "label": "Verify Room Scale in 2D / 3D", "href": "/?preset=living#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "Virtual staging that keeps your real architecture honest",
+      "body": "Traditional staging costs thousands of dollars and days of lifting. Generic AI generators often warp window frames, move doors, or shrink sofas until a tiny room looks unrealistically huge. Our Empty Staging workflow locks your exact walls, flooring, lighting, and camera perspective — and pairs every staged render with a shoppable shortlist and 2D scale checker.",
+      "steps": [
+        { "title": "Upload a bright, wide-angle photo of the empty room", "body": "Shoot from a corner at chest height with blinds open so floor planks and window frames read clearly." },
+        { "title": "Pick Empty Staging mode & style palette", "body": "Choose from 10 curated palettes including Warm Minimal, Scandinavian, Japandi, Mid-Century, and Modern Cozy." },
+        { "title": "Refine or verify dimensions in 2D", "body": "Use multi-turn refinement to tweak lighting or furniture pieces, then send the shortlist into the 2D/3D Floor Planner to confirm real clearances." }
+      ]
+    },
+    {
+      "id": "cost-compare",
+      "title": "Why landlords, movers, and renters skip $30/month subscriptions",
+      "body": "Most people staging a new apartment or rental listing only need 10–30 photos, not a recurring monthly bill.",
+      "table": {
+        "caption": "Empty room virtual staging cost comparison",
+        "columns": ["Option", "Typical cost", "Turnaround", "Verifies real dimensions?"],
+        "rows": [
+          { "cells": ["Physical furniture staging", "$1,500–$4,000+", "5–10 days", "Yes"] },
+          { "cells": ["Subscription AI staging apps", "$19–$39 / month", "30 seconds", "No"] },
+          { "cells": ["Room Layout Free + $9 Room Pass", "$0 free preview · $9 once (30 credits)", "15 seconds", "Yes (built-in 2D & 3D planner)"] }
+        ]
+      }
+    },
+    {
+      "id": "related",
+      "title": "Also helpful before move-in",
+      "body": "Moving into an empty unit? Combine virtual staging with our [move-in day placement guide](/move-in-day/), [AI room declutter tool](/ai-room-declutter/), or see how we compare as a [REimagineHome alternative](/alternatives/reimaginehome-alternative/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I virtually stage an empty room for free?",
+      "answer": "Yes. You can test 2 free daily AI staging previews without creating an account, or grab a one-time $9 Room Pass for 30 non-expiring credits."
+    },
+    {
+      "question": "Does Empty Staging alter walls, floors, or windows?",
+      "answer": "No. Our Empty Staging mode instructs Gemini to keep walls, window frames, floor planks, door casings, and lighting strictly faithful while placing natural, proportionate furniture."
+    },
+    {
+      "question": "Can I download a Before & After comparison image?",
+      "answer": "Yes. Export either the clean staged PNG or a side-by-side Before/After share card ready for listings, roommates, or social posts."
+    }
+  ]
+}

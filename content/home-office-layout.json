@@ -1,0 +1,57 @@
+{
+  "title": "Small Home Office Layout Planner: Desk, Lighting & Cable Flow",
+  "description": "Plan a productive small home office in 2D and 3D. Test desk orientation to stop screen glare, check office chair roll-out clearance, and preview clutter-free AI office makeovers.",
+  "h1": "Small Home Office Layout Planner (2D & 3D)",
+  "heroText": "Position your desk for natural daylight without monitor glare, confirm chair roll-out and bookcase clearances, and test calm renter-friendly office makeovers.",
+  "ctas": [
+    { "label": "Open Home Office Preset (2D / 3D) →", "href": "/?preset=study#tool", "primary": true },
+    { "label": "Declutter & Restyle My Office Photo", "href": "/?mode=ai#tool", "primary": false }
+  ],
+  "sections": [
+    {
+      "id": "desk-orientation",
+      "title": "Best desk placement for daylight and video calls",
+      "body": "Putting your desk straight in front of a bright window creates harsh squinting glare, while sitting with your back directly to the window turns you into a dark silhouette on video calls. Placing the desk perpendicular (90 degrees) to the window balances soft side daylight across your face and screen while keeping the window wall open.",
+      "table": {
+        "caption": "Ergonomic home office clearances (cm & inches)",
+        "columns": ["Office zone", "Tight minimum", "Comfortable target", "Why it matters"],
+        "rows": [
+          { "cells": ["Behind desk chair (roll-out)", "85 cm (34 in)", "105–120 cm (42–48 in)", "Lets you push back and stand without scraping the wall or bookcase"] },
+          { "cells": ["Desk depth for monitor", "55 cm (22 in)", "65–75 cm (26–30 in)", "Keeps a 27-inch monitor at a healthy arm's-length viewing distance"] },
+          { "cells": ["Desk width (dual screen / laptop)", "115 cm (45 in)", "130–150 cm (51–59 in)", "Leaves room for notebook, lamp, and coffee without crowding"] },
+          { "cells": ["Door swing behind chair", "Full arc clear", "+20 cm buffer", "Prevents someone opening the door into the back of your chair"] }
+        ]
+      }
+    },
+    {
+      "id": "quick-wins",
+      "title": "Under-$300 renter-friendly home office upgrades",
+      "body": "You rarely need built-in cabinetry to make a cramped rental study look composed.",
+      "items": [
+        { "title": "Clamp-on under-desk cable tray", "body": "Lifts power bricks and tangled cords off the floor in 10 minutes with zero wall drilling." },
+        { "title": "Matching woven bookcase baskets", "body": "Replaces cardboard shipping boxes and loose binders with uniform texture." },
+        { "title": "Warm desk lamp + sheer curtain", "body": "Diffuses afternoon glare and softens harsh ceiling bulbs during evening work." },
+        { "title": "Slim 120 cm window bench or plant", "body": "Uses the wall beneath the window without obstructing chair movement." }
+      ]
+    },
+    {
+      "id": "related",
+      "title": "Related room planners",
+      "body": "Fitting a desk inside a bedroom or studio? Explore our [small bedroom layout planner](/bedroom-layout-planner/), [studio apartment planner](/studio-apartment-layout/), or [AI room declutter tool](/ai-room-declutter/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How small can a functional home office be?",
+      "answer": "Even a 2.2 × 2.4 m (7 × 8 ft) spare room or alcove works well with a 120 × 60 cm desk, 95 cm chair clearance, and vertical bookcase storage — verify the exact door swing in our Home Office preset."
+    },
+    {
+      "question": "Can I plan both my home office and bedroom in the same session?",
+      "answer": "Yes. Click My Rooms in the planner toolbar to save multiple room plans locally and switch between Home Office, Bedroom, and Living Room anytime."
+    },
+    {
+      "question": "How do I test a wider desk before ordering it?",
+      "answer": "Click the desk in our 2D/3D Floor Planner, enter the exact width and depth from the listing (e.g. 140 × 70 cm), and check whether the live gap badges stay green."
+    }
+  ]
+}

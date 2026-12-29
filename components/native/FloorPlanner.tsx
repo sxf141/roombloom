@@ -823,7 +823,12 @@ export default function FloorPlanner({
       ctx.drawImage(img, 32, headerH + 16, outW, outH);
       ctx.fillStyle = "#5B6A62";
       ctx.font = "400 14px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Drawn to scale from your entered dimensions. Double-check tight doorways and trim before lifting furniture.", 32, cv.height - 18);
+      ctx.textAlign = "left";
+      ctx.fillText("Drawn to scale from your entered dimensions. Double-check tight doorways before moving furniture.", 32, cv.height - 18);
+      ctx.fillStyle = "#14533C";
+      ctx.font = "700 15px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Made free at roomrefit.app", cv.width - 32, cv.height - 18);
       URL.revokeObjectURL(url);
       cv.toBlob((png) => {
         if (!png) return;

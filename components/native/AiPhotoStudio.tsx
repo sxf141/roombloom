@@ -652,6 +652,8 @@ Return ONLY valid JSON with keys:
     }
   };
 
+  const [shareCardStatus, setShareCardStatus] = useState("");
+
   const downloadRedesign = () => {
     if (!afterUrl) return;
     const a = document.createElement("a");
@@ -660,6 +662,98 @@ Return ONLY valid JSON with keys:
     document.body.appendChild(a);
     a.click();
     a.remove();
+  };
+
+  /** Export a 1080×1350 (4:5) Before & After social share card with subtle roomrefit.app footer. */
+  const exportBeforeAfterShareCard = async () => {
+    if (!photo || !afterUrl) return;
+    try {
+      const loadImg = (src: string) =>
+        new Promise<HTMLImageElement>((resolve, reject) => {
+          const im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error("img_load"));
+          im.src = src;
+        });
+      const [beforeImg, afterImg] = await Promise.all([loadImg(photo.url), loadImg(afterUrl)]);
+      const W = 1080;
+      const H = 1350;
+      const pad = 42;
+      const slotW = W - pad * 2;
+      const slotH = 560;
+      const cv = document.createElement("canvas");
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+
+      ctx.fillStyle = "#F7F6F0";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#14533C";
+      ctx.fillRect(0, 0, W, 10);
+
+      const drawCover = (im: HTMLImageElement, x: number, y: number, w: number, h: number, badge: string, badgeBg: string) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 20);
+        ctx.clip();
+        const scale = Math.max(w / (im.naturalWidth || 1), h / (im.naturalHeight || 1));
+        const dw = (im.naturalWidth || 1) * scale;
+        const dh = (im.naturalHeight || 1) * scale;
+        ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        ctx.restore();
+
+        ctx.strokeStyle = "#D5D0C3";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 20);
+        ctx.stroke();
+
+        ctx.font = "700 22px system-ui, -apple-system, sans-serif";
+        const bw = ctx.measureText(badge).width + 32;
+        ctx.fillStyle = badgeBg;
+        ctx.beginPath();
+        ctx.roundRect(x + 20, y + 20, bw, 42, 999);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badge, x + 36, y + 41);
+      };
+
+      const styleTag = activeVersion?.label.replace(/^v\d+\s*·\s*/, "") || "AI Redesign";
+      drawCover(beforeImg, pad, 42, slotW, slotH, "BEFORE", "rgba(23, 35, 30, 0.84)");
+      drawCover(afterImg, pad, 42 + slotH + 28, slotW, slotH, `AFTER · ${styleTag.toUpperCase()}`, "rgba(20, 83, 60, 0.92)");
+
+      // Bottom brand attribution footer
+      const fy = H - 84;
+      ctx.fillStyle = "#14533C";
+      ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Room Layout · AI Redesign + 2D/3D Floor Planner", pad, fy);
+      ctx.fillStyle = "#4A5B53";
+      ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Made free at roomrefit.app", W - pad, fy);
+
+      cv.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "room-before-after-roomrefit.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        setShareCardStatus("Share card saved!");
+        setTimeout(() => setShareCardStatus(""), 2500);
+      }, "image/png");
+    } catch {
+      setShareCardStatus("Could not build share card");
+      setTimeout(() => setShareCardStatus(""), 2500);
+    }
   };
 
   return (
@@ -939,9 +1033,14 @@ Return ONLY valid JSON with keys:
                   Change photo
                 </button>
                 {afterUrl && (
-                  <button type="button" className="fp-ghost-btn" onClick={downloadRedesign}>
-                    Download PNG
-                  </button>
+                  <>
+                    <button type="button" className="fp-ghost-btn" onClick={exportBeforeAfterShareCard}>
+                      {shareCardStatus || "Share Before/After Card"}
+                    </button>
+                    <button type="button" className="fp-ghost-btn" onClick={downloadRedesign}>
+                      Download PNG
+                    </button>
+                  </>
                 )}
               </div>
             </div>
