@@ -121,7 +121,10 @@ export default function SofaClearanceComparison({ example, studioHref }: { examp
         <strong>{sourceLabel} · Net walkway width</strong>
         <span>Wall span − rear gap − overall depth − obstruction</span>
         <div className={styles.pair}>
-          {[[a.label, result.depthA, result.netA], [b.label, result.depthB, result.netB]].map(([label, depth, net]: [string, number, number]) => (
+          {([
+            [a.label, result.depthA, result.netA],
+            [b.label, result.depthB, result.netB],
+          ] as const).map(([label, depth, net]) => (
             <div className={styles.outcome} key={label}>
               <strong>{label}</strong>
               <span>{cm(result.span)} − {cm(result.rearGap)} − {cm(depth)} − {cm(result.obstruction)} = {cm(net)}</span>
