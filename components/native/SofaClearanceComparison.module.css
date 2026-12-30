@@ -1,0 +1,306 @@
+.page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page :global(.rb-guide-head) {
+  padding-block: clamp(12px, 2vw, 24px) 12px;
+  margin-bottom: 0;
+}
+
+.page :global(.rb-guide-head) h1 {
+  margin-block: 0;
+  font-size: clamp(26px, 3.5vw, 44px);
+  line-height: 1.12;
+}
+
+.page :global(.rb-guide-head) p {
+  margin-block: 6px 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.page :global(.rb-guide-inner),
+.page :global(.gd-widget-grid) > * {
+  min-width: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.page :global(.gd-widget) {
+  margin-top: 0;
+  padding-top: 0;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.page :global(.rb-guide-ctas) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.page :global(.rb-guide-ctas) a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.page :global(.gd-widget-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 20px;
+}
+
+.page :global(.gd-slider-wrap) {
+  position: relative;
+  width: 100%;
+}
+
+.page :global(.hs-slider) {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.page :global(.hs-slider) :global(.hs-img),
+.page :global(.hs-before-layer) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page :global(.hs-slider) :global(.hs-range) {
+  position: absolute;
+  z-index: 5;
+  inset: auto 5% 4px;
+  width: 90%;
+  height: 32px;
+  margin: 0;
+  opacity: 1;
+  cursor: ew-resize;
+  pointer-events: auto;
+  accent-color: var(--accent, #1f5a46);
+}
+
+.page :global(.gd-pills) {
+  flex-wrap: wrap;
+}
+
+.page :global(.gd-pills) span {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.page :global(.rb-measure-sheet) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+.page :global(.rb-measure-sheet) :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.page section[id] {
+  scroll-margin-top: 5rem;
+}
+
+.page :global(.ss-stack) > p + p {
+  margin-block-start: 1em;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-block: 18px 24px;
+  padding: clamp(12px, 2.5vw, 24px);
+  border: 1px solid #b9c9bf;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: var(--text, #1f1d18);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.page .comparison :is(h3, p) {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.page .comparison h3 {
+  font-size: 20px;
+}
+
+.actions, .links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.actions button, .field input {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #75897e;
+  border-radius: 7px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.actions button {
+  cursor: pointer;
+  color: var(--accent, #1f5a46);
+  font-weight: 600;
+  white-space: normal;
+}
+
+.actions button:hover {
+  background: #eef5ef;
+}
+
+.comparison :is(input, button, a):focus-visible,
+.page :global(.hs-range):focus-visible {
+  outline: 3px solid var(--accent, #1f5a46);
+  outline-offset: 3px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 22%);
+  gap: 4px 12px;
+  align-items: center;
+  padding-block: 12px;
+  border-top: 1px solid #d9e1db;
+}
+
+.field label {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.field input {
+  width: 100%;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  text-align: right;
+}
+
+.field small {
+  grid-column: 1;
+  color: #4a554e;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #972d24;
+  background: #fff7f5;
+}
+
+.error {
+  grid-column: 1 / -1;
+  color: #91291f;
+}
+
+.results, .outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  border-radius: 8px;
+  background: #edf4ee;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 10px;
+}
+
+.outcome {
+  background: var(--surface, #fff);
+  padding: 12px;
+}
+
+.width {
+  font-size: 19px;
+  color: #174a39;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent, #1f5a46);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .page :global(.gd-widget-grid) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .page :global(.gd-widget) {
+    padding-inline: 0;
+  }
+
+  .page :global(.rb-guide-ctas) a {
+    width: 100%;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+
+  .page :global(.rb-measure-sheet) :is(th, td) {
+    padding: 8px 5px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .field small {
+    grid-column: 1 / -1;
+  }
+
+  .field input {
+    grid-row: 1;
+    padding-inline: 8px;
+  }
+
+  .results {
+    padding: 10px;
+  }
+}

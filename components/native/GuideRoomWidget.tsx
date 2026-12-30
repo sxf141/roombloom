@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 interface GuideCaseConfig {
   eyebrow: string;
@@ -290,7 +290,7 @@ const GUIDE_CASES: Record<string, GuideCaseConfig> = {
   },
 };
 
-export default function GuideRoomWidget({ contentKey }: { contentKey: string }) {
+export default function GuideRoomWidget({ contentKey, entryActions }: { contentKey: string; entryActions?: ReactNode }) {
   const cfg = GUIDE_CASES[contentKey];
   const sliderRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(48);
@@ -307,6 +307,7 @@ export default function GuideRoomWidget({ contentKey }: { contentKey: string }) 
 
   return (
     <section className="gd-widget" aria-label={cfg.title}>
+      {entryActions}
       <div className="gd-widget-grid">
         <div className="gd-slider-wrap">
           <div
@@ -345,6 +346,7 @@ export default function GuideRoomWidget({ contentKey }: { contentKey: string }) 
               max={94}
               value={split}
               aria-label={`Compare before and after for ${cfg.title}`}
+              onPointerDown={entryActions ? (event) => event.stopPropagation() : undefined}
               onChange={(e) => setSplit(Number(e.target.value))}
             />
           </div>
@@ -359,14 +361,14 @@ export default function GuideRoomWidget({ contentKey }: { contentKey: string }) 
               <span key={b}>{b}</span>
             ))}
           </div>
-          <div className="gd-ctas">
+          {!entryActions && <div className="gd-ctas">
             <a className="rb-btn rb-btn-primary" href={cfg.plannerHref}>
               {cfg.plannerLabel}
             </a>
             <a className="rb-btn rb-btn-secondary" href={cfg.aiHref}>
               {cfg.aiLabel}
             </a>
-          </div>
+          </div>}
         </div>
       </div>
     </section>

@@ -3,19 +3,29 @@ import type { NativePageProps } from './registry';
 import { SiteShell } from '../site/SiteChrome';
 import { Copy, CopyParagraphs } from './Copy';
 import GuideRoomWidget from './GuideRoomWidget';
+import type { PageSection } from '../../lib/content';
+import SofaClearanceComparison, { type WalkwayExample } from './SofaClearanceComparison';
+import styles from './SofaClearanceComparison.module.css';
 
 export default function GuidePage({ config, content, route }: NativePageProps) {
   const shortMeasure = route.contentKey === 'living-room' || route.contentKey === 'measure';
-  return <SiteShell config={config}><article className={shortMeasure ? 'rb-guide rb-short-prose' : 'rb-guide'}>
+  const furniture = route.contentKey === 'try-furniture-in-my-room' && /^\/try-furniture-in-my-room\/?$/.test(route.path);
+  const updated = <small>Updated: <time dateTime={route.lastModified}>{route.lastModified}</time></small>;
+  const actions = content.ctas.length > 0 && <p className="rb-guide-ctas">{content.ctas.map(cta => <a key={cta.href + cta.label} className={"rb-btn " + (cta.primary === false ? "rb-btn-secondary" : "rb-btn-primary")} href={cta.href}>{cta.label}</a>)}</p>;
+  return <SiteShell config={config}><article className={shortMeasure ? 'rb-guide rb-short-prose' : furniture ? `rb-guide ${styles.page}` : 'rb-guide'}>
     <header className="rb-guide-head"><div className="rb-guide-inner">
       <h1>{content.h1}</h1><p>{renderCopy(content.heroText)}</p>
-      <small>Updated: <time dateTime={route.lastModified}>{route.lastModified}</time></small>
-      {content.ctas.length > 0 && <p className="rb-guide-ctas">{content.ctas.map(cta => <a key={cta.href + cta.label} className={"rb-btn " + (cta.primary === false ? "rb-btn-secondary" : "rb-btn-primary")} href={cta.href}>{cta.label}</a>)}</p>}
+      {!furniture && <>{updated}{actions}</>}
     </div></header>
     <div className="rb-guide-inner">
-      <GuideRoomWidget contentKey={route.contentKey} />
-      {content.sections.map(section => <section key={section.id} id={section.id}>
+      <GuideRoomWidget contentKey={route.contentKey} entryActions={furniture ? actions : undefined} />
+      {furniture && updated}
+      {content.sections.map((section: PageSection & { walkwayExample?: WalkwayExample }) => <section key={section.id} id={section.id}>
       <h2>{section.title}</h2>
+      {furniture && section.id === 'sofa-walkway' && section.walkwayExample?.unit === 'cm' && section.walkwayExample.sofas?.length === 2 && <>
+        <SofaClearanceComparison example={section.walkwayExample} studioHref={content.ctas.find(cta => cta.primary)?.href ?? '/?mode=ai#tool'} />
+        <h3>How the original example works</h3>
+      </>}
       <div className="ss-stack">{section.body.split("\n\n").map((paragraph, i) => (
         paragraph.includes("  \n") ? (
           <p key={i}>{paragraph.split(/  \n/).map((line, j) => (
